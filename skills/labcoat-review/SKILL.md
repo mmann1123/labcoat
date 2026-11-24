@@ -1,0 +1,45 @@
+---
+name: labcoat-review
+description: >
+  Adversarial review at a labcoat gate (or any time): a fresh labcoat-reviewer agent attacks the artifacts without
+  seeing our conclusions. Use for "review this", "play reviewer 2", "is this ready", "red-team the plan",
+  /labcoat-review [gate].
+---
+
+The author is the worst judge of their own result. The reviewer gets artifacts, never our story.
+
+## Steps
+
+1. Gate = the argument, or the study's current stage.
+2. Collect **artifacts only** for that gate:
+   - G1 (optional): `question.md`, data description
+   - G2: `question.md` (Q and SQs only), `novelty.md`, `gaps.md`, the literature folder
+   - G3: specs, contracts, `splits.csv`, code paths
+   - G4: results files, contracts, audits, code; **not** `findings.md`
+   - G5: `scope.md`, `novelty.md`, closest-prior-work briefers
+   - G6: the manuscript, supplement, `numbers.json`, `manifest.json`, `claims.csv`, `REPLICATION.md`
+   Never pass `findings.md`, chat summaries, or what we expect.
+3. Launch the `labcoat-reviewer` agent with the gate's attack brief:
+   - G1 (optional; the gate itself is a self-check): is it answerable with this data and holdout; is it already answered; what would a hostile reader say the question assumes.
+   - G2 **prior-art hunter**: search independently for the paper closest to this study, and for each claimed gap a paper that fills it. A shallow hunt misses the paper that matters, so require all of:
+     - at least 15 queries across WebSearch, OpenAlex and Crossref, returned as a search log;
+     - every axis of the claim varied: across regions, across years, across sensors; and the mechanism named in other fields' words (for missing data: observation density, clear-sky observations, cloud gaps, temporal dropout, random observation selection, augmentation, missingness shift, imputation);
+     - citation chasing both ways from the three closest hits: OpenAlex `filter=cites:<id>` for forward citations, and `referenced_works` for backward;
+     - a statement of which queries found nothing.
+   - G3 design: leakage paths, confounds, a missing dumb baseline, a test that cannot fail, underpowered comparisons.
+   - G4 **blind read**: "What do these results show? What else could produce this pattern? Name the confound and the check that would separate it."
+   - G5 desk-reject editor: why is this not new, given the closest prior work.
+   - G6 Reviewer 2: claims beyond evidence, numbers or citations that do not trace, missing limitations.
+4. Write its report to `labcoat/reviews/R-###-G<n>.md` (next free number):
+
+```
+# R-### gate <n> <date>
+verdict: PASS | REVISE | BLOCK
+### O-1 [BLOCK] title
+- case: file:line, rows, or a runnable check and the output that would confirm it
+- why it matters:
+- smallest fix:
+- answer:
+```
+5. For G4, compare the reviewer's reading with `findings.md` yourself; each disagreement becomes an objection.
+6. Answer each objection in its `answer:` line: `fixed (<commit or file>)`, `refuted (<check and its output>)`, or `limitation (<where the paper says so>)`. A BLOCK without an answer stops `lc gate`.

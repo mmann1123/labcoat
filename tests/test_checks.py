@@ -1,0 +1,433 @@
+"""Each planted fault must fire its exact rule code, and the clean study must pass. Run: python -m unittest -v"""
+import csv
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCRIPTS = os.path.join(os.path.dirname(HERE), "scripts")
+sys.path.insert(0, SCRIPTS)
+sys.path.insert(0, os.path.join(SCRIPTS, "vendor"))
+
+from lc import cites, data, leakage, numcheck, state  # noqa: E402
+from lc.util import Study, read_csv  # noqa: E402
+
+def _put(path, mode, data):
+    with open(path, mode) as f:
+        f.write(data)
+
+
+def _jdump(obj, path):
+    with open(path, "w") as f:
+        json.dump(obj, f)
+
+
+def _get(path):
+    with open(path) as f:
+        return f.read()
+
+
+
+def wcsv(path, rows, cols=None):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    cols = cols or list(rows[0].keys())
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
+
+
+def wtxt(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        f.write(text)
+
+
+def prof(col, n=100, miss=0, lo=0.02, hi=0.6, med=0.2, zero=0, sent=0):
+    return {"column": col, "n": n, "n_missing": miss, "min": lo, "max": hi, "median": med, "n_zero": zero, "n_sentinel": sent}
+
+
+STEPS_OK = [
+    {"op": "impute", "path": "train", "operator": "median", "fit_on": "train", "order": 1, "columns": "*"},
+    {"op": "impute", "path": "inference", "operator": "median", "fit_on": "train", "order": 1, "columns": "*"},
+    {"op": "scale", "path": "train", "operator": "standard", "fit_on": "train", "order": 2},
+    {"op": "scale", "path": "inference", "operator": "standard", "fit_on": "train", "order": 2},
+]
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        subprocess.run(["git", "init", "-q"], cwd=self.tmp)
+        state.init(self.tmp)
+        self.st = Study(self.tmp)
+        self.exp = os.path.join(self.tmp, "experiments", "e001")
+        os.makedirs(self.exp)
+        self.contract = {"train_splits": ["train"], "test_splits": ["holdout"],
+                         "profiles": {"train": "profile_train.csv", "holdout": "profile_holdout.csv"},
+                         "pipelines": [{"name": "m", "steps": [dict(s) for s in STEPS_OK]}],
+                         "holdout": {"type": "random"}, "ack": {}}
+        self.ptrain = [prof("b1"), prof("b2")]
+        self.phold = [prof("b1"), prof("b2")]
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def write_contract(self):
+        wcsv(os.path.join(self.exp, "profile_train.csv"), self.ptrain)
+        wcsv(os.path.join(self.exp, "profile_holdout.csv"), self.phold)
+        p = os.path.join(self.exp, "contract.json")
+        _jdump(self.contract, p)
+        return p
+
+    def codes(self, rep):
+        return set(rep.codes())
+
+    def data(self):
+        return self.codes(data.check(self.st, self.write_contract()))
+
+    def leak(self):
+        return self.codes(leakage.check(self.st, self.write_contract()))
+
+
+class TestData(Base):
+    def test_clean(self):
+        self.assertEqual(self.data(), set())
+        self.assertEqual(self.leak(), set())
+
+    def test_zero_fill_at_inference_only(self):
+        # the published failure: training never misses b2, holdout misses it, inference fills a constant 0
+        steps = self.contract["pipelines"][0]["steps"]
+        steps[1].update(operator="const", value=0, fit_on="none")
+        self.phold[1] = prof("b2", miss=41, zero=0)
+        c = self.data()
+        self.assertTrue({"D2", "D3", "D4"} <= c, c)
+
+    def test_holdout_fit(self):
+        self.contract["pipelines"][0]["steps"][3]["fit_on"] = "holdout"
+        self.assertIn("D1", self.data())
+        self.assertIn("K5", self.leak())
+
+    def test_unhandled_gap(self):
+        self.contract["pipelines"][0]["steps"] = [s for s in STEPS_OK if s["op"] == "scale"]
+        self.phold[0] = prof("b1", miss=10)
+        self.assertIn("D4", self.data())
+
+    def test_unit_mismatch(self):
+        self.phold[0] = prof("b1", lo=200, hi=6000, med=2000)
+        self.assertIn("D6", self.data())
+
+    def test_undeclared_nodata(self):
+        self.phold[0] = prof("b1", lo=0, zero=7)
+        self.assertIn("D7", self.data())
+
+    def test_dictionary_range(self):
+        wcsv(self.st.p("data_dictionary.csv"), [{"column": "b1", "unit": "reflectance", "min": 0, "max": 1,
+                                                 "missing_codes": "", "description": ""}])
+        self.phold[0] = prof("b1", hi=1.7)
+        self.assertIn("D5", self.data())
+
+    def test_missingness_ack(self):
+        self.phold[0] = prof("b1", miss=30)
+        self.assertIn("D4", self.data())
+        with open(self.st.p("decisions.md"), "a") as f:
+            f.write("\n## D-001 2026-01-01 accept b1 gap\n- decision: scored on subsets\n- revisit-if: never\n")
+        self.contract["ack"] = {"D4:b1": "D-001"}
+        self.assertNotIn("D4", self.data())
+
+
+
+class TestLeakage(Base):
+    def split_rows(self, **kw):
+        rows = [{"id": f"tr{i}", "split": "train", "group": f"g{i % 5}", "x": i * 5000.0, "y": 0.0, "t": 2018}
+                for i in range(30)]
+        rows += [{"id": f"te{i}", "split": "holdout", "group": f"h{i}", "x": 500000.0 + i * 5000, "y": 0.0, "t": 2020}
+                 for i in range(10)]
+        return rows
+
+    def test_group(self):
+        rows = self.split_rows()
+        rows[-1]["group"] = "g1"
+        wcsv(os.path.join(self.exp, "splits.csv"), rows)
+        self.contract.update(splits="splits.csv", holdout={"type": "group"})
+        self.assertIn("K1", self.leak())
+
+    def test_spatial(self):
+        rows = self.split_rows()
+        rows[-1]["x"], rows[-1]["y"] = 5050.0, 0.0  # 50 m from a training point, 1 km buffer
+        wcsv(os.path.join(self.exp, "splits.csv"), rows)
+        self.contract.update(splits="splits.csv", holdout={"type": "spatial", "buffer": 1000})
+        self.assertIn("K3", self.leak())
+
+    def test_spatial_clean(self):
+        wcsv(os.path.join(self.exp, "splits.csv"), self.split_rows())
+        self.contract.update(splits="splits.csv", holdout={"type": "spatial", "buffer": 1000})
+        self.assertNotIn("K3", self.leak())
+
+    def test_temporal(self):
+        rows = self.split_rows()
+        rows[-1]["t"] = 2017
+        wcsv(os.path.join(self.exp, "splits.csv"), rows)
+        self.contract.update(splits="splits.csv", holdout={"type": "temporal"})
+        self.assertIn("K4", self.leak())
+
+    def test_duplicates_and_target(self):
+        rows = self.split_rows()
+        wcsv(os.path.join(self.exp, "splits.csv"), rows)
+        feats = []
+        for i, r in enumerate(rows):
+            lab = ["a", "b", "c"][i % 3]
+            feats.append({"id": r["id"], "f1": str(i % 7), "leak": {"a": 1, "b": 2, "c": 3}[lab] + 0.001 * i, "label": lab})
+        feats[-1].update(f1=feats[0]["f1"], leak=feats[0]["leak"], label=feats[0]["label"])  # duplicate of a train row
+        wcsv(os.path.join(self.exp, "features.csv"), feats)
+        self.contract.update(splits="splits.csv", features="features.csv", target="label")
+        c = self.leak()
+        self.assertIn("K2", c)
+        self.assertIn("K6", c)
+
+    def test_missing_splits(self):
+        self.contract.update(holdout={"type": "spatial", "buffer": 100})
+        self.assertIn("K7", self.leak())
+
+
+class TestNumbers(Base):
+    def setUp(self):
+        super().setUp()
+        wcsv(os.path.join(self.tmp, "results", "t1.csv"), [{"model": "A", "f1": "0.6561"}, {"model": "B", "f1": "0.6042"}])
+        _jdump({"t1": {"path": "results/t1.csv", "script": "x.py", "feeds": "Table 1"}}, self.st.p("sources.json"))
+        numcheck.lock(self.st)
+        cwd = os.getcwd()
+        os.chdir(self.tmp)
+        try:
+            import importlib
+            import prov
+            importlib.reload(prov)
+            prov.ROOT = self.tmp
+            n = prov.Numbers(script=os.path.join(self.tmp, "make_numbers.py"))
+            n.emit("BestF", source="t1", selector="col=f1; where model==A")
+            n.emit("GapF", value=0.6561 - 0.6042, sources=["t1"], how="A minus B")
+            n.write()
+            wtxt(os.path.join(self.tmp, "paper", "figures", "fig.pdf"), "pdf")
+            prov.record_output(os.path.join(self.tmp, "paper", "figures", "fig.pdf"), script=None, inputs=["t1"])
+        finally:
+            os.chdir(cwd)
+        self.tex = os.path.join(self.tmp, "paper", "article.tex")
+
+    def check(self, body, level="full"):
+        wtxt(self.tex, body)
+        return self.codes(numcheck.check(self.st, level=level))
+
+    def test_clean(self):
+        c = self.check("Best is \\nBestF{} and the gap \\nGapF.\n\\includegraphics{figures/fig.pdf}\n")
+        self.assertEqual(c, set(), c)
+
+    def test_untraced_literal(self):
+        self.assertIn("N4", self.check("The model reaches 0.73 macro-F1.\n"))
+        self.assertNotIn("N4", self.check("We use a rate of 0.01. % lit-ok: learning rate, a setting\n"))
+
+    def test_undefined_macro(self):
+        self.assertIn("N5", self.check("\\nWorstF\n"))
+
+    def test_stale_number(self):
+        wcsv(os.path.join(self.tmp, "results", "t1.csv"), [{"model": "A", "f1": "0.7000"}, {"model": "B", "f1": "0.6042"}])
+        c = self.check("\\nBestF\n")
+        self.assertTrue({"N3", "N6", "N2"} <= c, c)
+
+    def test_figure_not_in_manifest(self):
+        self.assertIn("N1", self.check("\\includegraphics{figures/other.pdf}\n"))
+
+    def test_figure_changed(self):
+        wtxt(os.path.join(self.tmp, "paper", "figures", "fig.pdf"), "edited by hand")
+        self.assertIn("N1", self.check("\\includegraphics{figures/fig.pdf}\n"))
+
+    def test_strict_turns_warning_into_error(self):
+        rep = numcheck.check(self.st, level="strict") if self.check("0.73\n", level="strict") else None
+        self.assertTrue(any(c == "N4" for _, c, _ in rep.errors))
+
+
+class TestCites(Base):
+    def setUp(self):
+        super().setUp()
+        lit = os.path.join(self.tmp, "literature")
+        wtxt(os.path.join(lit, "paper.pdf"), "%PDF fake")
+        with open(os.path.join(lit, "paper.pdf"), "rb") as fh:
+            sha = hashlib.sha256(fh.read()).hexdigest()[:16]
+        wtxt(os.path.join(lit, "paper.md"), f"# A paper\n**Citation:** X (2020). A paper. DOI: 10.1/abc\n**Key:** `x2020paper`\n"
+                                            f"**PDF:** `paper.pdf`\n**PDF sha256:** `{sha}`\n**Status:** complete\n")
+        wtxt(os.path.join(lit, "references.bib"), "@article{x2020paper,\n title={A paper}}\n@article{nobrief2020,\n title={B}}\n")
+        _jdump({"paper.md": {"key": "x2020paper", "status": "verified"},
+                   "other.md": {"key": "bad2020", "status": "title-mismatch"}}, self.st.p("bib.json"))
+        self.tex = os.path.join(self.tmp, "paper", "article.tex")
+
+    def check(self, body, claims=False):
+        wtxt(self.tex, body)
+        return self.codes(cites.check(self.st, claims=claims))
+
+    def test_clean(self):
+        self.assertEqual(self.check("Shown before \\citep{x2020paper}.\n"), set())
+
+    def test_missing_key(self):
+        self.assertIn("C1", self.check("See \\cite{ghost2021}.\n"))
+
+    def test_no_briefer(self):
+        self.assertIn("C3", self.check("See \\cite{nobrief2020}.\n"))
+
+    def test_unverified(self):
+        with open(os.path.join(self.tmp, "literature", "references.bib"), "a") as f:
+            f.write("@article{bad2020,\n title={C}}\n")
+        self.assertIn("C2", self.check("See \\cite{bad2020}.\n"))
+
+    def test_pdf_changed(self):
+        wtxt(os.path.join(self.tmp, "literature", "paper.pdf"), "%PDF another file")
+        self.assertIn("C4", self.check("See \\cite{x2020paper}.\n"))
+
+    def test_claims_cycle(self):
+        self.assertIn("C6", self.check("Trees transfer well \\citep{x2020paper}.\n", claims=True))
+        cites.sync_claims(self.st)
+        rows = read_csv(self.st.p("claims.csv"))
+        rows[0].update(verdict="supports", quote="q", page="3")
+        wcsv(self.st.p("claims.csv"), rows, cites.CLAIM_COLS)
+        self.assertNotIn("C6", self.check("Trees transfer well \\citep{x2020paper}.\n", claims=True))
+        self.assertIn("C7", self.check("Trees transfer very well \\citep{x2020paper}.\n", claims=True))
+
+    def test_match_by_doi_and_title_and_exempt(self):
+        lit = os.path.join(self.tmp, "literature")
+        wtxt(os.path.join(lit, "p2.pdf"), "%PDF b")
+        wtxt(os.path.join(lit, "p2.md"), "# Domain Adaptation under Missingness Shift\n**Citation:** Zhou et al. (2023).\n"
+                                         "Wrapped line. DOI: 10.1234/zz\n**PDF:** `p2.pdf`\n")
+        wtxt(os.path.join(lit, "p3.md"), "# LightGBM: A Highly Efficient Gradient Boosting Decision Tree\n**PDF:** `p2.pdf`\n")
+        with open(os.path.join(lit, "references.bib"), "a") as f:
+            f.write("@article{myzhou,\n title={Other words},\n doi={10.1234/ZZ}}\n"
+                    "@inproceedings{ke2017,\n title={{LightGBM}: A highly efficient gradient boosting decision tree}}\n"
+                    "@misc{dataset1,\n title={Some data}}\n")
+        cfg = json.loads(_get(self.st.p("config.json")))
+        cfg["cite_exempt"] = {"dataset1": "dataset, not a paper"}
+        _jdump(cfg, self.st.p("config.json"))
+        self.st = Study(self.tmp)
+        self.assertNotIn("C3", self.check("A \\cite{myzhou}. B \\cite{ke2017}. C \\cite{dataset1}.\n"))
+
+    def test_claims_only_in_results_and_discussion(self):
+        body = ("\\section{Introduction}\nTrees transfer well \\citep{x2020paper}.\n\n"
+                "\\section{Results}\n\\subsection{Accuracy}\nWe agree with \\citep{x2020paper}.\n")
+        wtxt(self.tex, body)
+        hits = [m for _, c, m in cites.check(self.st, claims=True).items if c == "C6"]
+        self.assertEqual(len(hits), 1)
+        self.assertIn(":6 ", hits[0])  # the Results line, not the Introduction one
+
+    def test_contradicted_claim_is_error(self):
+        self.check("Trees transfer well \\citep{x2020paper}.\n", claims=True)
+        cites.sync_claims(self.st)
+        rows = read_csv(self.st.p("claims.csv"))
+        rows[0].update(verdict="contradicts")
+        wcsv(self.st.p("claims.csv"), rows, cites.CLAIM_COLS)
+        rep = cites.check(self.st, claims=True)
+        self.assertTrue(any(c == "C6" for _, c, _ in rep.errors))
+
+
+class TestState(Base):
+    def test_clean_init(self):
+        self.assertEqual(self.codes(state.check_state(self.st)), set())
+
+    def test_stage_jump(self):
+        s = self.st.state
+        s["stage"] = 3
+        self.st.save_state(s)
+        self.assertIn("S5", self.codes(state.check_state(self.st)))
+
+    def test_decision_without_trigger(self):
+        with open(self.st.p("decisions.md"), "a") as f:
+            f.write("\n## D-001 2026-01-01 pick\n- decision: x\n")
+        self.assertIn("S3", self.codes(state.check_state(self.st)))
+
+    def test_confirmed_without_audit(self):
+        with open(self.st.p("findings.md"), "a") as f:
+            f.write("\n## F-001 claim\n- status: confirmed\n")
+        self.assertIn("S4", self.codes(state.check_state(self.st)))
+
+    def test_spec_changed_after_registration(self):
+        wtxt(os.path.join(self.exp, "spec.md"), "v1")
+        with open(self.st.p("experiments.md"), "a") as f:
+            f.write("\n## E-001 test\n- status: done\n- spec: experiments/e001/spec.md\n")
+        state.register(self.st, "E-001")
+        wtxt(os.path.join(self.exp, "spec.md"), "v2, edited after the results")
+        self.assertIn("S6", self.codes(state.check_state(self.st)))
+
+    def test_gate_one_is_a_self_check(self):
+        rep, ok = state.gate(self.st, 1)
+        self.assertFalse(ok)
+        self.assertIn("G1", rep.codes())
+        self.assertNotIn("REV", rep.codes())  # no review needed at gate 1
+
+    def test_gate_five_needs_a_search_since_gate_two(self):
+        with open(self.st.p("novelty.md"), "a") as f:
+            f.write("| 2026-01-02 | OpenAlex | crop transfer | 40 | 6 |\n")
+        s = self.st.state
+        s.update(stage=5, gates=[{"n": 1}, {"n": 2, "novelty_rows": 1}, {"n": 3}, {"n": 4}])
+        self.st.save_state(s)
+        wtxt(self.st.p("scope.md"), "# Scope\n")
+        wtxt(self.st.p("reviews", "R-009-G5.md"), "verdict: PASS\n")
+        rep, ok = state.gate(self.st, 5, dry=True)
+        self.assertIn("G5", rep.codes())
+        with open(self.st.p("novelty.md"), "a") as f:
+            f.write("| 2026-03-01 | OpenAlex | crop transfer missing data | 55 | 3 |\n")
+        rep, ok = state.gate(self.st, 5, dry=True)
+        self.assertNotIn("G5", rep.codes())
+
+    def test_gates_end_at_six(self):
+        s = self.st.state
+        s.update(stage=7, gates=[{"n": i} for i in range(1, 7)])
+        self.st.save_state(s)
+        with self.assertRaises(SystemExit):
+            state.gate(self.st, 7)
+
+    def test_gate_one_passes(self):
+        wtxt(self.st.p("question.md"), "**Q:** Does X transfer?\n**Holdout type:** spatial\n## Hypotheses\n"
+                                       "- H1: it does\n  - wrong if: F1 drops by more than 0.1\n")
+        wtxt(self.st.p("reviews", "R-001-G1.md"), "verdict: REVISE\n### O-1 [BLOCK] data too small\n- case: n=20\n")
+        rep, ok = state.gate(self.st, 1)
+        self.assertFalse(ok)
+        wtxt(self.st.p("reviews", "R-001-G1.md"), "verdict: REVISE\n### O-1 [BLOCK] data too small\n- case: n=20\n"
+                                                   "- answer: refuted (n=2400 fields; data/README.md)\n")
+        rep, ok = state.gate(self.st, 1)
+        self.assertTrue(ok, rep.render("g1"))
+        self.assertEqual(self.st.state["stage"], 2)
+
+
+class TestScaffold(unittest.TestCase):
+    def test_adds_missing_never_overwrites(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            _put(os.path.join(tmp, "README.md"), "w", "mine")
+            _put(os.path.join(tmp, ".gitignore"), "w", "secret.txt\n")
+            created, kept = state.scaffold(tmp, "cropmap")
+            self.assertEqual(_get(os.path.join(tmp, "README.md")), "mine")
+            self.assertIn("README.md", kept)
+            self.assertTrue(os.path.exists(os.path.join(tmp, "src", "cropmap", "preprocess.py")))
+            gi = _get(os.path.join(tmp, ".gitignore"))
+            self.assertIn("secret.txt", gi)
+            self.assertIn("literature/*.pdf", gi)
+            again, _ = state.scaffold(tmp, "cropmap")
+            self.assertEqual(again, [])
+            with self.assertRaises(SystemExit):
+                state.scaffold(tmp, "Bad-Name")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+class TestProvSelect(unittest.TestCase):
+    def test_select(self):
+        import prov
+        rows = [{"m": "A", "l": "pixel", "f": "0.5"}, {"m": "A", "l": "field", "f": "0.4"}, {"m": "B", "l": "pixel", "f": "0.7"}]
+        self.assertEqual(prov.select(rows, "col=f; where m==A && l==field"), 0.4)
+        self.assertEqual(prov.select(rows, "col=f; where l==pixel; agg=max"), 0.7)
+        with self.assertRaises(ValueError):
+            prov.select(rows, "col=f; where m==A")
+
+
+if __name__ == "__main__":
+    unittest.main()

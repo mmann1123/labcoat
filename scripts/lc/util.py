@@ -1,0 +1,216 @@
+"""Shared helpers: locate the study, read config and state, parse ID'd markdown logs, report results."""
+import hashlib
+import json
+import os
+import re
+import subprocess
+from datetime import date
+
+LEVELS = ("off", "lite", "full", "strict")
+
+DEFAULT_CONFIG = {
+    "lit_dir": "literature",
+    "bib": "literature/references.bib",
+    "manuscript": ["paper/article.tex"],
+    "numbers_file": "paper/numbers.tex",
+    "numbers_prefix": "n",
+    "figures_dir": "paper/figures",
+    "tables_dir": "paper/tables",
+    "experiments_dir": "experiments",
+    # result-looking literals in prose: 0.xx, 0.xxx, .xx, and percentages with a decimal
+    "literal_regex": r"(?<![\w.\d\-])[01]?\.\d{2,3}(?![\d])|(?<![\w.\d])\d{1,3}\.\d+\s?\\?%",
+    "literal_whitelist": [r"p\s*[<>=]\s*0\.0+[15]", r"\\alpha\s*=\s*0\.0[15]", r"\b0\.05\b"],
+    "block": [],
+    # cite keys that are not papers (datasets, software, standards) and so have no briefer: {"key": "reason"}
+    "cite_exempt": {},
+    # citations in these sections need a checked claim row (quote, page, verdict) in labcoat/claims.csv
+    "claim_sections": ["Results", "Discussion"],
+}
+
+
+def find_root(start=None):
+    """Directory that contains labcoat/state.json, walking up from start (default: cwd)."""
+    d = os.path.abspath(start or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
+    while True:
+        if os.path.isfile(os.path.join(d, "labcoat", "state.json")):
+            return d
+        parent = os.path.dirname(d)
+        if parent == d:
+            return None
+        d = parent
+
+
+class Study:
+    def __init__(self, root):
+        self.root = root
+        self.dir = os.path.join(root, "labcoat")
+        cfg = dict(DEFAULT_CONFIG)
+        p = self.p("config.json")
+        if os.path.exists(p):
+            cfg.update(read_json(p))
+        self.config = cfg
+
+    def p(self, *parts):
+        """Path inside labcoat/."""
+        return os.path.join(self.dir, *parts)
+
+    def r(self, rel):
+        """Path relative to the study root."""
+        return rel if os.path.isabs(rel) else os.path.join(self.root, rel)
+
+    def rel(self, path):
+        return os.path.relpath(path, self.root)
+
+    @property
+    def state(self):
+        return read_json(self.p("state.json"))
+
+    def save_state(self, st):
+        write_json(self.p("state.json"), st)
+
+    @property
+    def level(self):
+        return self.state.get("level", "full")
+
+
+def read_json(path, default=None):
+    if not os.path.exists(path):
+        return default
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def write_json(path, obj):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, indent=1, sort_keys=False)
+        f.write("\n")
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def text_sha(s):
+    return hashlib.sha256(" ".join(s.split()).encode("utf-8")).hexdigest()[:12]
+
+
+def git(root, *args):
+    try:
+        return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, timeout=10).stdout.strip()
+    except Exception:
+        return ""
+
+
+def git_head(root):
+    return git(root, "rev-parse", "--short=12", "HEAD") or "nogit"
+
+
+def git_dirty(root, path=None):
+    args = ["status", "--porcelain"] + ([path] if path else [])
+    return bool(git(root, *args))
+
+
+def today():
+    return str(date.today())
+
+
+ENTRY = re.compile(r"^##\s+([A-Z]+-\d+)\b\s*(.*)$")
+FIELD = re.compile(r"^\s*-\s+([a-z_\-]+):\s*(.*)$")
+
+
+def parse_entries(path):
+    """Parse a log of '## X-001 title' headings followed by '- field: value' lines."""
+    out = []
+    if not os.path.exists(path):
+        return out
+    cur = None
+    in_comment = False
+    with open(path, encoding="utf-8") as f:
+        for i, line in enumerate(f, 1):
+            if in_comment or "<!--" in line:
+                in_comment = "-->" not in line.split("<!--")[-1] if "<!--" in line else "-->" not in line
+                continue
+            m = ENTRY.match(line)
+            if m:
+                cur = {"id": m.group(1), "title": m.group(2).strip(), "line": i, "fields": {}}
+                out.append(cur)
+                continue
+            if cur is not None:
+                fm = FIELD.match(line)
+                if fm:
+                    cur["fields"][fm.group(1).lower()] = fm.group(2).strip()
+    return out
+
+
+class Report:
+    """Collects rule hits. Warnings become errors at level strict."""
+
+    def __init__(self, level="full"):
+        self.level = level
+        self.items = []  # (severity, code, message)
+
+    def err(self, code, msg):
+        self.items.append(("ERROR", code, msg))
+
+    def warn(self, code, msg):
+        self.items.append(("ERROR" if self.level == "strict" else "WARNING", code, msg))
+
+    def info(self, code, msg):
+        self.items.append(("INFO", code, msg))
+
+    @property
+    def errors(self):
+        return [i for i in self.items if i[0] == "ERROR"]
+
+    @property
+    def warnings(self):
+        return [i for i in self.items if i[0] == "WARNING"]
+
+    def codes(self):
+        return sorted({code for sev, code, _msg in self.items if sev != "INFO"})
+
+    def extend(self, other):
+        self.items.extend(other.items)
+
+    def render(self, title):
+        lines = [f"{sev} [{code}] {msg}" for sev, code, msg in self.items]
+        lines.append(f"{title}: {len(self.errors)} error(s), {len(self.warnings)} warning(s)")
+        return "\n".join(lines)
+
+    def as_json(self):
+        return [{"severity": s, "code": c, "message": m} for s, c, m in self.items]
+
+
+def acked(study, ack, key):
+    """True when contract ack maps key (e.g. 'D4:B2_09') to a D-id that exists in decisions.md."""
+    did = (ack or {}).get(key)
+    if not did:
+        return False
+    ids = {e["id"] for e in parse_entries(study.p("decisions.md"))}
+    return did in ids
+
+
+def read_text(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def read_lines(path, errors=None):
+    with open(path, encoding="utf-8", errors=errors or "replace") as f:
+        return f.readlines()
+
+
+def write_text(path, text):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def read_csv(path):
+    import csv
+    with open(path, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))

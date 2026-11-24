@@ -1,0 +1,22 @@
+---
+name: labcoat-run
+description: >
+  Stage 4 of a labcoat study: run registered experiments, audit inputs and leakage before reading results, lock
+  result files, record findings as candidates, confirm them, and propose follow-ups. Use for "run the experiment",
+  "what do the results show", "is this real", "add a finding", /labcoat-run.
+---
+
+Stage 4: results earn their status.
+
+## Steps
+
+1. Run only registered experiments (`experiments.md`, spec sha recorded). Changing the spec first means a decision entry and `lc register` again. Exploring is fine at any stage: give the experiment `status: exploratory`; its results can suggest but never confirm a finding or feed the paper (S4, R7).
+2. Commit, then run every step that produces a result through `lc run`. It works for any language: `lc run --experiment E-### --seed 1 --in data/processed/x.parquet --out experiments/E-###/results -- python run.py` (or `-- Rscript run.R`, `-- conda run -n env python ...`). It records the commit, seed (exported as `LABCOAT_SEED`; read it in the code), inputs, outputs, timing and a snapshot of the environment (pip, conda, R sessionInfo and renv.lock, Julia, OS, GPU). Uncommitted code is refused.
+3. In the code, profile what the model actually receives: `prov.capture("E-###", "train", X_train)` before fitting, then the same for each evaluation split (the scaffold's `Preprocessor.transform(..., capture=(tag, split))` does it). Declare `"inputs": "E-###"` in the contract. Write each split's raw profile with `labcoat/lcprofile.py`. Then run **`lc audit E-###` before looking at scores.** Fix every error; acknowledge a warning only through a decision (`ack` in the contract).
+4. Add result files to `labcoat/sources.json` (`{"name": {"path": ..., "script": ..., "feeds": ..., "experiment": "E-###"}}`), review them, `lc lock`. `lc check runs` fails any source that no recorded run produced on committed code.
+5. Replicate before you believe: `lc replicate <RUN-id>` replays the run in a clean worktree at its commit and compares outputs (bytes, or numbers within 1e-6 for CSV). A result that does not replicate is not a finding; fix the nondeterminism (seeds, thread counts, unordered sets) first.
+6. Record each claim in `labcoat/findings.md` as `candidate`, with evidence `source@sha12`, experiment, date. Write the number as a source reference, not typed.
+7. **Surprise check.** For a reversed ranking, a large gap, a result better than the literature, or a suspiciously clean result: diff the training and inference preprocessing line by line, score observed vs missing (or in-range vs out-of-range) subsets, compare with the briefed literature, and look for a single feature or a fill that explains it. Log what you checked.
+8. Confirm: a finding becomes `confirmed` when its audit passes (`lc check state` enforces S4); a headline finding also needs a review id. Refuted and retracted findings stay in the ledger with the reason.
+9. **Follow-ups.** For each finding, propose the next experiment that would most change confidence (a control, an ablation, a second dataset) and register the ones the user accepts, with `motivated-by:` the F-id.
+10. `/labcoat-review` for gate 4: a **blind read**. The reviewer sees results and code, not `findings.md`, and says what the results show and what else could produce them. Every disagreement with our findings is an objection to answer. Then `lc gate 4`.

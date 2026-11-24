@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "labcoat",
+  "description": "Research discipline for LLM-directed data-science studies.",
+  "owner": {
+    "name": "Michael Mann",
+    "url": "https://github.com/mmann1123"
+  },
+  "plugins": [
+    {
+      "name": "labcoat",
+      "description": "Six research stages with gates, an adversarial reviewer, leakage and missing-data checks, and provenance for every number and citation.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}
