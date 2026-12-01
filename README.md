@@ -15,11 +15,11 @@
 
 ---
 
-Your agent writes a paper. It cites things. It reports numbers.
+You know the one. Long hair, pulled back. Round glasses. Three pens in the coat pocket. Has been in the lab longer than the cluster. You hand over a results table. A long look. No comment. Then one question: which script made row three?
 
-labcoat asks where they came from.
+labcoat puts that scientist inside your AI agent.
 
-It is a Claude Code plugin that puts a careful, previously burned research scientist inside your agent. The scientist has been through review before. It did not go well. Now:
+From then on:
 
 - every number in the paper is traced to a script and a locked result file;
 - every citation is traced to a PDF someone actually read;
