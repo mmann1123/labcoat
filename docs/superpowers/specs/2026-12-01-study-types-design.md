@@ -14,7 +14,9 @@ after.
 ## Goals
 
 - Five study types: prediction, causal inference, experiment, descriptive/measurement, evidence synthesis.
-- Each type asks the right stage-1 question fields and has a checklist of best practices.
+- Each type asks the right stage-1 question fields and offers a **menu** of best-practice checks in three tiers:
+  **core** (always on, cannot be unticked), **recommended** (ticked by default; unticking needs a one-click reason that
+  is logged as a decision) and **optional** (unticked by default). The user chooses and adapts as the study goes.
 - Checklist items are declared before results (locked at registration, like specs) and must carry evidence (a
   recorded run, a locked source, a file, or a passing audit) before gate 4 closes.
 - A study has a main type; each experiment may declare its own (a map built as measurement, then a causal analysis).
@@ -66,9 +68,11 @@ after.
   ],
   "items": [
     {"id": "spec", "text": "Primary specification written out in full (model, outcome, controls, fixed effects)",
-     "evidence": ["run"], "when": "always"},
-    {"id": "assumptions", "text": "Each identifying assumption and the test that probes it", "evidence": ["run"],
-     "when": "always", "many": true}
+     "tier": "core", "group": "Identification", "evidence": ["run"]},
+    {"id": "assumptions", "text": "Each identifying assumption and the test that probes it", "tier": "core",
+     "group": "Identification", "evidence": ["run"], "many": true},
+    {"id": "placebo", "text": "Placebo or falsification test", "tier": "recommended", "group": "Robustness",
+     "evidence": ["run"]}
   ],
   "review": {"3": "attack brief for the design review", "4": "attack brief for the blind read"}
 }
@@ -77,24 +81,74 @@ after.
 - `evidence`: which kinds count: `run` (a RUN-id in `labcoat/runs/` that succeeded on committed code), `source`
   (a name in `sources.json`, locked), `file` (a path that exists and is committed), `audit` (`labcoat/audits/E-###.json`
   with no errors), `registration` (an external pre-registration URL or file).
-- `when`: `always`, or a condition the agent answers when filling the checklist ("more than one primary outcome",
-  "units are spatial"). A conditional item that does not apply is marked `n/a` with a decision id (D-###) saying why.
-  An `always` item can also be marked n/a with a decision, but the reviewer brief is told to scrutinise every n/a.
+- `tier`: `core` (always on; cannot be unticked or marked n/a), `recommended` (ticked by default) or `optional`
+  (unticked by default).
+- `group`: the theme the item is shown under in the menu (4 to 6 items per group, so each group fits one
+  multi-select question).
 - `many`: the item expands into one row per instance (one row per assumption, per robustness check).
 
-### Checklist content (first version)
+### Menus (first version)
 
 Every type also inherits the universal rules (numbers, citations, runs, decisions, wrong-if hypotheses).
+**C** = core (locked on), **R** = recommended (ticked by default), **O** = optional.
 
-| Type | Stage-1 fields | Checklist items |
-|---|---|---|
-| **Prediction** | holdout type and why it matches the claim | split file + leakage audit (`audit`); data contract (`audit`, replaces gate 3's hard contract rule); dumb baseline (`run`); strongest published baseline (`run`, n/a needs decision); uncertainty over the independent unit (`run`); model-input capture (`audit`); observed-vs-missing subset score when missingness differs between splits (conditional) |
-| **Causal** | estimand, treatment, outcome, identification strategy | primary specification; each identifying assumption with its test (parallel trends / event study, first-stage strength, balance and overlap, RD density and bandwidth) (`many`); controls are pre-treatment, listed with reasons; standard errors clustered at the level of treatment assignment, spatially corrected when units are spatial (conditional); declared robustness checks (`many`, each a `run`); placebo or falsification test; sensitivity to unobserved confounding for selection-on-observables designs (conditional); multiple-testing correction when more than one primary outcome (conditional) |
-| **Experiment** | randomization unit, arms, primary outcome | pre-registration (`registration`); power analysis (`run` or `file`); randomization procedure; balance at baseline (`run`); attrition by arm (`run`); primary outcome by original assignment (ITT) (`run`); multiple-outcome correction (conditional); complier analysis when non-compliance (conditional); deviations from pre-registration each logged as a decision |
-| **Measurement** | quantity measured, reference data, sampling design | reference data independent of training/production data (`audit`, reuses leakage rules on reference vs training ids); probability sampling design for reference data; design-based accuracy with confidence intervals (area-adjusted for maps) (`run`); survey weights and design (strata, clusters) applied (conditional); uncertainty reported for every headline estimate (`run`); trend tests that account for autocorrelation (conditional); comparison with an independent product or source (conditional) |
-| **Synthesis** | review question (population, exposure/intervention, comparison, outcome), databases | protocol registered before screening (`registration`); reproducible search (`lc search` logs; L rules); screening trail (existing L rules, now an item); second screener or agreement check (n/a needs decision for solo reviews); risk-of-bias assessment per study (`file`); effect-size extraction table (`source`); heterogeneity (`run`); publication bias when ten or more studies (conditional); sensitivity analysis (`run`) |
+**Prediction.** Stage-1 field: holdout type and why it matches the claim.
+- Validation: C holdout matched to the claim, with split file · C leakage audit · R data contract audit · R
+  model-input capture · O repeated or nested cross-validation · O external dataset test
+- Baselines: R dumb baseline · R strongest published baseline · O ablation of key components
+- Uncertainty: R uncertainty over the independent unit · R multiple seeds · O calibration check
+- Robustness: R observed-vs-missing subset score when missingness differs · O performance by subgroup or region ·
+  O sensitivity to label noise
 
-The builder may refine wording and split or merge items; the content above is the minimum.
+**Causal inference.** Stage-1 fields: estimand, treatment, outcome, identification strategy.
+- Identification: C primary specification written in full · C each identifying assumption and its test (`many`) ·
+  R controls are pre-treatment, with reasons · O directed acyclic graph of the assumed causal structure
+- Inference: R standard errors clustered at the level of assignment · O spatial correction of standard errors ·
+  R multiple-testing correction · O randomization inference
+- Robustness: R placebo or falsification test · R declared robustness checks (`many`) · R sensitivity to unobserved
+  confounding · O alternative estimators · O heterogeneous effects
+- Reporting: O pre-registration of the analysis plan · O specification curve
+
+**Experiment.** Stage-1 fields: randomization unit, arms, primary outcome.
+- Design: C randomization procedure · R power analysis · O pre-registration · O stratified or blocked randomization
+- Integrity: C balance at baseline · R attrition by arm · O manipulation check · O blinding
+- Analysis: C primary outcome by original assignment · R multiple-outcome correction · O complier analysis ·
+  O covariate-adjusted estimate · O heterogeneous effects
+- Reporting: R deviations from the plan logged · O CONSORT-style flow diagram
+
+**Descriptive / measurement.** Stage-1 fields: quantity measured, reference data, sampling design.
+- Reference data: C reference data independent of training or production data · R probability sampling design ·
+  O reference labels checked by a second interpreter
+- Accuracy: C design-based accuracy with confidence intervals (area-adjusted for maps) · R accuracy by class or
+  stratum · O comparison with an independent product or source
+- Estimation: R uncertainty for every headline estimate · O survey weights and design (strata, clusters) ·
+  O small-area or model-based estimates checked against design-based ones
+- Trends: O trend test that accounts for autocorrelation · O change detection validated separately
+
+**Evidence synthesis.** Stage-1 fields: review question (population, exposure or intervention, comparison,
+outcome), databases.
+- Protocol: R protocol registered before screening · C reproducible search, logged · C screening trail
+- Screening: R second screener or agreement check · O grey literature search · O forward and backward citation
+  chasing
+- Appraisal: R risk-of-bias assessment per study · O certainty of evidence (GRADE)
+- Analysis: R effect-size extraction table · R heterogeneity · O publication bias (ten or more studies) ·
+  O sensitivity analysis · O subgroup or meta-regression
+
+The builder may refine wording and split or merge items; the tiers above are the minimum, and every core item
+must stay core.
+
+### Choosing and adapting
+
+- At stage 3, `/labcoat-plan` shows each group as one multi-select question (up to four groups per screen), with
+  recommended items pre-described as "(Recommended)". Core items are listed in the question text as always on.
+- Unticking a recommended item asks one follow-up with clickable reasons: *not relevant to this design*, *not
+  feasible (data, time, budget)*, *will report as a limitation*. labcoat writes the decision itself
+  (`lc checklist E-### --decline <item> --reason <reason>`), so the user never types an id. *Will report as a
+  limitation* also adds a line to `scope.md`'s limitations at stage 5.
+- Adding an item is allowed at any time (`lc checklist E-### --add <item>`); it gets a dated row and is enforced
+  like the rest.
+- Dropping an item after registration is a change of plan after seeing results: it needs a reason (same buttons),
+  is logged as a decision, and the reviewer brief lists it.
 
 ### Where things live
 
@@ -113,12 +167,14 @@ The builder may refine wording and split or merge items; the content above is th
 
 ### Rules (new family P, plan)
 
-- P1 a required item has no row or an empty `plan` at gate 3.
-- P2 `n/a` without a decision id that exists in `decisions.md`.
+- P1 at gate 3: a core item missing, declined or marked n/a; a recommended item with neither a row nor a logged
+  decline; a ticked row with an empty `plan`.
+- P2 a declined or n/a row without a decision id that exists in `decisions.md`.
 - P3 at gate 4, a done experiment's item has no evidence.
 - P4 evidence that does not resolve: unknown or failed RUN-id, source not in the lock, missing or uncommitted file,
   audit with errors, or a kind the item does not accept.
-- P5 checklist changed after registration (reported through S6's mechanism).
+- P5 a locked row edited, removed or declined after registration without a decision (reported through S6).
+  Added rows are not violations.
 - G1 now: missing study type, unknown type, or an empty type-specific field.
 
 Gate 3 runs P1, P2. Gate 4 runs P2 to P4 for done experiments, plus the existing audits where the item asks for
@@ -131,8 +187,8 @@ items that require an `audit` (all prediction experiments, measurement's indepen
   the likeliest four given the question, with the fifth under "Other"; each option's description gives examples).
   For a mixed study, ask the main type and note per-experiment types later. Write the type's fields into
   `question.md` from `lc types <name>`.
-- `/labcoat-plan`: per experiment, `lc checklist E-###`, fill `plan` for every row, answer each conditional with
-  clickable choices (applies / does not apply → decision), register. The contract section applies when the
+- `/labcoat-plan`: per experiment, show the type's menu as multi-select questions, run `lc checklist E-###` with the
+  choices, fill `plan` for every ticked row, register. The contract section applies when the
   checklist asks for an audit.
 - `/labcoat-run`: fill `evidence` as runs complete; `lc check plan` before gate 4.
 - `/labcoat-review`: the reviewer receives the checklist with evidence and the type's attack brief for the gate
@@ -179,11 +235,12 @@ the P rules and the per-type checklists (generated from the type files so they n
    - Once a study declares a type, G3 makes a missing checklist an **error** for every confirmatory experiment.
      There is no soft path.
 5. **What registration locks.** `checklist_sha` hashes the columns `item`, `instance`, `plan` and `na_decision`, in
-   row order. `evidence` is excluded, because it is filled after registration. Adding, removing or editing a locked
-   row after registration fires S6, exactly as an edited spec does. That covers a new robustness check added
-   later: log a decision, then re-register.
-6. **Every item gets a row.** `lc checklist` writes one row per item in the type file (at least one row for `many`
-   items). An item that does not apply stays as a row marked n/a with a decision, so omitting a row fires P1.
+   row order. `evidence` is excluded, because it is filled after registration. Registration stores a hash per
+   row, so editing, removing or declining a locked row fires S6 as an edited spec does. Rows added later are allowed
+   (see Choosing and adapting).
+6. **Rows.** `lc checklist` writes a row for every core and recommended item (at least one row for `many` items)
+   and for each optional item the user ticks. A declined recommended item keeps its row, marked declined with its
+   decision, so silently dropping one fires P1.
 7. **Scope by status.** Exploratory and abandoned experiments are skipped, as at gate 3 today. A per-experiment
    `type:` is fixed at `lc checklist` time (stage 3). Gate 1 only knows the main type.
 8. **What makes evidence real.**
