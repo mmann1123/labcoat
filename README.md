@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/labcoat-dark.png">
-    <img src="assets/labcoat-light.png" alt="labcoat: a long-haired, unimpressed scientist in glasses and a lab coat, pens in the pocket" width="260">
-  </picture>
+  <img src="assets/labcoat.png" alt="labcoat: a long-haired, unimpressed scientist in glasses and a lab coat, pens in the pocket" width="260">
 </p>
 
 <p align="center"><em>Research that has to survive peer review.</em></p>
