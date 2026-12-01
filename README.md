@@ -37,13 +37,57 @@ You have been here:
 3. The model looks great until you find the test set leaked into preprocessing.
 4. A reviewer links a paper from three years ago that already did your study.
 5. The bibliography has DOIs that point to someone else's work.
-6. A student asks for your code. It no longer produces the figures.
+6. A reviewer asks for your code. It no longer produces the figures.
 
 None of these come from bad science. They come from long projects, many files, and no one checking. Agents make it faster to produce all of them.
 
 labcoat turns each one into a rule with a code, and each rule has a test that plants the fault and watches it fire. It was built after one real study hit most of this list ([examples/dogfood-missingness.md](examples/dogfood-missingness.md)).
 
-The design borrows from [Ponytail](https://github.com/DietrichGebert/ponytail): one terse always-on skill, a handful of commands, hooks that keep the rules alive through long sessions, and checkers that make the rules hard to skip.
+## What it looks like
+
+You ask your agent to update the results paragraph. labcoat checks the edit before you see it:
+
+```
+ERROR [N6] BestF: numbers file says 0.871 but labcoat/numbers.json says 0.842; regenerate
+WARNING [N4] paper/article.tex:212 result-looking literal(s) ['0.87'] in prose; use a macro, or % lit-ok: <reason>
+ERROR [C6] paper/article.tex:230 smith2021: claim check says contradicts: "transfer accuracy fell sharply when..."
+lc check all: 2 error(s), 1 warning(s)
+```
+
+The agent fixes what it can: it regenerates the number from the script and rewrites the sentence the paper doesn't support. Anything it can't fix comes back to you. You find out now, not in the reviews.
+
+## Quick start
+
+```
+/plugin marketplace add mmann1123/labcoat
+/plugin install labcoat@labcoat
+```
+
+**Starting a new paper?** Run `/labcoat-start` in an empty repo. You get a standard layout, a `question.md` with hypotheses that say what would prove them wrong, and the six stages below.
+
+**Halfway through a paper?** Most people are. Run `/labcoat-start` and choose to map the existing project: labcoat proposes moves in a table and you approve them one group at a time, or you add its folders alongside yours without moving anything. Or skip setup and run `/labcoat-audit` to see what fails today. It never moves or overwrites a file without asking.
+
+## Who it fits
+
+| | Works today | Notes |
+|---|---|---|
+| **Analysis code** | Python, R | Any script runs through `lc run`, which records the commit, seed and environment. The `prov` helpers that turn results into manuscript numbers are Python; R users add a short Python step. |
+| **Manuscripts** | LaTeX, Markdown, R Markdown, Quarto | LaTeX gets `\nBestF` macros; the others use `{{BestF}}` placeholders. Citations are checked in all of them. |
+| **Word, Google Docs** | No | Numbers and citations can't be traced inside them. Write in one of the formats above and convert at the end. |
+| **Study types** | Strongest on quantitative work with models, holdouts, spatial or time-series data | Citation, number and replication checks apply to any empirical paper. Leakage and data checks matter less if you don't predict anything. |
+
+## Who writes the paper
+
+You do. `/labcoat-draft` can draft sections, but every number in them comes from a script and every citation in Results and Discussion from a quote you can check. You read the claims, you sign the paper, and you disclose AI use the way your venue asks. labcoat makes that statement easy to write: the replication package lists what ran and where each number came from.
+
+## Words you'll see
+
+- **Gate:** the check that closes a stage. `lc gate N` refuses while a review has an unanswered BLOCK.
+- **BLOCK:** a reviewer objection serious enough to stop the stage. It needs an answer first: fixed, refuted with a check, or stated in the paper as a limitation.
+- **Briefer:** a short note on one paper, written from its PDF, with quotes and page numbers.
+- **Finding:** a result labcoat has confirmed through an audit. Only confirmed findings go in the paper.
+- **Registered spec:** an experiment written down before it runs. Editing it afterwards is flagged.
+- **Data contract:** a small file describing how one experiment's data was split and preprocessed, so leakage can be checked.
 
 ## Six stages, each closed by a gate
 
@@ -58,106 +102,6 @@ The design borrows from [Ponytail](https://github.com/DietrichGebert/ponytail): 
 
 `/labcoat-review` and `/labcoat-audit` work at any time, and `lc status` says where things stand. Only `lc gate N` advances a stage, and it refuses while a review has an unanswered BLOCK.
 
-## What gets checked
-
-`lc` is `python <plugin>/scripts/labcoat_cli.py`. The checks are stdlib Python and run offline; only `bib`, `search` and `fetch` touch the network.
-
-| Family | Rules |
-|---|---|
-| **Data (D)**, per experiment `contract.json` | D1 preprocessing fitted on the holdout. D2 training and inference paths differ. D3 a fill value outside the training range where it fills real gaps. D4 missingness differs between splits, or a gap appears at inference with no step handling it. D5 values outside the data dictionary. D6 unit mismatch. D7 undeclared nodata (zeros, -9999). The pipeline section is written by the scaffold's `Preprocessor.write_contract()`, not by hand. |
-| **Leakage (K)**, `splits.csv` | K1 shared groups or ids. K2 duplicate rows across splits. K3 holdout points within the spatial buffer of training points. K4 temporal overlap. K5 statistics fitted on the holdout. K6 a single feature that gives the target away. K7 a holdout claimed without a split file. |
-| **Numbers (N)**, the manuscript | N1 every figure and table is in the manifest with a matching hash. N2 outputs built from stale inputs. N3 the source lock matches the disk. N4 no typed result literals in prose (`% lit-ok: reason` for settings). N5 macros defined. N6 every number recomputed from its source cell. N8 blocklisted sources. (Outputs from uncommitted code are caught by R2.) |
-| **Citations (C)** | C1 key in the `.bib`. C2 entry verified against Crossref. C3 a briefer exists, matched by key, DOI or title. C4 the PDF is on disk and is the one briefed. C5 the briefer is not a stub. C6 a citation in Results or Discussion has a checked claim (quote, page, verdict). C7 the sentence changed after it was checked. |
-| **Model inputs (M)**, `prov.capture` | M1 prediction inputs outside the training range. M2 a single value (a fill) common at prediction but rare in training. M3 constant columns. M4 NaN at the model boundary. M5 columns missing or out of order. M6 large shifts. M7 a gap the model never saw in training. No declaration needed: it profiles the matrix the model actually gets. |
-| **Time series (T)** | T1 series that fit a straight line too well (a trend standing in for data). T2 mostly interpolated. T3 long flat runs (forward fill, stuck sensors). T4 series copied across units. T5 observed values changed by processing (checked against the raw series). T6 duplicate unit ids or timestamps, dates outside the study period. |
-| **Replication (R)** | R1 every result file came from a recorded `lc run`. R2 on committed code. R3 with an environment snapshot (pip, conda, R, Julia, OS, GPU). R4 with a seed. R6 inputs unchanged since. R7 no exploratory results in the paper. R8 raw inputs listed in `data/raw/MANIFEST.csv` and unchanged. |
-| **Screening (L)** | L1 inclusion and exclusion criteria written. L2 every search hit decided. L3 every exclusion names a criterion. L4 included papers are on the reading list. |
-| **State (S)** | S1 required files. S2 unique ids and paths that exist. S3 decisions carry a revisit trigger. S4 confirmed findings have a passing audit. S5 stages advance only through gates. S6 a spec edited after registration. |
-
-## How a number gets into the paper
-
-```python
-import sys; sys.path.insert(0, "labcoat"); import prov
-n = prov.Numbers()
-n.emit("BestF", source="table1", selector="col=f1; where model==CNN-BiLSTM && level==pixel", fmt="{:.3f}")
-n.write()                                   # \nBestF in numbers.tex, plus labcoat/numbers.json for recomputation
-prov.record_output("paper/figures/fig2.pdf", script=__file__, inputs=["table1"])
-```
-
-`prov.load()` refuses any file that is not in `labcoat/sources.json`, and any file that changed since `lc lock`. Markdown and Quarto manuscripts use `{{BestF}}` instead.
-
-## Literature: search, fetch, ask
-
-```
-lc search "missing observations crop classification transfer" --limit 25    # OpenAlex; logged in novelty.md
-lc fetch 10.1016/j.rse.2024.114385 10.48550/arXiv.2211.02093 --why "prior art"
-lc fetch --scan                                                               # after you download the rest
-lc bib                                                                        # Crossref-verified .bib from briefers
-```
-
-`fetch` downloads every legal open-access copy it can find. It tries OpenAlex, Semantic Scholar, arXiv, and Unpaywall when `LABCOAT_MAILTO` is set. It rejects publisher landing pages that are not PDFs. Everything else goes to `labcoat/to_download.md`, with the DOI link and the exact file name to save the PDF under. No paper is summarized from an abstract or from memory.
-
-## Every result is replayable
-
-```
-lc run --experiment E-003 --seed 1 --in data/processed/train.parquet --out experiments/E-003/results -- python run.py
-lc run --seed 1 --out results/ -- Rscript analysis.R
-lc replicate RUN-20261120-101500-a1b2c3      # clean worktree at the recorded commit; outputs compared
-lc package                                    # REPLICATION.md: environments, raw inputs, ordered runs
-```
-
-`lc run` refuses uncommitted code. It exports the seed as `LABCOAT_SEED` and snapshots the environment, deduplicated under `labcoat/envs/`.
-
-## Research is not linear
-
-- **Exploratory experiments** (`status: exploratory`) can run at any stage. They can never confirm a finding or feed the paper.
-- **`lc reopen N --decision D-###`** returns to an earlier stage, with the reason on record.
-- **Screening:** `lc screen import` and `lc screen summary` keep a PRISMA-style trail between search and fetch.
-
-## Hooks
-
-| Hook | What it does |
-|---|---|
-| SessionStart (startup, resume, clear, compact) | Re-injects the stage, the question, open blockers, finding counts and recent decisions, so state survives compaction. |
-| SubagentStart | Gives subagents the rules and the question, but not findings or hypotheses. The reviewer and briefer agents get nothing, so their judgement stays blind. |
-| PostToolUse on manuscript edits | Runs the fast numbers and citation checks on the edited file. At level `strict` it blocks. |
-
-Levels: `lite` (warnings only), `full` (the default; gates need reviews) and `strict` (warnings become errors). Switch with `/labcoat strict` or `lc level strict`.
-
-## Install
-
-```
-/plugin marketplace add mmann1123/labcoat
-/plugin install labcoat@labcoat
-```
-
-Then, in your research repo, run `/labcoat-start`. It first asks how to set up the repository:
-- a new study gets the standard layout (`lc init --scaffold --package <name> --git`);
-- an existing project is mapped where it stands, with a table of proposed moves that you approve one group at a time;
-- or the standard folders can be added alongside an existing layout without moving anything.
-
-The scaffold only adds what is missing: it never moves or overwrites a file. Its `src/<pkg>/preprocess.py` is one preprocessing path, fitted on training data and shared by training and prediction, with training-median fills and missing-value indicators. That one file would have prevented the failure in the dogfood study.
-
-## Tests
-
-```
-python -m unittest discover -s tests      # every planted fault fires its exact rule code
-node tests/hooks.test.js
-```
-
-## Deferred (with the trigger that brings each back)
-
-| Deferred | Trigger |
-|---|---|
-| AGENTS.md copy for other agents | First Codex or Cursor user |
-| Benchmarks with and without the plugin | Before a public release |
-| R and Julia versions of `prov` | First R user |
-| Native parquet, netCDF and zarr profiling without pandas | A user without pandas |
-| Estimating a buffer from spatial autocorrelation | A user with no buffer value |
-| Automatic claim checking with NLI | The claims pass costs more than 30 minutes per paper |
-| Zotero import | 3 requests |
-| Stop hook | Claude ignores the PostToolUse feedback |
-
 ## FAQ
 
 **Will it slow me down?** Yes. So does a desk reject.
@@ -166,7 +110,15 @@ node tests/hooks.test.js
 
 **Does it read papers for me?** It fetches the open-access ones and makes a list of the rest. Then someone reads them. No paper is summarized from an abstract or from memory.
 
+**My advisor uses Word.** Send them the PDF. Or render to .docx with Pandoc or Quarto at the end; labcoat only needs the source.
+
 **Why the face?** That is the face of Reviewer 2 reading your Table 3.
+
+## Everything else
+
+Every rule and its code, the `lc` commands for literature search, runs and replication, the hooks, and notes for contributors are in [docs/reference.md](docs/reference.md).
+
+The design borrows from [Ponytail](https://github.com/DietrichGebert/ponytail): one terse always-on skill, a handful of commands, hooks that keep the rules alive through long sessions, and checkers that make the rules hard to skip.
 
 ## License
 
