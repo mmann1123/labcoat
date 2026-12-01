@@ -30,15 +30,18 @@ It is a Claude Code plugin that puts a careful, previously burned research scien
 
 ## Why
 
-labcoat was built from the failures of one real study, a 27-model crop-classification benchmark ([examples/dogfood-missingness.md](examples/dogfood-missingness.md)):
+You have been here:
 
-1. A month missing only at prediction time got filled with zero. That artifact reversed the model ranking, passed for a transfer failure, and was found after submission.
-2. Literature briefers written "through the lens" of the thesis produced citations that said the opposite of the paper cited.
-3. Manuscript numbers drifted from the results files.
-4. A close prior paper turned up late.
-5. The bibliography carried wrong DOIs.
+1. The table in the paper says 0.87. The results file says 0.84. Nobody knows which run made either.
+2. A citation supports your claim. You open the paper during revisions. It says the opposite.
+3. The model looks great until you find the test set leaked into preprocessing.
+4. A reviewer links a paper from three years ago that already did your study.
+5. The bibliography has DOIs that point to someone else's work.
+6. A student asks for your code. It no longer produces the figures.
 
-Each of these is now a rule with a code, and each rule has a test that plants the fault and watches it fire.
+None of these come from bad science. They come from long projects, many files, and no one checking. Agents make it faster to produce all of them.
+
+labcoat turns each one into a rule with a code, and each rule has a test that plants the fault and watches it fire. It was built after one real study hit most of this list ([examples/dogfood-missingness.md](examples/dogfood-missingness.md)).
 
 The design borrows from [Ponytail](https://github.com/DietrichGebert/ponytail): one terse always-on skill, a handful of commands, hooks that keep the rules alive through long sessions, and checkers that make the rules hard to skip.
 
