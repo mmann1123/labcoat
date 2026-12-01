@@ -17,7 +17,7 @@
   lc raw add FILE --source URL [--licence L]    record a raw input in data/raw/MANIFEST.csv
   lc screen import|summary        merge searches into labcoat/screening.csv; PRISMA-style counts
   lc reopen N --decision D-###    go back to stage N, with the reason on record
-  lc vendor                       refresh labcoat/prov.py and lcprofile.py from this plugin version
+  lc vendor                       refresh labcoat/prov.py, prov.R and lcprofile.py from this plugin version
   lc register E-###               record the spec sha (light pre-registration)
   lc lock                         pin sources.json files in sources.lock (after reviewing changes)
   lc search "query" [--limit 25] [--since YEAR]   OpenAlex search, logged in novelty.md

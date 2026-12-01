@@ -205,6 +205,36 @@ def read_lines(path, errors=None):
         return f.readlines()
 
 
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
+INCLUDE_GRAPHICS = re.compile(r"include_graphics\(\s*[\"']([^\"']+)[\"']")
+
+
+def md_prose(lines):
+    """Markdown, R Markdown and Quarto lines with code chunks and YAML front matter blanked out, so number and citation
+    checks see only prose. A knitr::include_graphics("x.png") call in a chunk becomes ![](x.png) so its figure is still
+    checked."""
+    out, fence, yaml = [], None, bool(lines) and lines[0].strip() == "---"
+    for i, raw in enumerate(lines):
+        if yaml:
+            out.append("\n")
+            if i > 0 and raw.strip() in ("---", "..."):
+                yaml = False
+            continue
+        m = FENCE.match(raw)
+        if fence:
+            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence):
+                fence = None
+            figs = INCLUDE_GRAPHICS.findall(raw)
+            out.append(" ".join(f"![]({f})" for f in figs) + "\n")
+            continue
+        if m:
+            fence = m.group(1)
+            out.append("\n")
+            continue
+        out.append(raw)
+    return out
+
+
 def write_text(path, text):
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)

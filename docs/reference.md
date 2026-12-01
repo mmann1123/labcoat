@@ -37,7 +37,17 @@ prov.record_output("paper/figures/fig2.pdf", script=__file__, inputs=["table1"])
 
 `prov.load()` refuses any file that is not in `labcoat/sources.json`, and any file that changed since `lc lock`. Markdown and Quarto manuscripts use `{{BestF}}` instead.
 
-R users: the `prov` helpers are Python only for now. Run your R scripts through `lc run` so results are recorded and replayable, and have a short Python `make_numbers.py` read the result tables your R code wrote and emit the numbers. An R version of `prov` is on the deferred list below.
+**R.** `source("labcoat/prov.R")` gives the same functions: `prov_load()`, `prov_path()`, `prov_numbers()` with `$emit()` and `$write()`, `prov_record_output()` and `prov_render()`. They call `labcoat/prov.py`, so lock checks, selectors and formatting are identical and `lc check numbers` recomputes R numbers the same way. Set `LABCOAT_PYTHON` if `python3` is not on the PATH. `prov.capture` (the M rules) is Python only for now.
+
+```r
+source("labcoat/prov.R")
+n <- prov_numbers()
+n$emit("BestF", source = "table1", selector = "col=f1; where model==CNN-BiLSTM && level==pixel", fmt = "{:.3f}")
+n$write()
+ggsave("paper/figures/fig2.pdf"); prov_record_output("paper/figures/fig2.pdf", inputs = "table1")
+```
+
+**R Markdown and Quarto.** Write `{{BestF}}` in prose and fill it with `prov_render()` (or `python labcoat/prov.py render`) before knitting. The checks skip code chunks and YAML front matter, still check figures included with `knitr::include_graphics()`, and flag inline `` `r x` `` or `` `{r} x` `` results. Mark a number that is not a result with `<!-- lit-ok: reason -->`.
 
 ## Literature: search, fetch, ask
 
@@ -92,7 +102,8 @@ node tests/hooks.test.js
 |---|---|
 | AGENTS.md copy for other agents | First Codex or Cursor user |
 | Benchmarks with and without the plugin | Before v1.0 |
-| R and Julia versions of `prov` | First R user |
+| Julia version of `prov` | First Julia user |
+| `prov.capture` (M rules) in R | First R user who needs the model-input checks |
 | Native parquet, netCDF and zarr profiling without pandas | A user without pandas |
 | Estimating a buffer from spatial autocorrelation | A user with no buffer value |
 | Automatic claim checking with NLI | The claims pass costs more than 30 minutes per paper |

@@ -40,7 +40,7 @@ def init(root, level="full"):
     if not os.path.exists(os.path.join(d, "config.json")):
         write_json(os.path.join(d, "config.json"), DEFAULT_CONFIG)
         made.append("config.json")
-    for fn in ("prov.py", "lcprofile.py"):
+    for fn in ("prov.py", "prov.R", "lcprofile.py"):
         dst = os.path.join(d, fn)
         if not os.path.exists(dst):
             shutil.copy(os.path.join(VENDOR, fn), dst)
@@ -57,7 +57,7 @@ def vendor_status(root):
     """Vendored helpers that differ from this plugin's version: [(name, 'missing'|'stale')]."""
     from .util import sha256 as _sha
     out = []
-    for fn in ("prov.py", "lcprofile.py"):
+    for fn in ("prov.py", "prov.R", "lcprofile.py"):
         dst = os.path.join(root, "labcoat", fn)
         if not os.path.exists(dst):
             out.append((fn, "missing"))

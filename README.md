@@ -71,8 +71,8 @@ The agent fixes what it can: it regenerates the number from the script and rewri
 
 | | Works today | Notes |
 |---|---|---|
-| **Analysis code** | Python, R | Any script runs through `lc run`, which records the commit, seed and environment. The `prov` helpers that turn results into manuscript numbers are Python; R users add a short Python step. |
-| **Manuscripts** | LaTeX, Markdown, R Markdown, Quarto | LaTeX gets `\nBestF` macros; the others use `{{BestF}}` placeholders. Citations are checked in all of them. |
+| **Analysis code** | Python, R | Any script runs through `lc run`, which records the commit, seed and environment. Results become manuscript numbers through `prov` in Python or `prov.R` in R: same calls, same checks. |
+| **Manuscripts** | LaTeX, Markdown, R Markdown, Quarto | LaTeX gets `\nBestF` macros; the others use `{{BestF}}` placeholders, filled before you knit. Code chunks are skipped, figures from `include_graphics()` are checked, and inline `` `r x` `` results are flagged because they bypass the trace. |
 | **Word, Google Docs** | No | Numbers and citations can't be traced inside them. Write in one of the formats above and convert at the end. |
 | **Study types** | Strongest on quantitative work with models, holdouts, spatial or time-series data | Citation, number and replication checks apply to any empirical paper. Leakage and data checks matter less if you don't predict anything. |
 

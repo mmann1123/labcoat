@@ -5,7 +5,7 @@ import os
 import re
 
 from . import bib as B
-from .util import (Report, read_json, sha256, text_sha, read_text, read_lines, read_csv)
+from .util import (Report, read_json, sha256, text_sha, read_text, read_lines, read_csv, md_prose)
 
 CLAIM_COLS = ["file", "line", "key", "sentence_sha", "sentence", "briefer", "quote", "page", "verdict"]
 TEX_CITE = re.compile(r"\\(?:[a-zA-Z]*cite[a-zA-Z]*)\*?(?:\[[^\]]*\]){0,2}\{([^}]+)\}")
@@ -36,7 +36,8 @@ def occurrences(path):
     stack = []  # (level, title) of the enclosing headings
     section = prev_section = ""
     headed = False
-    for i, raw in enumerate(read_lines(path), 1):
+    lines = read_lines(path)
+    for i, raw in enumerate(md_prose(lines) if md else lines, 1):
         line = raw.rstrip("\n") if md else re.sub(r"(?<!\\)%.*", "", raw.rstrip("\n"))
         hm = (MD_HEAD if md else TEX_HEAD).match(line.strip())
         if hm:

@@ -10,7 +10,14 @@ Use from a results-to-paper script:
     n.write()                                         # numbers file from labcoat/config.json + labcoat/numbers.json
     prov.record_output("paper/figures/fig2.pdf", script=__file__, inputs=["table1"])
 
-Markdown manuscripts: write {{BestF}} in the text and run `python labcoat/prov.py render in.md out.md`.
+Markdown, R Markdown and Quarto manuscripts: write {{BestF}} in the text and run
+`python labcoat/prov.py render in.md out.md` before knitting or rendering.
+
+R: source("labcoat/prov.R"). It calls the commands below, so R and Python share one implementation:
+    python labcoat/prov.py path NAME                     print the path of a locked source
+    python labcoat/prov.py emit SPEC.json                emit and write numbers; prints key<TAB>value lines
+    python labcoat/prov.py record OUT SCRIPT [INPUT...]  register a generated figure or table
+    python labcoat/prov.py render SRC DST                fill {{Key}} placeholders
 """
 import csv
 import hashlib
@@ -41,7 +48,7 @@ ROOT = None
 def root():
     global ROOT
     if ROOT is None:
-        ROOT = _root()
+        ROOT = os.environ.get("LABCOAT_ROOT") or _root()
     return ROOT
 
 
@@ -307,9 +314,40 @@ def render(src, dst):
         f.write(re.sub(r"\{\{([A-Za-z]+)\}\}", lambda m: nums[m.group(1)]["value"], text))
 
 
-if __name__ == "__main__":
-    if len(sys.argv) == 4 and sys.argv[1] == "render":
-        render(sys.argv[2], sys.argv[3])
-        print("->", sys.argv[3])
+def _emit_spec(spec_path):
+    """Emit numbers described by a JSON spec (written by prov.R) and write them."""
+    spec = _read(spec_path)
+    n = Numbers(script=spec.get("script") or None)
+    if not spec.get("script"):
+        n.script = None
+    for it in spec.get("items", []):
+        n.emit(it["key"], source=it.get("source"), selector=it.get("selector"), fmt=it.get("fmt") or "{:.3f}",
+               scale=it.get("scale", 1), value=it.get("value"), sources=it.get("sources"), how=it.get("how"))
+    n.write(spec.get("out"))
+    return n.items
+
+
+def _main(argv):
+    cmd, args = (argv[0], argv[1:]) if argv else ("", [])
+    if cmd == "render" and len(args) == 2:
+        render(*args)
+        print("->", args[1])
+    elif cmd == "path" and len(args) == 1:
+        print(path(args[0]))
+    elif cmd == "emit" and len(args) == 1:
+        for k, it in sorted(_emit_spec(args[0]).items()):
+            print(f"{k}\t{it['value']}")
+    elif cmd == "record" and len(args) >= 2:
+        print(record_output(args[0], script=args[1] or None, inputs=args[2:]))
     else:
         print(__doc__)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(_main(sys.argv[1:]))
+    except (PermissionError, FileNotFoundError, KeyError, ValueError) as e:
+        print(f"prov: {e}", file=sys.stderr)
+        sys.exit(1)

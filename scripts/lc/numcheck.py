@@ -3,7 +3,7 @@ import os
 import re
 import sys
 
-from .util import (Report, read_json, sha256, today, write_json, read_text, read_lines)
+from .util import (Report, read_json, sha256, today, write_json, read_text, read_lines, md_prose)
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vendor"))
 import prov  # noqa: E402
@@ -67,11 +67,12 @@ def check(study, files=None, level=None, fast=False):
         name = study.rel(t)
         in_tab = 0
         md = not t.endswith(".tex")
-        for i, raw in enumerate(read_lines(t), 1):
+        lines = read_lines(t)
+        for i, (raw, orig) in enumerate(zip(md_prose(lines) if md else lines, lines), 1):
             line = raw if md else _strip_comment(raw)
-            # N8 blocklisted sources
+            # N8 blocklisted sources (code chunks included)
             for pat, why in blocks:
-                if pat.search(raw):
+                if pat.search(orig):
                     rep.err("N8", f"{name}:{i} references a blocklisted source ({pat.pattern}): {why}")
             # N1 figures and tables in the manifest with matching hash
             for m in re.finditer(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}|!\[[^\]]*\]\(([^)\s]+)", line):
@@ -125,6 +126,12 @@ def check(study, files=None, level=None, fast=False):
             s = re.sub(r"\bp\{[^}]*\}|[\d.]+\\(linewidth|textwidth|columnwidth|hsize)", "", s)
             s = re.sub(r"\\" + re.escape(pre) + r"[A-Za-z]+", "", s)
             s = re.sub(r"\]\([^)]*\)", "]", s)  # markdown link targets
+            if md:
+                # inline R or Python (`r x`, `{r} x`) computes a number outside labcoat's trace
+                for m in re.finditer(r"`(?:r|\{r\}|\{python\})\s+([^`]+)`", s):
+                    rep.warn("N4", f"{name}:{i} inline code `{m.group(1).strip()[:40]}` puts an untraced number in prose; "
+                                   "emit it with prov and write {{Key}}")
+                s = re.sub(r"`[^`]*`", "", s)  # inline code spans are not prose
             for w in wl:
                 s = w.sub("", s)
             hits = [h for h in lit.findall(s) if h.strip()]
