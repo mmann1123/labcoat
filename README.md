@@ -20,7 +20,7 @@ From then on:
 
 - every number in the paper is traced to a script and a locked result file;
 - every citation is traced to a PDF someone actually read;
-- every holdout is tested for leakage;
+- every study design is held to its own best practice: a clean holdout for prediction, stated assumptions for causal work, randomisation and balance for experiments;
 - every stage ends with an adversarial review.
 
 **If it can't be traced, it doesn't go in the paper.**
@@ -31,7 +31,7 @@ You have been here:
 
 1. The table in the paper says 0.87. The results file says 0.84. Nobody knows which run made either.
 2. A citation supports your claim. You open the paper during revisions. It says the opposite.
-3. The model looks great until you find the test set leaked into preprocessing.
+3. The model looks great until you find the test set leaked into preprocessing. Or the effect holds until someone asks about the parallel-trends assumption.
 4. A reviewer links a paper from three years ago that already did your study.
 5. The bibliography has DOIs that point to someone else's work.
 6. A reviewer asks for your code. It no longer produces the figures.
@@ -46,12 +46,13 @@ You ask your agent to update the results paragraph. labcoat checks the edit befo
 
 ```
 ERROR [N6] BestF: numbers file says 0.871 but labcoat/numbers.json says 0.842; regenerate
-WARNING [N4] paper/article.tex:212 result-looking literal(s) ['0.87'] in prose; use a macro, or % lit-ok: <reason>
+WARNING [N4] paper/article.tex:212 result-looking literal(s) ['0.87', '-0.32', '73\\%'] in prose; use a macro, or % lit-ok: <reason>
 ERROR [C6] paper/article.tex:230 smith2021: claim check says contradicts: "transfer accuracy fell sharply when..."
-lc check all: 2 error(s), 1 warning(s)
+ERROR [P3] E-003 leakage: E-003 is done but this row has no evidence
+lc check all: 3 error(s), 1 warning(s)
 ```
 
-The agent fixes what it can: it regenerates the number from the script and rewrites the sentence the paper doesn't support. Anything it can't fix comes back to you. You find out now, not in the reviews.
+The agent fixes what it can: it regenerates the number from the script, swaps the typed numbers for traced ones, and rewrites the sentence the paper doesn't support. Anything it can't fix comes back to you. You find out now, not in the reviews.
 
 ## Quick start
 
@@ -71,7 +72,21 @@ The agent fixes what it can: it regenerates the number from the script and rewri
 | **Analysis code** | Python, R | Any script runs through `lc run`, which records the commit, seed and environment. Results become manuscript numbers through `prov` in Python or `prov.R` in R: same calls, same checks. |
 | **Manuscripts** | LaTeX, Markdown, R Markdown, Quarto | LaTeX gets `\nBestF` macros; the others use `{{BestF}}` placeholders, filled before you knit. Code chunks are skipped, figures from `include_graphics()` are checked, and inline `` `r x` `` results are flagged because they bypass the trace. |
 | **Word, Google Docs** | No | Numbers and citations can't be traced inside them. Write in one of the formats above and convert at the end. |
-| **Study types** | Prediction, causal inference, experiments, measurement and evidence synthesis, each with a menu of best-practice checks (some always on, the rest your choice) that must be backed by recorded evidence. | Citation, number and replication checks apply to any empirical paper. Leakage and data checks matter less if you don't predict anything. |
+| **Study types** | Prediction, causal inference, experiments, measurement, evidence synthesis | See [Study types](#study-types). Citation, number and replication checks apply to any empirical paper, whatever its type. |
+
+## Study types
+
+At `/labcoat-start` you pick what kind of study this is, from buttons. Each type comes with a menu of best-practice checks. A small core is always on; the rest you tick or skip per experiment, and you can change your mind later with a recorded reason.
+
+| Type | Always checked | You choose from, for example |
+|---|---|---|
+| Prediction | a held-out test set, a leakage audit | nested CV, external validation, ablations, calibration |
+| Causal inference | a written estimation spec, stated identifying assumptions | a DAG, spatial standard errors, randomisation inference, alternative estimators |
+| Experiment | randomisation, balance, intention-to-treat | pre-registration, blocking, manipulation checks, blinding |
+| Measurement | an independent reference, design-based accuracy | a second interpreter, an independent product, survey design |
+| Evidence synthesis | a documented search, a screening trail | grey literature, citation chasing, GRADE, publication bias |
+
+Each ticked check gets a plan before the experiment runs and evidence after: a run, a file, an audit, a dated registration. `lc check plan` fails a finished experiment whose checks have none. Skipping a recommended check needs a reason (not relevant, not feasible, or reported as a limitation), and limitations flow into the paper's limitations section. `lc types` lists every menu; [docs/reference.md](docs/reference.md#study-types) has them in full.
 
 ## Who writes the paper
 
@@ -84,17 +99,18 @@ You do. `/labcoat-draft` can draft sections, but every number in them comes from
 - **Briefer:** a short note on one paper, written from its PDF, with quotes and page numbers.
 - **Finding:** a result labcoat has confirmed through an audit. Only confirmed findings go in the paper.
 - **Registered spec:** an experiment written down before it runs. Editing it afterwards is flagged.
-- **Checklist:** the study type's menu of checks for one experiment, with a plan before it runs and evidence after. `lc check plan` fails a finished experiment's check that has none.
+- **Study type:** what kind of study this is (prediction, causal, experiment, measurement, synthesis). It decides which checks are on the menu.
+- **Checklist:** the checks chosen for one experiment, with a plan before it runs and evidence after. `lc check plan` fails a finished experiment's check that has none.
 - **Data contract:** a small file describing how one experiment's data was split and preprocessed, so leakage can be checked.
 
 ## Six stages, each closed by a gate
 
 | Stage | Command | Produces | Gate checks |
 |---|---|---|---|
-| 1 Question | `/labcoat-start` | repository layout, `question.md` (hypotheses with "wrong if"), a question-specific briefer template | self-check: question, refutable hypotheses, holdout (review optional) |
+| 1 Question | `/labcoat-start` | repository layout, `question.md` (hypotheses with "wrong if"), a question-specific briefer template | self-check: question, study type, refutable hypotheses (review optional) |
 | 2 Literature and gaps | `/labcoat-lit` | search log, screening trail, open-access PDFs fetched, a download list for the rest, briefers with quotes and pages, verified `.bib`, `gaps.md` | **prior-art hunter** searches independently for the paper that already did this |
-| 3 Experiment plan | `/labcoat-plan` (plan mode) | registered specs and data contracts | design review: leakage, confounds, missing baselines |
-| 4 Run and confirm | `/labcoat-run` | audits before results, locked sources, findings ledger, follow-ups | **blind read**: the reviewer sees results, not our findings |
+| 3 Experiment plan | `/labcoat-plan` (plan mode) | registered specs, a checklist per experiment, data contracts | design review: the type's core checks, confounds, missing baselines, every skipped check's reason |
+| 4 Run and confirm | `/labcoat-run` | audits before results, checklist evidence, locked sources, findings ledger, follow-ups | **blind read**: the reviewer sees results, not our findings |
 | 5 Scope | `/labcoat-scope` | claims sized to confirmed findings and closest prior work | desk-reject editor |
 | 6 Write | `/labcoat-draft` | generated numbers, tables and figures; claim checks in Results and Discussion; copyedit; clean rebuild; `REPLICATION.md` | Reviewer 2, every check at strict |
 
@@ -103,6 +119,10 @@ You do. `/labcoat-draft` can draft sections, but every number in them comes from
 ## FAQ
 
 **Will it slow me down?** Yes. So does a desk reject.
+
+**My study isn't prediction. Does this still fit?** Yes. Pick causal, experiment, measurement or synthesis at the start and the leakage checks give way to that design's own checks.
+
+**Do I have to pre-register?** Only if you tick it. For experiments it is on the menu, not in the core.
 
 **Do I have to use all six stages?** No. `/labcoat-review` and `/labcoat-audit` work on any project, any time. `lite` mode only warns.
 
