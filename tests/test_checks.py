@@ -230,6 +230,31 @@ class TestNumbers(Base):
         self.assertIn("N4", self.check("The model reaches 0.73 macro-F1.\n"))
         self.assertNotIn("N4", self.check("We use a rate of 0.01. % lit-ok: learning rate, a setting\n"))
 
+    def test_wide_literals_are_flagged(self):
+        for body in ["RMSE fell to 12.34 mm.", "The effect was 1.5 points.", "Recall was 0.5.",
+                     "The coefficient was -0.32.", "The coefficient was $-0.32$.", "The coefficient was −0.32.",
+                     "Accuracy rose by 73\\%.", "Accuracy rose by 73 percent.", "We labelled 12,345 pixels.",
+                     "We labelled 12{,}345 pixels.", "The gap is 4.2\\% wide.", "AUC of .81 overall."]:
+            self.assertIn("N4", self.check(body + "\n"), body)
+
+    def test_reference_numbers_are_not_results(self):
+        for body in ["See Section 2.1 and Fig. 3.2.", "As in Table~4.1 and Eq. 2.3.", "Built with Python 3.11 and R 4.3.1.",
+                     "Using version 1.2.3 of the tool.", "Significant at p < .05 and p<0.001.", "Data from 2024.01.15 on.",
+                     "In 2021 we visited 3 sites.", "See \\cite{smith.2021} and \\ref{fig:1.2}."]:
+            self.assertNotIn("N4", self.check(body + "\n"), body)
+
+    def test_old_default_regex_is_upgraded(self):
+        from lc.util import DEFAULT_CONFIG, PAST_DEFAULTS
+        cfg = dict(self.st.config, literal_regex=PAST_DEFAULTS["literal_regex"][0],
+                   literal_whitelist=PAST_DEFAULTS["literal_whitelist"][0])
+        _jdump(cfg, self.st.p("config.json"))
+        self.st = Study(self.tmp)
+        self.assertEqual(self.st.config["literal_regex"], DEFAULT_CONFIG["literal_regex"])
+        self.assertIn("N4", self.check("The coefficient was -0.32.\n"))
+        cfg["literal_regex"] = r"XYZ\d"
+        _jdump(cfg, self.st.p("config.json"))
+        self.assertEqual(Study(self.tmp).config["literal_regex"], r"XYZ\d")
+
     def test_undefined_macro(self):
         self.assertIn("N5", self.check("\\nWorstF\n"))
 

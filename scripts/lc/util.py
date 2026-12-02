@@ -8,6 +8,26 @@ from datetime import date
 
 LEVELS = ("off", "lite", "full", "strict")
 
+LITERAL_REGEX = (r"(?<![\w.,])[-\u2212]?\d+(?:\.\d+)?\s?(?:\\%|%|percent\b|per\s?cent\b)"
+                 r"|(?<![\w.,])[-\u2212]?\d{1,3}(?:(?:,|\{,\}|\\,)\d{3})+(?:\.\d+)?(?!\d)"
+                 r"|(?<![\w.,])[-\u2212]?\d*\.\d+(?!\d|\.\d)")
+LITERAL_WHITELIST = [
+    r"\\(?:ref|eqref|[cC]ref|autoref|pageref|label|cite\w*|url|href)\{[^}]*\}",
+    r"\[@[^\]]*\]|@[\w:.-]+",
+    r"(?i)\b(?:sections?|sec\.|figures?|figs?\.|tables?|tab\.|equations?|eqs?\.|chapters?|ch\.|appendix|"
+    r"algorithms?|alg\.|steps?|lines?|pages?|pp?\.)\s*~?\s*[A-Z]?\d+(?:\.\d+)*",
+    r"\b(?:[Vv]ersion|ver\.|v|Python|R|Stata|Julia|MATLAB|GDAL|CUDA)\s*[1-9]\d*(?:\.\d+)+",
+    r"\b\d+(?:\.\d+){2,}",
+    r"\bp\s*[<>=\u2264\u2265]\s*0?\.0*[15]\b",
+    r"\\alpha\s*=\s*0?\.0[15]\b",
+    r"\b0\.05\b",
+]
+# Stored configs that still hold an earlier default get the current one; a value the user changed is kept.
+PAST_DEFAULTS = {
+    "literal_regex": [r"(?<![\w.\d\-])[01]?\.\d{2,3}(?![\d])|(?<![\w.\d])\d{1,3}\.\d+\s?\\?%"],
+    "literal_whitelist": [[r"p\s*[<>=]\s*0\.0+[15]", r"\\alpha\s*=\s*0\.0[15]", r"\b0\.05\b"]],
+}
+
 DEFAULT_CONFIG = {
     "lit_dir": "literature",
     "bib": "literature/references.bib",
@@ -17,9 +37,11 @@ DEFAULT_CONFIG = {
     "figures_dir": "paper/figures",
     "tables_dir": "paper/tables",
     "experiments_dir": "experiments",
-    # result-looking literals in prose: 0.xx, 0.xxx, .xx, and percentages with a decimal
-    "literal_regex": r"(?<![\w.\d\-])[01]?\.\d{2,3}(?![\d])|(?<![\w.\d])\d{1,3}\.\d+\s?\\?%",
-    "literal_whitelist": [r"p\s*[<>=]\s*0\.0+[15]", r"\\alpha\s*=\s*0\.0[15]", r"\b0\.05\b"],
+    # result-looking literals in prose: any decimal (signed, with or without a leading digit), any percentage
+    # (73%, 4.2\%, 73 percent) and thousands-separated counts (12,345 or 12{,}345). Bare integers are not flagged.
+    "literal_regex": LITERAL_REGEX,
+    # numbers that name things rather than report them: sections, figures, equations, versions, thresholds, keys
+    "literal_whitelist": LITERAL_WHITELIST,
     "block": [],
     # cite keys that are not papers (datasets, software, standards) and so have no briefer: {"key": "reason"}
     "cite_exempt": {},
@@ -48,6 +70,9 @@ class Study:
         p = self.p("config.json")
         if os.path.exists(p):
             cfg.update(read_json(p))
+        for k, olds in PAST_DEFAULTS.items():
+            if cfg.get(k) in olds:
+                cfg[k] = DEFAULT_CONFIG[k]
         self.config = cfg
 
     def p(self, *parts):
