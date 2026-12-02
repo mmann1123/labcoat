@@ -21,7 +21,7 @@ The author is the worst judge of their own result. The reviewer gets artifacts, 
    Never pass `findings.md`, chat summaries, or what we expect.
    For G3 and G4 also pass each experiment's checklist CSV with its plan and evidence, and the type's brief (`lc types <name>`, the gate's brief line). Tell the reviewer to scrutinise every declined row, and to open each registration URL in the evidence column and confirm the registry's date matches the one written after it.
 3. Launch the `labcoat-reviewer` agent with the gate's attack brief:
-   - G1 (optional; the gate itself is a self-check): is it answerable with this data and holdout; is it already answered; what would a hostile reader say the question assumes.
+   - G1 (optional; the gate itself is a self-check): is it answerable with this data and the design its study type calls for (holdout for prediction, identification for causal, randomisation for experiment, reference standard for measurement, search protocol for synthesis); is it already answered; what would a hostile reader say the question assumes.
    - G2 **prior-art hunter**: search independently for the paper closest to this study, and for each claimed gap a paper that fills it. A shallow hunt misses the paper that matters, so require all of:
      - at least 15 queries across WebSearch, OpenAlex and Crossref, returned as a search log;
      - every axis of the claim varied: across regions, across years, across sensors; and the mechanism named in other fields' words (for missing data: observation density, clear-sky observations, cloud gaps, temporal dropout, random observation selection, augmentation, missingness shift, imputation);

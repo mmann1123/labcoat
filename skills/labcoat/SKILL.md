@@ -27,7 +27,7 @@ State lives in `labcoat/` (see `labcoat/state.json`). The CLI is `python "${CLAU
 - Preprocessing (imputation, scaling, selection) is fitted on training data only.
 - Training and inference take the same path: same fill operator, same order, same statistic.
 - A fill value lies inside the training range of its column. Zero is not "missing".
-- Every holdout gets a leakage check (`lc check leakage`) before its score is read.
+- Every holdout, in any study type that has one, gets a leakage check (`lc check leakage`) before its score is read.
 - Every result comes from `lc run` on committed code, with its seed and environment recorded, and replays with `lc replicate`. Python, R or anything else.
 - Raw inputs are never edited, and each one is listed in `data/raw/MANIFEST.csv` with its checksum.
 - A time series stays made of observations: filling may add values in gaps, never change observed ones (`raw` in the contract proves it).
