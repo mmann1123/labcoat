@@ -7,9 +7,11 @@ description: >
   "why did the model fail on the holdout", /labcoat-audit.
 ---
 
+`lc audit E-###` also reports the plan rules (P1 to P5) when the experiment has a checklist, and works without a contract then: only the data, leakage and time-series checks that need one are skipped.
+
 1. Find the experiment's `contract.json` (from `labcoat/experiments.md`). If none exists and the code uses the scaffold's `Preprocessor`, generate it with `write_contract()`; otherwise build it by reading the training and inference code: every imputation, scaling, selection and aggregation step, on which path, fitted on which data, in which order. Read the code; do not trust a README.
 2. Profile every split: `python labcoat/lcprofile.py <file> --out <exp>/profile_<split>.csv` (CSV with the stdlib; parquet needs pandas).
-3. Write `splits.csv` (`id, split, group[, x, y, t]`) if the holdout is group, spatial or temporal.
+3. Write `splits.csv` (`id, split, group[, x, y, t]`) if the holdout is group, spatial or temporal. A typed experiment whose checklist uses `audit:K` always needs it, whatever the holdout type: ids shared between training and holdout are caught even in a random holdout.
 4. If the data are time series, declare them in the contract (`"series": [{"file", "id", "columns" or "time"+"values", "raw": {"file"}}]`, see the `lc.series` docstring). Pointing `raw` at the series before any filling or smoothing lets labcoat prove that observed values survived processing (T5). This catches a fitted trend or smoother that silently replaced the data.
 5. Run `lc audit E-###`. It runs the data (D), leakage (K), time series (T) and model-input (M) checks and writes `labcoat/audits/E-###.json`.
 6. Report each hit with its concrete case (column, rows, value, file:line) and the smallest fix:

@@ -1,0 +1,162 @@
+{
+ "name": "experiment",
+ "label": "Experiment",
+ "examples": "randomized trials, field experiments, A/B tests, lab experiments",
+ "question_fields": [
+  {
+   "field": "Randomization unit",
+   "hint": "what is randomized (person, site, plot, day)"
+  },
+  {
+   "field": "Arms",
+   "hint": "the treatment and control arms"
+  },
+  {
+   "field": "Primary outcome",
+   "hint": "the one outcome the study is powered for"
+  }
+ ],
+ "items": [
+  {
+   "id": "randomization",
+   "text": "Randomization procedure",
+   "tier": "core",
+   "group": "Design",
+   "evidence": [
+    "decision",
+    "run"
+   ]
+  },
+  {
+   "id": "power",
+   "text": "Power analysis",
+   "tier": "recommended",
+   "group": "Design",
+   "evidence": [
+    "run",
+    "file"
+   ]
+  },
+  {
+   "id": "preregistration",
+   "text": "Pre-registration",
+   "tier": "optional",
+   "group": "Design",
+   "evidence": [
+    "registration"
+   ]
+  },
+  {
+   "id": "blocking",
+   "text": "Stratified or blocked randomization",
+   "tier": "optional",
+   "group": "Design",
+   "evidence": [
+    "decision"
+   ]
+  },
+  {
+   "id": "balance",
+   "text": "Baseline balance table (standardized differences)",
+   "tier": "core",
+   "group": "Integrity",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "attrition",
+   "text": "Attrition by arm",
+   "tier": "recommended",
+   "group": "Integrity",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "manipulation_check",
+   "text": "Manipulation check",
+   "tier": "optional",
+   "group": "Integrity",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "blinding",
+   "text": "Blinding",
+   "tier": "optional",
+   "group": "Integrity",
+   "evidence": [
+    "decision"
+   ]
+  },
+  {
+   "id": "itt",
+   "text": "Primary outcome by original assignment",
+   "tier": "core",
+   "group": "Analysis",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "multiple_outcomes",
+   "text": "Multiple-outcome correction",
+   "tier": "recommended",
+   "group": "Analysis",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "complier",
+   "text": "Complier analysis",
+   "tier": "optional",
+   "group": "Analysis",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "covariate_adjusted",
+   "text": "Covariate-adjusted estimate",
+   "tier": "optional",
+   "group": "Analysis",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "deviations",
+   "text": "Deviations from the plan logged",
+   "tier": "recommended",
+   "group": "Reporting",
+   "evidence": [
+    "decision"
+   ]
+  },
+  {
+   "id": "consort",
+   "text": "CONSORT-style flow diagram",
+   "tier": "optional",
+   "group": "Reporting",
+   "evidence": [
+    "file"
+   ]
+  },
+  {
+   "id": "heterogeneity",
+   "text": "Heterogeneous effects",
+   "tier": "optional",
+   "group": "Reporting",
+   "evidence": [
+    "run"
+   ]
+  }
+ ],
+ "review": {
+  "3": "Attack randomization integrity: could assignment be predicted or tampered with? Check attrition by arm and whether the planned analysis is the one being run. Scrutinise every declined item.",
+  "4": "Read as a stranger: do the arms look comparable, who dropped out, and has the analysis drifted from the plan? Scrutinise every declined item."
+ }
+}

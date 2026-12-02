@@ -5,8 +5,8 @@
                                   create labcoat/ here; --scaffold also adds the standard study layout
                                   (only missing folders and files; nothing is moved or overwritten)
   lc status [--brief|--hook|--subagent]
-  lc check state|numbers|cites|data|leakage|series|inputs|runs|raw|screening|all
-           [--contract PATH] [--file F ...] [--strict] [--fast] [--json]
+  lc check state|numbers|cites|data|leakage|series|inputs|runs|raw|screening|plan|all
+           [--contract PATH] [--file F ...] [--experiment E-###] [--strict] [--fast] [--json]
   lc audit E-###                  data, leakage, time series and model inputs for one experiment's contract;
                                   writes labcoat/audits/E-###.json
   lc run [--experiment E-###] [--seed N] [--in PATH ...] [--out PATH ...] -- <command ...>
@@ -18,6 +18,10 @@
   lc screen import|summary        merge searches into labcoat/screening.csv; PRISMA-style counts
   lc reopen N --decision D-###    go back to stage N, with the reason on record
   lc vendor                       refresh labcoat/prov.py, prov.R and lcprofile.py from this plugin version
+  lc checklist E-### [--type NAME] [--optional ID ...] | --decline ID --reason R | --add ID [--instance NAME] | --limitations
+                                  per-experiment study-type checklist; declines are logged as decisions. An item
+                                  marked "one row each" starts with one row, instance 1; add one row per
+                                  assumption or check with --add ID --instance NAME. A decline covers all instances
   lc register E-###               record the spec sha (light pre-registration)
   lc lock                         pin sources.json files in sources.lock (after reviewing changes)
   lc search "query" [--limit 25] [--since YEAR]   OpenAlex search, logged in novelty.md
@@ -26,6 +30,7 @@
   lc bib [--offline]              build the .bib from briefers (Crossref / arXiv)
   lc claims                       add claim rows for new citations to labcoat/claims.csv
   lc gate N [--dry-run]           run gate N's checks and, if clean, advance the stage
+  lc types [NAME] [--markdown] [--all]  list study types, or show one type's fields, menu and review briefs
   lc level lite|full|strict|off
 """
 import argparse
@@ -34,7 +39,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lc import cites, data, inputs, leakage, numcheck, runs, screen, series, state  # noqa: E402
+from lc import checklist, cites, data, inputs, leakage, numcheck, plancheck, runs, screen, series, state  # noqa: E402
+from lc import types as study_types  # noqa: E402
 from lc.util import Report, Study, find_root, parse_entries, write_json  # noqa: E402
 
 
@@ -80,9 +86,10 @@ def main(argv=None):
     p.add_argument("--subagent", action="store_true")
     p = sub.add_parser("check")
     p.add_argument("what", choices=["state", "numbers", "cites", "data", "leakage", "series", "inputs", "runs",
-                                    "raw", "screening", "all"])
+                                    "raw", "screening", "plan", "all"])
     p.add_argument("--contract")
     p.add_argument("--file", nargs="*")
+    p.add_argument("--experiment")
     p.add_argument("--strict", action="store_true")
     p.add_argument("--fast", action="store_true")
     p.add_argument("--json", action="store_true")
@@ -127,6 +134,19 @@ def main(argv=None):
     p = sub.add_parser("gate")
     p.add_argument("n", type=int)
     p.add_argument("--dry-run", action="store_true")
+    p = sub.add_parser("types")
+    p.add_argument("name", nargs="?")
+    p.add_argument("--markdown", action="store_true")
+    p.add_argument("--all", action="store_true")
+    p = sub.add_parser("checklist")
+    p.add_argument("eid", nargs="?")
+    p.add_argument("--type")
+    p.add_argument("--optional", nargs="*", default=[])
+    p.add_argument("--decline")
+    p.add_argument("--reason")
+    p.add_argument("--add")
+    p.add_argument("--instance", default="")
+    p.add_argument("--limitations", action="store_true")
     p = sub.add_parser("level")
     p.add_argument("level")
     a = ap.parse_args(argv)
@@ -146,6 +166,30 @@ def main(argv=None):
         print("next: edit labcoat/config.json paths, then /labcoat-start")
         return 0
 
+    if a.cmd == "types":
+        if a.markdown and a.all:
+            print("\n".join(study_types.render_markdown(n) for n in study_types.names()))
+            return 0
+        if not a.name:
+            for n in study_types.names():
+                t = study_types.load(n)
+                print(f"{n}: {t['label']} ({t['examples']})")
+            return 0
+        n = study_types.resolve(a.name)
+        if not n:
+            sys.exit(f"unknown study type {a.name!r}; valid: {', '.join(study_types.names())}")
+        t = study_types.load(n)
+        md = study_types.render_markdown(n)
+        if a.markdown:
+            print(md)
+        else:
+            print("\n".join(l for l in md.splitlines() if not l.startswith("Fields: ")))
+            print("Question fields:")
+            for q in t["question_fields"]:
+                print(f"- {q['field']}: {q['hint']}")
+            print(f"\nGate 3 brief: {t['review']['3']}\nGate 4 brief: {t['review']['4']}")
+        return 0
+
     st = study_or_die()
     if a.cmd == "status":
         if st.level == "off" and (a.hook or a.subagent):
@@ -161,7 +205,7 @@ def main(argv=None):
     if a.cmd == "check":
         level = "strict" if a.strict else None
         rep = Report(level or st.level)
-        whats = (["state", "numbers", "cites", "data", "inputs", "runs", "screening"] if a.what == "all"
+        whats = (["state", "numbers", "cites", "data", "inputs", "runs", "screening", "plan"] if a.what == "all"
                  else [a.what])
         files = [os.path.abspath(f) for f in a.file] if a.file else None
         for w in whats:
@@ -179,6 +223,8 @@ def main(argv=None):
                 r = runs.check_raw(st, level=level)
             elif w == "screening":
                 r = screen.check(st, level=level)
+            elif w == "plan":
+                r = plancheck.check(st, eid=a.experiment, level=level)
             else:
                 r = Report(level or st.level)
                 for c in contracts(st, a.contract):
@@ -192,16 +238,34 @@ def main(argv=None):
         return emit(rep, f"lc check {a.what}", a.json)
     if a.cmd == "audit":
         ents = {e["id"]: e for e in parse_entries(st.p("experiments.md"))}
-        if a.eid not in ents or not ents[a.eid]["fields"].get("contract"):
-            sys.exit(f"{a.eid}: not in experiments.md or has no contract")
-        c = st.r(ents[a.eid]["fields"]["contract"])
-        rep = state.audit_contract(st, c)
+        f = ents.get(a.eid, {"fields": {}})["fields"]
+        if a.eid not in ents or not (f.get("contract") or f.get("checklist")):
+            sys.exit(f"{a.eid}: not in experiments.md or has neither a contract nor a checklist")
         from lc.util import git_head, today
-        write_json(st.p("audits", f"{a.eid}.json"), {"experiment": a.eid, "contract": st.rel(c), "date": today(),
-                                                     "head": git_head(st.root), "level": st.level,
+        c = st.r(f["contract"]) if f.get("contract") else None
+        rep = state.audit_contract(st, c) if c else Report()
+        if f.get("checklist"):
+            rep.extend(plancheck.check(st, eid=a.eid, require_done=False))  # audits come before the results
+        write_json(st.p("audits", f"{a.eid}.json"), {"experiment": a.eid, "contract": st.rel(c) if c else None,
+                                                     "date": today(), "head": git_head(st.root), "level": st.level,
                                                      "errors": len(rep.errors), "warnings": len(rep.warnings),
                                                      "items": rep.as_json()})
         return emit(rep, f"lc audit {a.eid} -> labcoat/audits/{a.eid}.json", False)
+    if a.cmd == "checklist":
+        if a.limitations:
+            print("\n".join(checklist.limitations(st)))
+        elif not a.eid:
+            raise SystemExit("lc checklist needs E-### (or --limitations)")
+        elif a.decline:
+            if not a.reason:
+                raise SystemExit("--decline needs --reason irrelevant|infeasible|limitation")
+            print(f"{a.eid} declines {a.decline}: {checklist.decline(st, a.eid, a.decline, a.reason)}")
+        elif a.add:
+            checklist.add(st, a.eid, a.add, a.instance)
+            print(f"{a.eid}: added {a.add}")
+        else:
+            print(f"wrote {st.rel(checklist.create(st, a.eid, a.optional, a.type))}")
+        return 0
     if a.cmd == "register":
         print(f"{a.eid} spec_sha {state.register(st, a.eid)}")
         return 0

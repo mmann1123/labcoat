@@ -1,0 +1,144 @@
+{
+ "name": "synthesis",
+ "label": "Evidence synthesis",
+ "examples": "systematic reviews, meta-analyses, scoping reviews",
+ "question_fields": [
+  {
+   "field": "Review question",
+   "hint": "population, exposure or intervention, comparison, outcome"
+  },
+  {
+   "field": "Databases",
+   "hint": "where the search runs, and the date"
+  }
+ ],
+ "items": [
+  {
+   "id": "search",
+   "text": "Reproducible search, logged",
+   "tier": "core",
+   "group": "Protocol",
+   "evidence": [
+    "rule:L",
+    "file"
+   ]
+  },
+  {
+   "id": "screening",
+   "text": "Screening trail",
+   "tier": "core",
+   "group": "Protocol",
+   "evidence": [
+    "rule:L"
+   ]
+  },
+  {
+   "id": "protocol",
+   "text": "Protocol registered before screening",
+   "tier": "recommended",
+   "group": "Protocol",
+   "evidence": [
+    "registration"
+   ],
+   "predates": [
+    "run",
+    "screening"
+   ]
+  },
+  {
+   "id": "second_screener",
+   "text": "Second screener or agreement check",
+   "tier": "recommended",
+   "group": "Screening",
+   "evidence": [
+    "file",
+    "decision"
+   ]
+  },
+  {
+   "id": "grey_literature",
+   "text": "Grey literature search",
+   "tier": "optional",
+   "group": "Screening",
+   "evidence": [
+    "file"
+   ]
+  },
+  {
+   "id": "citation_chasing",
+   "text": "Forward and backward citation chasing",
+   "tier": "optional",
+   "group": "Screening",
+   "evidence": [
+    "file"
+   ]
+  },
+  {
+   "id": "risk_of_bias",
+   "text": "Risk-of-bias assessment per study",
+   "tier": "recommended",
+   "group": "Appraisal",
+   "evidence": [
+    "file"
+   ]
+  },
+  {
+   "id": "grade",
+   "text": "Certainty of evidence (GRADE)",
+   "tier": "optional",
+   "group": "Appraisal",
+   "evidence": [
+    "file"
+   ]
+  },
+  {
+   "id": "effect_sizes",
+   "text": "Effect-size extraction table",
+   "tier": "recommended",
+   "group": "Analysis",
+   "evidence": [
+    "source"
+   ]
+  },
+  {
+   "id": "heterogeneity",
+   "text": "Heterogeneity",
+   "tier": "recommended",
+   "group": "Analysis",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "publication_bias",
+   "text": "Publication bias",
+   "tier": "optional",
+   "group": "Analysis",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "sensitivity",
+   "text": "Sensitivity analysis",
+   "tier": "optional",
+   "group": "Analysis",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "subgroups",
+   "text": "Subgroup analysis or meta-regression",
+   "tier": "optional",
+   "group": "Further analysis",
+   "evidence": [
+    "run"
+   ]
+  }
+ ],
+ "review": {
+  "3": "Attack the search and screening: which databases are missing, where could screening bias creep in, and could a few low-quality studies be driving the pooled estimate? Scrutinise every declined item.",
+  "4": "Read as a stranger: would a second team repeat this search and screening and reach the same pooled estimate? Scrutinise every declined item."
+ }
+}

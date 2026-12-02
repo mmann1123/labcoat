@@ -1,8 +1,9 @@
 ---
 name: labcoat-plan
 description: >
-  Stage 3 of a labcoat study: design experiments in plan mode, each with a falsifiable prediction, a leakage-proof
-  split, a data contract, uncertainty, baselines and the next step for either outcome; register them before running.
+  Stage 3 of a labcoat study: design experiments in plan mode, each with a falsifiable prediction, the study type's
+  checklist (a data contract where it has audit items), uncertainty, baselines and the next step for either
+  outcome; register them before running.
   Use for "plan experiments", "design the study", "what should we run", /labcoat-plan.
 ---
 
@@ -13,17 +14,29 @@ Stage 3: decide what would change our mind, before seeing any result.
 1. Enter plan mode (EnterPlanMode). Read `question.md`, `gaps.md`, `decisions.md`.
 2. For each experiment write `experiments/<e###>/spec.md` with:
    - hypothesis (H-id) and the **result that would refute it**, as a number range on a named metric
-   - data and split: unit, holdout type, buffer or time cut, how groups are formed; why this split tests the claim
-   - **data contract** `contract.json` (below): every preprocessing step on both the training and the inference path
+   - data and design: unit, and how the comparison is made (for a holdout: type, buffer or time cut, how groups are formed); why this design tests the claim
    - metric, uncertainty (bootstrap CIs over the unit that is independent, seeds), and the comparison test
    - baselines, including the dumb one (majority class, linear model) and the strongest published one
    - controls for the obvious confound (a missingness or distribution difference between train and holdout gets an observed vs missing subset score)
    - compute estimate, and what we do next if the result is positive, negative, or null
-3. Add each to `labcoat/experiments.md` (`## E-### title`, status planned, spec, contract, hypothesis) and run `lc register E-###`. Mark open-ended poking at the data `status: exploratory`: it needs no spec and no registration, and it can never confirm a finding or feed the paper. A spec changed after results exist is flagged by `lc check state` (S6).
-4. Write the plan to the user as a ranked list: needed, strengthens, future work. Exit plan mode for approval.
-5. `/labcoat-review` for gate 3 (design review: leakage, confounds, missing baselines, a test that cannot fail). Then `lc gate 3`.
+3. Add each to `labcoat/experiments.md` (`## E-### title`, status planned, spec, hypothesis; `- type:` only when it differs from the study type). Mark open-ended poking at the data `status: exploratory`: it needs no spec, no checklist and no registration, and it can never confirm a finding or feed the paper.
+4. **Checklist.** For each experiment, with `<type>` the study type in `question.md` (or the experiment's own `- type:`):
+   - Read the menu with `lc types <type> --markdown`. Two passes with AskUserQuestion; core items are always on and are only named in the question text.
+     1. **Add optional checks.** List every optional item in menu order, each description naming its group. Ask multiSelect: "Which optional checks will you add?"
+     2. **Skip recommended checks.** List every recommended item in menu order, labelled "(Recommended)". Ask multiSelect: "Recommended checks are kept. Which will you skip?"
+   - Packing rule for each pass: split the list in order into questions of 2 to 4 options, up to 4 questions per call (more calls if needed). Never leave a 1-option question: if one item would be left over, move one option from the previous question into it. A pass with exactly 1 item is a 2-option single-select ("Add <item>" / "No", or "Keep <item> (Recommended)" / "Skip"). A pass with 0 items is skipped.
+   - Run `lc checklist E-### --optional <added optional ids>`; recommended items are always created.
+   - For each skipped recommended item ask one question with three options: "not relevant to this design" (`irrelevant`), "not feasible (data, time, budget)" (`infeasible`), "will report as a limitation" (`limitation`), batched up to 4 per call. Run `lc checklist E-### --decline <id> --reason <reason>` for each. The user never types an id.
+   - Items marked "one row each" (identifying assumptions, robustness checks) start as one placeholder row, instance `1`. Run `lc checklist E-### --add <id> --instance <name>` for each assumption or check, then plan or replace the `1` row.
+   - Fill `plan` for every planned row of the checklist CSV (the `- checklist:` path in `experiments.md`, `experiments/<e###>/checklist.csv`): how this experiment will do that check.
+   - If any planned row takes `audit:` evidence, write the data contract (below). A checklist that uses `audit:K` always needs `splits.csv` (`id, split, group[, x, y, t]`), whatever the holdout type.
+   - Run `lc register E-###`. It records the spec sha and locks the checklist rows. A spec changed after results exist is flagged by `lc check state` (S6), a changed row by P5.
+5. Write the plan to the user as a ranked list: needed, strengthens, future work. Exit plan mode for approval.
+6. `/labcoat-review` for gate 3 (design review: leakage, confounds, missing baselines, a test that cannot fail). Then `lc gate 3`.
 
 ## contract.json
+
+Write the contract only when the checklist has an `audit:` item; otherwise skip this section. It lists every preprocessing step on both the training and the inference path.
 
 ```json
 {

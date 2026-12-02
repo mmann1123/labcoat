@@ -31,6 +31,7 @@ State lives in `labcoat/` (see `labcoat/state.json`). The CLI is `python "${CLAU
 - Every result comes from `lc run` on committed code, with its seed and environment recorded, and replays with `lc replicate`. Python, R or anything else.
 - Raw inputs are never edited, and each one is listed in `data/raw/MANIFEST.csv` with its checksum.
 - A time series stays made of observations: filling may add values in gaps, never change observed ones (`raw` in the contract proves it).
+- Every declared check (the study type's checklist) needs evidence before it counts as done: `lc check plan`.
 - Every decision goes in `labcoat/decisions.md` with a `revisit-if` trigger.
 - Every stage ends with `lc gate <n>`. Gates 2 to 6 need a review from the `labcoat-reviewer` agent.
 
@@ -53,9 +54,9 @@ Explore freely as `status: exploratory` experiments. They can suggest, never con
 
 | Stage | Command | Gate |
 |---|---|---|
-| 1 question | `/labcoat-start` | self-check: question, refutable hypotheses, holdout |
+| 1 question | `/labcoat-start` | self-check: question, study type, refutable hypotheses, holdout |
 | 2 literature and gaps | `/labcoat-lit` | screening trail, briefed citations; prior-art hunter review |
-| 3 experiment plan | `/labcoat-plan` | registered specs and contracts; design review |
+| 3 experiment plan | `/labcoat-plan` | registered specs, contracts and checklists; design review |
 | 4 run and confirm | `/labcoat-run` | audits, model inputs, recorded runs; blind-read review |
 | 5 scope | `/labcoat-scope` | claims sized to confirmed findings; desk-reject review |
 | 6 write | `/labcoat-draft` | everything at strict, REPLICATION.md; Reviewer 2 |

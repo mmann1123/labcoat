@@ -10,6 +10,8 @@
 
 **Target:** <what is predicted or estimated, and its type>
 
+<!-- **Study type:** prediction | causal | experiment | measurement | synthesis (lc types) -->
+
 **Holdout type:** <random | group | spatial | temporal | external>  <!-- what "generalizes" means here -->
 
 **Data:** <sources, years, regions; what is in hand and what must be obtained>

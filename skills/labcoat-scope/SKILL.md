@@ -13,5 +13,5 @@ description: >
    - what must not be claimed, and why (from refuted findings, reviews, briefers)
    - figure and table list: id, message, source names, the script that will write it
    - what goes to the supplement and what is cut
-   - limitations the paper will state
+   - limitations the paper will state, starting with `lc checklist --limitations` (every check declined as a limitation)
 3. `/labcoat-review` for gate 5 (desk-reject editor with the closest prior work in hand), answer, `lc gate 5`.

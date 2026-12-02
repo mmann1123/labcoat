@@ -1,0 +1,153 @@
+{
+ "name": "prediction",
+ "label": "Prediction",
+ "examples": "classifiers, regressors, forecasts, anything scored on held-out data",
+ "question_fields": [
+  {
+   "field": "Holdout type",
+   "hint": "how the holdout is drawn and why it matches the claim"
+  }
+ ],
+ "items": [
+  {
+   "id": "holdout",
+   "text": "Holdout matched to the claim, with split file",
+   "tier": "core",
+   "group": "Validation",
+   "evidence": [
+    "file",
+    "audit:K"
+   ]
+  },
+  {
+   "id": "leakage",
+   "text": "Leakage audit",
+   "tier": "core",
+   "group": "Validation",
+   "evidence": [
+    "audit:K"
+   ]
+  },
+  {
+   "id": "contract",
+   "text": "Data contract audit",
+   "tier": "recommended",
+   "group": "Validation",
+   "evidence": [
+    "audit:D"
+   ]
+  },
+  {
+   "id": "inputs",
+   "text": "Model-input capture",
+   "tier": "recommended",
+   "group": "Validation",
+   "evidence": [
+    "audit:M"
+   ]
+  },
+  {
+   "id": "nested_cv",
+   "text": "Repeated or nested cross-validation",
+   "tier": "optional",
+   "group": "Validation",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "external",
+   "text": "External dataset test",
+   "tier": "optional",
+   "group": "Validation",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "dumb_baseline",
+   "text": "Dumb baseline",
+   "tier": "recommended",
+   "group": "Baselines",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "published_baseline",
+   "text": "Strongest published baseline",
+   "tier": "recommended",
+   "group": "Baselines",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "ablation",
+   "text": "Ablation of key components",
+   "tier": "optional",
+   "group": "Baselines",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "unit_uncertainty",
+   "text": "Uncertainty over the independent unit",
+   "tier": "recommended",
+   "group": "Uncertainty",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "seeds",
+   "text": "Multiple seeds",
+   "tier": "recommended",
+   "group": "Uncertainty",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "calibration",
+   "text": "Calibration check",
+   "tier": "optional",
+   "group": "Uncertainty",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "missing_subsets",
+   "text": "Observed vs missing subset scores",
+   "tier": "recommended",
+   "group": "Robustness",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "subgroups",
+   "text": "Performance by subgroup or region",
+   "tier": "optional",
+   "group": "Robustness",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "label_noise",
+   "text": "Sensitivity to label noise",
+   "tier": "optional",
+   "group": "Robustness",
+   "evidence": [
+    "run"
+   ]
+  }
+ ],
+ "review": {
+  "3": "Attack the design for leakage: any path from test data or labels into training, features or tuning. Check the baselines are strong enough that beating them means something. Scrutinise every declined item.",
+  "4": "Read as a stranger who sees only the results: does the score survive an honest holdout, and would a simple baseline match it? Scrutinise every declined item."
+ }
+}

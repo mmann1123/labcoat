@@ -71,7 +71,7 @@ The agent fixes what it can: it regenerates the number from the script and rewri
 | **Analysis code** | Python, R | Any script runs through `lc run`, which records the commit, seed and environment. Results become manuscript numbers through `prov` in Python or `prov.R` in R: same calls, same checks. |
 | **Manuscripts** | LaTeX, Markdown, R Markdown, Quarto | LaTeX gets `\nBestF` macros; the others use `{{BestF}}` placeholders, filled before you knit. Code chunks are skipped, figures from `include_graphics()` are checked, and inline `` `r x` `` results are flagged because they bypass the trace. |
 | **Word, Google Docs** | No | Numbers and citations can't be traced inside them. Write in one of the formats above and convert at the end. |
-| **Study types** | Strongest on quantitative work with models, holdouts, spatial or time-series data | Citation, number and replication checks apply to any empirical paper. Leakage and data checks matter less if you don't predict anything. |
+| **Study types** | Prediction, causal inference, experiments, measurement and evidence synthesis, each with a menu of best-practice checks (some always on, the rest your choice) that must be backed by recorded evidence. | Citation, number and replication checks apply to any empirical paper. Leakage and data checks matter less if you don't predict anything. |
 
 ## Who writes the paper
 
@@ -84,6 +84,7 @@ You do. `/labcoat-draft` can draft sections, but every number in them comes from
 - **Briefer:** a short note on one paper, written from its PDF, with quotes and page numbers.
 - **Finding:** a result labcoat has confirmed through an audit. Only confirmed findings go in the paper.
 - **Registered spec:** an experiment written down before it runs. Editing it afterwards is flagged.
+- **Checklist:** the study type's menu of checks for one experiment, with a plan before it runs and evidence after. `lc check plan` fails a finished experiment's check that has none.
 - **Data contract:** a small file describing how one experiment's data was split and preprocessed, so leakage can be checked.
 
 ## Six stages, each closed by a gate

@@ -77,6 +77,159 @@ lc package                                    # REPLICATION.md: environments, ra
 - **`lc reopen N --decision D-###`** returns to an earlier stage, with the reason on record.
 - **Screening:** `lc screen import` and `lc screen summary` keep a PRISMA-style trail between search and fetch.
 
+## Study types
+
+Each study has a type (prediction, causal inference, experiment, measurement, evidence synthesis), set in `question.md` as `**Study type:** <name>`; an experiment can set its own with `- type:`. The type supplies a menu of checks in three tiers: **C** core (always on, cannot be declined), **R** recommended (kept, or declined with a reason), **O** optional (your choice). `lc checklist E-###` writes the experiment's checklist, `lc register E-###` locks it, and `lc check plan` checks it.
+
+A declined row carries one reason: `irrelevant` (not relevant to this design), `infeasible` (not feasible: data, time, budget) or `limitation` (will report as a limitation). `lc checklist --limitations` lists the limitation rows for `scope.md`.
+
+| Rule | Fires when |
+|---|---|
+| P1 | a core item is missing or declined; a recommended item has no row or decline; a planned row has an empty plan; a core "one row each" item is still only its placeholder row; the experiment's type differs from its checklist |
+| P2 | a row is declined without its own decline decision (`checklist-decline: E-###/item`) |
+| P3 | a done experiment has a planned row with no evidence, or a confirmatory experiment is not yet done (G4 and G6 at the gates) |
+| P4 | evidence does not resolve, or is the wrong kind for the item (a decline decision is never evidence; a decision dated after the first run warns) |
+| P5 | a locked row changed, was removed or was declined after registration, or the lock is missing |
+
+Evidence kinds: `run` (a RUN-id), `source` (a name in `sources.json`, locked), `file` (one tracked, unmodified file), `audit:<D|K|M|T>` (a passing audit family), `registration` (a URL with "(registered YYYY-MM-DD)", or a committed file whose last commit is dated before the first run; the synthesis protocol must also predate the first screening date), `decision` (a D-### that is not a checklist decline) and `rule:<L|R|C>` (a passing L, R or C rule family).
+
+An item marked "one row each" gets one row per assumption or check: `lc checklist E-### --add <id> --instance <name>`. Its first row is instance `1`; plan or replace it. A decline covers all instances.
+
+The menus below are generated from the type files (`lc types --markdown --all`).
+
+<!-- types:begin -->
+### Causal inference
+
+Fields: Estimand, Treatment, Outcome, Identification strategy
+
+**Identification**
+- C Primary specification written in full (`spec`) [evidence: run]
+- C Each identifying assumption and its test (one row each) (`assumptions`) [evidence: run]
+- R Controls are pre-treatment, with reasons (`pretreatment_controls`) [evidence: decision | run]
+- O Directed acyclic graph of the causal structure (`dag`) [evidence: file]
+
+**Inference**
+- R Standard errors clustered at assignment level (`clustered_se`) [evidence: decision | run]
+- O Spatial correction of standard errors (`spatial_se`) [evidence: run]
+- R Multiple-testing correction (`multiple_testing`) [evidence: run]
+- O Randomization inference (`randomization_inference`) [evidence: run]
+
+**Robustness**
+- R Placebo or falsification test (`placebo`) [evidence: run]
+- R Declared robustness checks (one row each) (`robustness`) [evidence: run]
+- R Sensitivity to unobserved confounding (`unobserved_confounding`) [evidence: run]
+- O Alternative estimators (`alt_estimators`) [evidence: run]
+
+**Reporting**
+- O Heterogeneous effects (`heterogeneity`) [evidence: run]
+- O Pre-registration of the analysis plan (`preregistration`) [evidence: registration]
+- O Specification curve (`spec_curve`) [evidence: run]
+
+### Experiment
+
+Fields: Randomization unit, Arms, Primary outcome
+
+**Design**
+- C Randomization procedure (`randomization`) [evidence: decision | run]
+- R Power analysis (`power`) [evidence: run | file]
+- O Pre-registration (`preregistration`) [evidence: registration]
+- O Stratified or blocked randomization (`blocking`) [evidence: decision]
+
+**Integrity**
+- C Baseline balance table (standardized differences) (`balance`) [evidence: run]
+- R Attrition by arm (`attrition`) [evidence: run]
+- O Manipulation check (`manipulation_check`) [evidence: run]
+- O Blinding (`blinding`) [evidence: decision]
+
+**Analysis**
+- C Primary outcome by original assignment (`itt`) [evidence: run]
+- R Multiple-outcome correction (`multiple_outcomes`) [evidence: run]
+- O Complier analysis (`complier`) [evidence: run]
+- O Covariate-adjusted estimate (`covariate_adjusted`) [evidence: run]
+
+**Reporting**
+- R Deviations from the plan logged (`deviations`) [evidence: decision]
+- O CONSORT-style flow diagram (`consort`) [evidence: file]
+- O Heterogeneous effects (`heterogeneity`) [evidence: run]
+
+### Descriptive / measurement
+
+Fields: Quantity measured, Reference data, Sampling design
+
+**Reference data**
+- C Reference data independent of any training or production data (`independent_reference`) [evidence: audit:K | decision]
+- R Probability sampling design (`sampling_design`) [evidence: decision | file]
+- O Reference labels checked by second interpreter (`second_interpreter`) [evidence: run | file]
+
+**Accuracy**
+- C Design-based accuracy with intervals (`design_accuracy`) [evidence: run]
+- R Accuracy by class or stratum (`class_accuracy`) [evidence: run]
+- O Comparison with an independent product (`independent_product`) [evidence: run]
+
+**Estimation**
+- R Uncertainty for every headline estimate (`estimate_uncertainty`) [evidence: run]
+- O Survey weights and design (`survey_design`) [evidence: run]
+- O Model-based vs design-based estimates (`model_vs_design`) [evidence: run]
+
+**Trends**
+- O Trend test allowing for autocorrelation (`autocorrelated_trend`) [evidence: run]
+- O Change detection validated separately (`change_validation`) [evidence: run]
+
+### Prediction
+
+Fields: Holdout type
+
+**Validation**
+- C Holdout matched to the claim, with split file (`holdout`) [evidence: file | audit:K]
+- C Leakage audit (`leakage`) [evidence: audit:K]
+- R Data contract audit (`contract`) [evidence: audit:D]
+- R Model-input capture (`inputs`) [evidence: audit:M]
+- O Repeated or nested cross-validation (`nested_cv`) [evidence: run]
+- O External dataset test (`external`) [evidence: run]
+
+**Baselines**
+- R Dumb baseline (`dumb_baseline`) [evidence: run]
+- R Strongest published baseline (`published_baseline`) [evidence: run]
+- O Ablation of key components (`ablation`) [evidence: run]
+
+**Uncertainty**
+- R Uncertainty over the independent unit (`unit_uncertainty`) [evidence: run]
+- R Multiple seeds (`seeds`) [evidence: run]
+- O Calibration check (`calibration`) [evidence: run]
+
+**Robustness**
+- R Observed vs missing subset scores (`missing_subsets`) [evidence: run]
+- O Performance by subgroup or region (`subgroups`) [evidence: run]
+- O Sensitivity to label noise (`label_noise`) [evidence: run]
+
+### Evidence synthesis
+
+Fields: Review question, Databases
+
+**Protocol**
+- C Reproducible search, logged (`search`) [evidence: rule:L | file]
+- C Screening trail (`screening`) [evidence: rule:L]
+- R Protocol registered before screening (`protocol`) [evidence: registration]
+
+**Screening**
+- R Second screener or agreement check (`second_screener`) [evidence: file | decision]
+- O Grey literature search (`grey_literature`) [evidence: file]
+- O Forward and backward citation chasing (`citation_chasing`) [evidence: file]
+
+**Appraisal**
+- R Risk-of-bias assessment per study (`risk_of_bias`) [evidence: file]
+- O Certainty of evidence (GRADE) (`grade`) [evidence: file]
+
+**Analysis**
+- R Effect-size extraction table (`effect_sizes`) [evidence: source]
+- R Heterogeneity (`heterogeneity`) [evidence: run]
+- O Publication bias (`publication_bias`) [evidence: run]
+- O Sensitivity analysis (`sensitivity`) [evidence: run]
+
+**Further analysis**
+- O Subgroup analysis or meta-regression (`subgroups`) [evidence: run]
+<!-- types:end -->
+
 ## Hooks
 
 | Hook | What it does |

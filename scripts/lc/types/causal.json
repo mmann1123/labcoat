@@ -1,0 +1,168 @@
+{
+ "name": "causal",
+ "label": "Causal inference",
+ "examples": "regression with controls, difference-in-differences, instrumental variables, regression discontinuity, matching",
+ "question_fields": [
+  {
+   "field": "Estimand",
+   "hint": "ATE, ATT or LATE, and for whom"
+  },
+  {
+   "field": "Treatment",
+   "hint": "what is treated and how it is measured"
+  },
+  {
+   "field": "Outcome",
+   "hint": "what is measured and when"
+  },
+  {
+   "field": "Identification strategy",
+   "hint": "why the comparison is causal"
+  }
+ ],
+ "items": [
+  {
+   "id": "spec",
+   "text": "Primary specification written in full",
+   "tier": "core",
+   "group": "Identification",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "assumptions",
+   "text": "Each identifying assumption and its test",
+   "tier": "core",
+   "group": "Identification",
+   "evidence": [
+    "run"
+   ],
+   "many": true
+  },
+  {
+   "id": "pretreatment_controls",
+   "text": "Controls are pre-treatment, with reasons",
+   "tier": "recommended",
+   "group": "Identification",
+   "evidence": [
+    "decision",
+    "run"
+   ]
+  },
+  {
+   "id": "dag",
+   "text": "Directed acyclic graph of the causal structure",
+   "tier": "optional",
+   "group": "Identification",
+   "evidence": [
+    "file"
+   ]
+  },
+  {
+   "id": "clustered_se",
+   "text": "Standard errors clustered at assignment level",
+   "tier": "recommended",
+   "group": "Inference",
+   "evidence": [
+    "decision",
+    "run"
+   ]
+  },
+  {
+   "id": "spatial_se",
+   "text": "Spatial correction of standard errors",
+   "tier": "optional",
+   "group": "Inference",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "multiple_testing",
+   "text": "Multiple-testing correction",
+   "tier": "recommended",
+   "group": "Inference",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "randomization_inference",
+   "text": "Randomization inference",
+   "tier": "optional",
+   "group": "Inference",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "placebo",
+   "text": "Placebo or falsification test",
+   "tier": "recommended",
+   "group": "Robustness",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "robustness",
+   "text": "Declared robustness checks",
+   "tier": "recommended",
+   "group": "Robustness",
+   "evidence": [
+    "run"
+   ],
+   "many": true
+  },
+  {
+   "id": "unobserved_confounding",
+   "text": "Sensitivity to unobserved confounding",
+   "tier": "recommended",
+   "group": "Robustness",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "alt_estimators",
+   "text": "Alternative estimators",
+   "tier": "optional",
+   "group": "Robustness",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "heterogeneity",
+   "text": "Heterogeneous effects",
+   "tier": "optional",
+   "group": "Reporting",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "preregistration",
+   "text": "Pre-registration of the analysis plan",
+   "tier": "optional",
+   "group": "Reporting",
+   "evidence": [
+    "registration"
+   ]
+  },
+  {
+   "id": "spec_curve",
+   "text": "Specification curve",
+   "tier": "optional",
+   "group": "Reporting",
+   "evidence": [
+    "run"
+   ]
+  }
+ ],
+ "review": {
+  "3": "Name the identifying assumption most likely to fail and attack it. Say which confounder would produce this estimate with no true effect. Scrutinise every declined item.",
+  "4": "Read as a sceptical referee: what omitted variable or selection story explains the estimate, and does any test rule it out? Scrutinise every declined item."
+ }
+}

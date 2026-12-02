@@ -1,0 +1,127 @@
+{
+ "name": "measurement",
+ "label": "Descriptive / measurement",
+ "examples": "map accuracy assessment, area or prevalence estimates, survey estimates, trend estimates",
+ "question_fields": [
+  {
+   "field": "Quantity measured",
+   "hint": "what is estimated, for what population and period"
+  },
+  {
+   "field": "Reference data",
+   "hint": "the independent data used to check it"
+  },
+  {
+   "field": "Sampling design",
+   "hint": "how reference units were selected"
+  }
+ ],
+ "items": [
+  {
+   "id": "independent_reference",
+   "text": "Reference data independent of any training or production data",
+   "tier": "core",
+   "group": "Reference data",
+   "evidence": [
+    "audit:K",
+    "decision"
+   ]
+  },
+  {
+   "id": "sampling_design",
+   "text": "Probability sampling design",
+   "tier": "recommended",
+   "group": "Reference data",
+   "evidence": [
+    "decision",
+    "file"
+   ]
+  },
+  {
+   "id": "second_interpreter",
+   "text": "Reference labels checked by second interpreter",
+   "tier": "optional",
+   "group": "Reference data",
+   "evidence": [
+    "run",
+    "file"
+   ]
+  },
+  {
+   "id": "design_accuracy",
+   "text": "Design-based accuracy with intervals",
+   "tier": "core",
+   "group": "Accuracy",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "class_accuracy",
+   "text": "Accuracy by class or stratum",
+   "tier": "recommended",
+   "group": "Accuracy",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "independent_product",
+   "text": "Comparison with an independent product",
+   "tier": "optional",
+   "group": "Accuracy",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "estimate_uncertainty",
+   "text": "Uncertainty for every headline estimate",
+   "tier": "recommended",
+   "group": "Estimation",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "survey_design",
+   "text": "Survey weights and design",
+   "tier": "optional",
+   "group": "Estimation",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "model_vs_design",
+   "text": "Model-based vs design-based estimates",
+   "tier": "optional",
+   "group": "Estimation",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "autocorrelated_trend",
+   "text": "Trend test allowing for autocorrelation",
+   "tier": "optional",
+   "group": "Trends",
+   "evidence": [
+    "run"
+   ]
+  },
+  {
+   "id": "change_validation",
+   "text": "Change detection validated separately",
+   "tier": "optional",
+   "group": "Trends",
+   "evidence": [
+    "run"
+   ]
+  }
+ ],
+ "review": {
+  "3": "Attack the reference data: is it truly independent of the training or production data, and was it probability-sampled so the accuracy estimates are design-based? If the independent reference rests on a decision rather than an audit, scrutinise it: that is acceptable only when no training or production data exists (a survey or prevalence estimate). Scrutinise every declined item.",
+  "4": "Read as a stranger: would these accuracy and uncertainty figures hold up if the reference sample were redrawn? If the independent reference rests on a decision rather than an audit, scrutinise it: that is acceptable only when no training or production data exists (a survey or prevalence estimate). Scrutinise every declined item."
+ }
+}

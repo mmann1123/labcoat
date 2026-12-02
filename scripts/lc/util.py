@@ -244,3 +244,32 @@ def read_csv(path):
     import csv
     with open(path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
+
+
+def next_id(path, prefix):
+    """Next free PREFIX-### among the entries of a log."""
+    n = 0
+    for e in parse_entries(path):
+        m = re.fullmatch(re.escape(prefix) + r"-(\d+)", e["id"])
+        if m:
+            n = max(n, int(m.group(1)))
+    return f"{prefix}-{n + 1:03d}"
+
+
+def set_field(path, eid, field, value):
+    """Replace or insert '- field: value' in entry eid of a log."""
+    ents = parse_entries(path)
+    ent = next((e for e in ents if e["id"] == eid), None)
+    if ent is None:
+        raise SystemExit(f"{eid} not in {os.path.basename(path)}")
+    lines = read_text(path).splitlines()
+    start = ent["line"]
+    end = next((e["line"] - 1 for e in ents if e["line"] > start), len(lines))
+    pat = re.compile(r"^\s*-\s+" + re.escape(field) + r":")
+    for i in range(start, end):
+        if pat.match(lines[i]):
+            lines[i] = f"- {field}: {value}"
+            break
+    else:
+        lines.insert(start, f"- {field}: {value}")
+    write_text(path, "\n".join(lines) + "\n")

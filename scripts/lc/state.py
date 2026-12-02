@@ -4,7 +4,7 @@ import os
 import re
 import shutil
 
-from .util import (DEFAULT_CONFIG, LEVELS, Report, Study, git_head, parse_entries, read_json, read_lines,
+from .util import (DEFAULT_CONFIG, set_field, LEVELS, Report, Study, git_head, parse_entries, read_json, read_lines,
                    read_text, sha256, today, write_json, write_text)
 
 PLUGIN = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -16,7 +16,7 @@ STAGES = {1: "question", 2: "literature and gaps", 3: "experiment plan", 4: "run
 LAST_GATE = 6
 NEXT = {1: "/labcoat-start: settle the question, then lc gate 1",
         2: "/labcoat-lit: search, brief PDFs, write gaps.md, then lc gate 2",
-        3: "/labcoat-plan: register experiments with contracts, then lc gate 3",
+        3: "/labcoat-plan: fill each experiment's checklist, register (contracts where an audit item needs one), then lc gate 3",
         4: "/labcoat-run: run, audit, confirm findings, then lc gate 4",
         5: "/labcoat-scope: write scope.md, refresh the search, then lc gate 5",
         6: "/labcoat-draft: generated numbers, tables, figures; claims pass; copyedit; replication package; lc gate 6",
@@ -248,6 +248,9 @@ def check_state(study, rep=None):
                 rep.err("S6", msg + "; post-hoc change to a finished experiment: log a decision and re-register")
             else:
                 rep.warn("S6", msg + "; re-register with lc register " + e["id"])
+    # S6 checklist rows changed after registration (plancheck's P5)
+    from . import plancheck
+    rep.items += [i for i in plancheck.check(study, stage=3, level=rep.level).items if i[1] == "P5"]
     return rep
 
 
@@ -259,17 +262,15 @@ def register(study, eid):
     spec = ents[eid]["fields"].get("spec")
     if not spec or not os.path.exists(study.r(spec)):
         raise SystemExit(f"{eid}: spec path missing or not found: {spec}")
+    cl = ents[eid]["fields"].get("checklist")
+    if cl and not os.path.isfile(study.r(cl)):
+        raise SystemExit(f"{eid}: checklist {cl} is missing; run lc checklist {eid} or fix - checklist: in "
+                         "labcoat/experiments.md")
     h = sha256(study.r(spec))[:12]
-    lines = read_text(p).splitlines()
-    start = ents[eid]["line"]
-    end = next((e["line"] - 1 for e in parse_entries(p) if e["line"] > start), len(lines))
-    for i in range(start, end):
-        if re.match(r"^\s*-\s+spec_sha:", lines[i]):
-            lines[i] = f"- spec_sha: {h}"
-            break
-    else:
-        lines.insert(start, f"- spec_sha: {h}")
-    write_text(p, "\n".join(lines) + "\n")
+    set_field(p, eid, "spec_sha", h)
+    if cl:
+        from . import checklist
+        checklist.lock(study, eid)
     return h
 
 
@@ -301,9 +302,40 @@ def latest_review(study, n):
     return rs[-1] if rs else None
 
 
+def _g1_type(study, q, rep):
+    """G1 study-type rule: legacy studies declare a holdout type; typed studies fill the type's question fields."""
+    from . import types
+    raw = types.study_type_line(study)
+    name = types.resolve(raw) if raw is not None else None
+    if raw is not None and not name:
+        rep.err("G1", f"question.md has an unknown **Study type:** {raw!r}; valid: {', '.join(types.names())}")
+    elif raw is None:
+        h = re.search(r"\*\*Holdout type:\*\*\s*(\w+)", q)
+        if not h or h.group(1).startswith("<"):
+            rep.err("G1", "question.md does not declare a holdout type")
+    else:
+        for qf in types.load(name)["question_fields"]:
+            f = re.search(r"\*\*" + re.escape(qf["field"]) + r":\*\*[ \t]*(\S.*)", q)
+            if not f or f.group(1).startswith("<"):
+                rep.err("G1", f"question.md has no **{qf['field']}:** ({qf['hint']})")
+
+
+def _needs_contract(t, path):
+    """True when a planned row of the checklist accepts audit evidence. Rows of unknown items are P1's to report."""
+    from . import checklist, types
+    for r in checklist.read(path):
+        if r["status"] == "planned":
+            try:
+                if any(k.startswith("audit:") for k in types.item(t, r["item"])["evidence"]):
+                    return True
+            except KeyError:
+                pass
+    return False
+
+
 def gate_checks(study, n):
     """Checks a gate runs. Imported lazily to keep the dependency graph flat."""
-    from . import cites, data, inputs, leakage, numcheck, runs, screen, series
+    from . import cites, data, inputs, leakage, numcheck, plancheck, runs, screen, series, types
     rep = check_state(study)
     lvl = study.level
     if n == 1:
@@ -319,9 +351,7 @@ def gate_checks(study, n):
         for h, body in hyps:
             if not re.search(r"wrong if:\s*[^\s<]", body):
                 rep.err("G1", f"{h} has no 'wrong if' line")
-        m = re.search(r"\*\*Holdout type:\*\*\s*(\w+)", q)
-        if not m or m.group(1).startswith("<"):
-            rep.err("G1", "question.md does not declare a holdout type")
+        _g1_type(study, q, rep)
     elif n == 2:
         rep.extend(cites.check(study, files=[study.p("gaps.md"), study.p("novelty.md")], claims=False))
         rep.extend(screen.check(study))
@@ -333,14 +363,30 @@ def gate_checks(study, n):
         exps = parse_entries(study.p("experiments.md"))
         if not exps:
             rep.err("G3", "no experiments registered in experiments.md")
+        typed = types.study_type(study) is not None
         for e in exps:
             f = e["fields"]
             if f.get("status", "").startswith(("abandoned", "exploratory")):
                 continue
             if not f.get("spec_sha"):
                 rep.err("G3", f"{e['id']} not registered (lc register {e['id']})")
-            if not f.get("contract"):
-                rep.err("G3", f"{e['id']} has no data contract (contract.json)")
+            if not typed:
+                if not f.get("checklist"):
+                    rep.warn("G3", f"{e['id']} has no checklist; consider lc checklist {e['id']}")
+                if not f.get("contract"):
+                    rep.err("G3", f"{e['id']} has no data contract (contract.json)")
+            elif not f.get("checklist"):
+                rep.err("G3", f"{e['id']} has no checklist (lc checklist {e['id']})")
+            elif not os.path.isfile(study.r(f["checklist"])):
+                rep.err("G3", f"{e['id']} checklist {f['checklist']} is missing (lc checklist {e['id']})")
+            else:
+                name = types.resolve(f["type"]) if f.get("type") else types.study_type(study)
+                if not name:
+                    rep.err("G3", f"{e['id']} has unknown type {f.get('type')!r}; valid: {', '.join(types.names())}")
+                elif not f.get("contract") and _needs_contract(types.load(name), study.r(f["checklist"])):
+                    rep.err("G3", f"{e['id']} has a planned audit item but no data contract (contract.json)")
+        if typed:
+            rep.extend(plancheck.check(study, stage=3))
     elif n == 4:
         for e in parse_entries(study.p("experiments.md")):
             c = e["fields"].get("contract")
@@ -348,6 +394,7 @@ def gate_checks(study, n):
                 rep.extend(audit_contract(study, study.r(c)))
         rep.extend(inputs.check(study))
         rep.extend(runs.check(study))
+        rep.extend(plancheck.check(study, stage=4, code="G4"))
     elif n == 5:
         if not os.path.exists(study.p("scope.md")):
             rep.err("G5", "labcoat/scope.md missing")
@@ -364,8 +411,10 @@ def gate_checks(study, n):
                 rep.extend(audit_contract(study, study.r(c), level="strict"))
         rep.extend(inputs.check(study, level="strict"))
         rep.extend(runs.check(study, level="strict"))
+        rep.extend(plancheck.check(study, level="strict", code="G6"))
         if not os.path.exists(study.r("REPLICATION.md")):
             rep.err("G6", "REPLICATION.md missing; run lc package")
+    rep.items = list(dict.fromkeys(rep.items))  # check_state and the plan checks both report P5
     # review requirement (gate 1 is a self-check; a review there is optional but its BLOCKs still count)
     if n == 1:
         rv = latest_review(study, 1)
