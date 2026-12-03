@@ -37,6 +37,16 @@ class TestLit(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
+    def test_bib_ignores_template_key_placeholder(self):
+        from lc import bib
+        p = os.path.join(self.tmp, "b.md")
+        _put(p, "w", "# T\n**Citation:** A (2020). T. DOI: 10.1/x\n**Key:** `{filled by lc bib}`\n**Status:** complete\n")
+        self.assertIsNone(bib.header(p)["key"])
+        bib.set_key(p, "smith2020t")
+        self.assertIn("**Key:** `smith2020t`\n", _get(p))
+        self.assertNotIn("filled", _get(p))
+        self.assertEqual(bib.header(p)["key"], "smith2020t")
+
     def test_norm_doi(self):
         self.assertEqual(lit._norm_doi("https://doi.org/10.1016/J.RSE.2024.1"), "10.1016/j.rse.2024.1")
         self.assertEqual(lit._norm_doi("doi: 10.3390/rs15133414"), "10.3390/rs15133414")

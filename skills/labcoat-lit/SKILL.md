@@ -64,7 +64,7 @@ Write one briefer per PDF, at `<literature folder>/<pdf base name>.md`, from `la
 
 - For one or two PDFs you may write the briefers yourself. For more, launch `labcoat-briefer` agents in parallel, about five PDFs each. Give each agent the PDF paths, the template path and the literature folder, and nothing about what we hope the papers say. The agent never sees our hypotheses.
 - Read the whole PDF, in page chunks. An abstract-only or landing-page "PDF" gets `**Status:** stub` and nothing else.
-- Every key finding carries a verbatim quote and a page number. A paraphrase without a quote is not a finding.
+- Every key finding carries a verbatim quote and a page number. A paraphrase without a quote is not a finding. `lc check quotes` confirms each quote is in the PDF on that page; gate 2 runs it.
 - DOI: take it from the PDF first and verify it at `https://api.crossref.org/works/<doi>` (the title must match). Otherwise do one Crossref title search; otherwise write `DOI: not found in PDF`. Never invent one.
 - Record `**PDF sha256:**` (the first 16 hex characters of `sha256sum file.pdf`).
 - The evaluation protocol is the line that matters most: what was held out, and whether preprocessing or feature selection saw the test data. Note silences.

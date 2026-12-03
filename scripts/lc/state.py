@@ -333,9 +333,21 @@ def _needs_contract(t, path):
     return False
 
 
+def contract_acks(study):
+    """Acknowledgements from config.json and every experiment's contract, for checks that span all experiments
+    (gates 4 and 6, lc check inputs/all). A contract's ack holds wherever that experiment's inputs are checked."""
+    from . import data
+    acks = dict(study.config.get("ack", {}))
+    for e in parse_entries(study.p("experiments.md")):
+        c = e["fields"].get("contract")
+        if c and os.path.exists(study.r(c)):
+            acks.update(data.load_contract(study, study.r(c)).get("ack", {}))
+    return acks
+
+
 def gate_checks(study, n):
     """Checks a gate runs. Imported lazily to keep the dependency graph flat."""
-    from . import cites, data, inputs, leakage, numcheck, plancheck, runs, screen, series, types
+    from . import cites, data, inputs, leakage, numcheck, plancheck, quotes, runs, screen, series, types
     rep = check_state(study)
     lvl = study.level
     if n == 1:
@@ -355,6 +367,7 @@ def gate_checks(study, n):
     elif n == 2:
         rep.extend(cites.check(study, files=[study.p("gaps.md"), study.p("novelty.md")], claims=False))
         rep.extend(screen.check(study))
+        rep.extend(quotes.check(study))
         if not re.search(r"^\|\s*\d{4}-\d{2}-\d{2}", read_text(study.p("novelty.md")), re.M):
             rep.err("G2", "novelty.md has no dated search rows")
         if not parse_entries(study.p("gaps.md")):
@@ -392,7 +405,7 @@ def gate_checks(study, n):
             c = e["fields"].get("contract")
             if c and e["fields"].get("status", "").startswith("done"):
                 rep.extend(audit_contract(study, study.r(c)))
-        rep.extend(inputs.check(study))
+        rep.extend(inputs.check(study, ack=contract_acks(study)))
         rep.extend(runs.check(study))
         rep.extend(plancheck.check(study, stage=4, code="G4"))
     elif n == 5:
@@ -405,11 +418,12 @@ def gate_checks(study, n):
     elif n == 6:  # the paper: everything at strict
         rep.extend(numcheck.check(study, level="strict"))
         rep.extend(cites.check(study, level="strict"))
+        rep.extend(quotes.check(study, level="strict"))
         for e in parse_entries(study.p("experiments.md")):
             c = e["fields"].get("contract")
             if c and not e["fields"].get("status", "").startswith(("abandoned", "exploratory")):
                 rep.extend(audit_contract(study, study.r(c), level="strict"))
-        rep.extend(inputs.check(study, level="strict"))
+        rep.extend(inputs.check(study, level="strict", ack=contract_acks(study)))
         rep.extend(runs.check(study, level="strict"))
         rep.extend(plancheck.check(study, level="strict", code="G6"))
         if not os.path.exists(study.r("REPLICATION.md")):
@@ -439,8 +453,9 @@ def audit_contract(study, path, level=None):
     rep.extend(series.check(study, c, level=level))
     if c.get("inputs"):
         r = inputs.check(study, level=level, ack=c.get("ack", {}))
-        r.items = [i for i in r.items if f"inputs/{c['inputs']}/" in i[2]] or \
-            [("ERROR", "M0", f"{c['_name']}: no captured inputs under labcoat/inputs/{c['inputs']}/")]
+        r.items = [i for i in r.items if f"inputs/{c['inputs']}/" in i[2]]
+        if not os.path.isdir(study.p("inputs", c["inputs"])):  # no findings is not the same as no captures
+            r.items = [("ERROR", "M0", f"{c['_name']}: no captured inputs under labcoat/inputs/{c['inputs']}/")]
         rep.extend(r)
     return rep
 

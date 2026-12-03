@@ -217,9 +217,7 @@ def replicate(study, rid, rtol=1e-6):
     try:
         subprocess.run(["git", "worktree", "add", "--detach", wt, rec["git"]["head"]], cwd=study.root,
                        check=True, capture_output=True)
-        for name in os.listdir(study.root):  # untracked inputs (data/, models/) are shared read-only by symlink
-            if name != ".git" and not os.path.exists(os.path.join(wt, name)):
-                os.symlink(os.path.join(study.root, name), os.path.join(wt, name))
+        _link_untracked(study.root, wt)
         for f in rec["outputs"]:  # outputs must be written fresh, never into the shared tree
             _materialize(wt, os.path.dirname(f))
             p = os.path.join(wt, f)
@@ -250,6 +248,34 @@ def replicate(study, rid, rtol=1e-6):
     log[rid] = {"date": today(), "ok": ok, "lines": lines}
     write_json(study.p("replications.json"), log)
     return ok, lines
+
+
+def _untracked(root):
+    """Untracked and git-ignored paths at any depth (a wholly untracked directory comes back as one 'dir/' entry)."""
+    out = set()
+    for extra in ([], ["--ignored"]):
+        r = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "--directory", "-z", *extra],
+                           cwd=root, capture_output=True)
+        out.update(p for p in r.stdout.decode("utf-8", "replace").split("\0") if p)
+    return sorted(out)
+
+
+def _link_untracked(root, wt):
+    """Share the study's untracked inputs with the worktree, read-only, by symlink. This reaches ignored files inside
+    tracked folders too (data/processed/x.parquet next to a tracked data/processed/.gitkeep)."""
+    for rel in _untracked(root):
+        rel = rel.rstrip("/")
+        if rel.split("/")[0] == ".git":
+            continue
+        dest = os.path.join(wt, rel)
+        if os.path.lexists(dest):
+            continue
+        parent = os.path.dirname(dest)
+        if os.path.islink(parent) or any(os.path.islink(os.path.join(wt, *rel.split("/")[:i]))
+                                         for i in range(1, rel.count("/") + 1)):
+            continue  # already reachable through a linked parent directory
+        os.makedirs(parent, exist_ok=True)
+        os.symlink(os.path.join(root, rel), dest)
 
 
 def _materialize(wt, rel_dir):

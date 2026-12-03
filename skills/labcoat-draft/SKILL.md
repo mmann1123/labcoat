@@ -20,7 +20,7 @@ Stage 6: the paper. It ends with `lc gate 6`, which records the submission commi
 3. Write prose with macros (`\nKey` in LaTeX, `{{Key}}` in Markdown, R Markdown and Quarto). A literal number that is not a result (a hyperparameter, a year) gets `% lit-ok: <reason>` (`<!-- lit-ok: <reason> -->` in Markdown). In R Markdown and Quarto, never compute a result with inline code (`` `r x` ``): it bypasses the trace and is flagged. Code chunks are not checked as prose; fill placeholders with `prov.py render` (or `prov_render()` in R) before knitting.
 4. Cite only keys with a briefer, anywhere in the paper.
 5. **Claim checks in Results and Discussion.** Those sections carry the findings, so every citation there gets a checked claim: run `lc claims`, then for every `todo` row read the briefer (and the PDF page if the quote is thin) and fill `quote`, `page` and `verdict`. The verdict is supports, partial, contradicts or not-found. Rewrite or drop sentences whose verdict is not supports or partial. The sections are set in `claim_sections` in `labcoat/config.json`.
-6. Run `lc check numbers` and `lc check cites` after each section. The PostToolUse hook runs the fast versions on every edit.
+6. Run `lc check numbers`, `lc check cites` and `lc check quotes` after each section. The PostToolUse hook runs the fast versions on every edit.
 
 ## Finish
 

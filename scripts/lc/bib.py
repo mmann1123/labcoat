@@ -17,6 +17,8 @@ MANUAL = "% ===== MANUAL ENTRIES BELOW: preserved by lc bib ====="
 DOI_RE = re.compile(r"\b(10\.\d{4,9}/[-._;()/:A-Z0-9]+)", re.I)
 ARXIV_RE = re.compile(r"arXiv\s*[:.]?\s*(\d{4}\.\d{4,5})(?:v\d+)?", re.I)
 KEY_RE = re.compile(r"^\*\*(?:Key|BibTeX key):\*\*\s*`?([^`\s]+)`?", re.M)
+KEY_LINE = re.compile(r"^\*\*(?:Key|BibTeX key):\*\*.*$", re.M)  # the whole line, placeholder included
+VALID_KEY = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_:\-.]*$")  # a template placeholder like {filled by lc bib} is not a key
 STOP = {"a", "an", "the", "of", "in", "on", "for", "and", "with", "using", "via", "from", "to", "by", "at", "into",
         "through", "based", "across", "over", "under", "is", "are", "be", "as"}
 SKIP_PREFIX = ("0_", "_")
@@ -52,7 +54,7 @@ def header(path):
             a = ARXIV_RE.search(src)
             h["arxiv"] = a.group(1) if a else None
     k = KEY_RE.search(text)
-    h["key"] = k.group(1) if k else None
+    h["key"] = k.group(1) if k and VALID_KEY.match(k.group(1)) else None
     p = re.search(r"^\*\*PDF:\*\*\s*`?([^`\n]+?)`?\s*$", text, re.M)
     h["pdf"] = p.group(1).strip() if p else None
     s = re.search(r"^\*\*PDF sha256:\*\*\s*`?([0-9a-f]{12,64})`?", text, re.M)
@@ -153,8 +155,8 @@ def fmt(etype, key, f):
 
 def set_key(path, key):
     text = read_text(path)
-    if KEY_RE.search(text):
-        new = KEY_RE.sub(f"**Key:** `{key}`", text, count=1)
+    if KEY_LINE.search(text):
+        new = KEY_LINE.sub(lambda m: f"**Key:** `{key}`", text, count=1)
     else:
         new = re.sub(r"^(\*\*Citation:\*\*.*)$", lambda m: m.group(1) + f"\n**Key:** `{key}`", text, count=1, flags=re.M)
     if new != text:

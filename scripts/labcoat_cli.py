@@ -5,8 +5,10 @@
                                   create labcoat/ here; --scaffold also adds the standard study layout
                                   (only missing folders and files; nothing is moved or overwritten)
   lc status [--brief|--hook|--subagent]
-  lc check state|numbers|cites|data|leakage|series|inputs|runs|raw|screening|plan|all
+  lc check state|numbers|cites|quotes|data|leakage|series|inputs|runs|raw|screening|plan|all
            [--contract PATH] [--file F ...] [--experiment E-###] [--strict] [--fast] [--json]
+                                  quotes: every quoted passage in the briefers and claims.csv is in its PDF, on
+                                  the page given (needs pdftotext from poppler, or PyMuPDF)
   lc audit E-###                  data, leakage, time series and model inputs for one experiment's contract;
                                   writes labcoat/audits/E-###.json
   lc run [--experiment E-###] [--seed N] [--in PATH ...] [--out PATH ...] -- <command ...>
@@ -39,7 +41,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lc import checklist, cites, data, inputs, leakage, numcheck, plancheck, runs, screen, series, state  # noqa: E402
+from lc import checklist, cites, data, inputs, leakage, numcheck, plancheck, quotes, runs, screen, series, state  # noqa: E402
 from lc import types as study_types  # noqa: E402
 from lc.util import Report, Study, find_root, parse_entries, write_json  # noqa: E402
 
@@ -85,7 +87,7 @@ def main(argv=None):
     p.add_argument("--hook", action="store_true")
     p.add_argument("--subagent", action="store_true")
     p = sub.add_parser("check")
-    p.add_argument("what", choices=["state", "numbers", "cites", "data", "leakage", "series", "inputs", "runs",
+    p.add_argument("what", choices=["state", "numbers", "cites", "quotes", "data", "leakage", "series", "inputs", "runs",
                                     "raw", "screening", "plan", "all"])
     p.add_argument("--contract")
     p.add_argument("--file", nargs="*")
@@ -205,7 +207,7 @@ def main(argv=None):
     if a.cmd == "check":
         level = "strict" if a.strict else None
         rep = Report(level or st.level)
-        whats = (["state", "numbers", "cites", "data", "inputs", "runs", "screening", "plan"] if a.what == "all"
+        whats = (["state", "numbers", "cites", "quotes", "data", "inputs", "runs", "screening", "plan"] if a.what == "all"
                  else [a.what])
         files = [os.path.abspath(f) for f in a.file] if a.file else None
         for w in whats:
@@ -215,8 +217,10 @@ def main(argv=None):
                 r = numcheck.check(st, files=files, level=level, fast=a.fast)
             elif w == "cites":
                 r = cites.check(st, files=files, level=level, fast=a.fast)
+            elif w == "quotes":
+                r = quotes.check(st, level=level, files=files if a.what == "quotes" else None)
             elif w == "inputs":
-                r = inputs.check(st, level=level)
+                r = inputs.check(st, level=level, ack=state.contract_acks(st))
             elif w == "runs":
                 r = runs.check(st, level=level)
             elif w == "raw":

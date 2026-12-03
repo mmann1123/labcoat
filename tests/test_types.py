@@ -169,6 +169,16 @@ class TestChecklist(Base):
         with self.assertRaises(SystemExit):
             checklist.create(self.st, "E-001")
 
+    def test_decline_without_type_line_uses_study_type(self):
+        checklist.create(self.st, "E-001")
+        self.assertEqual(checklist.decline(self.st, "E-001", "placebo", "infeasible"), "D-001")
+
+    def test_checklist_goes_next_to_the_spec(self):
+        wtxt(os.path.join(self.tmp, "experiments", "E-002-loto-tile", "spec.md"), "spec\n")
+        wtxt(self.st.p("experiments.md"), "## E-002 loto\n- spec: experiments/E-002-loto-tile/spec.md\n")
+        path = checklist.create(self.st, "E-002")
+        self.assertEqual(self.st.rel(path), os.path.join("experiments", "E-002-loto-tile", "checklist.csv"))
+
     def test_unknown_optional_refused(self):
         with self.assertRaises(SystemExit):
             checklist.create(self.st, "E-001", optional=["nope"])

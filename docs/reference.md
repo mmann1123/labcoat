@@ -11,7 +11,7 @@ alias lc="python /path/to/labcoat/scripts/labcoat_cli.py"
 
 ## What gets checked
 
-`lc` is `python <plugin>/scripts/labcoat_cli.py`. The checks are stdlib Python and run offline; only `bib`, `search` and `fetch` touch the network.
+`lc` is `python <plugin>/scripts/labcoat_cli.py`. The checks are stdlib Python and run offline (the quote check also needs `pdftotext` or PyMuPDF); only `bib`, `search` and `fetch` touch the network.
 
 | Family | Rules |
 |---|---|
@@ -19,6 +19,7 @@ alias lc="python /path/to/labcoat/scripts/labcoat_cli.py"
 | **Leakage (K)**, `splits.csv` | K1 shared groups or ids. K2 duplicate rows across splits. K3 holdout points within the spatial buffer of training points. K4 temporal overlap. K5 statistics fitted on the holdout. K6 a single feature that gives the target away. K7 a holdout claimed without a split file. |
 | **Numbers (N)**, the manuscript | N1 every figure and table is in the manifest with a matching hash. N2 outputs built from stale inputs. N3 the source lock matches the disk. N4 no typed result literals in prose: any decimal (including `-0.32` and `.81`), any percentage (`73%`, `73 percent`) and thousands-separated counts (`12,345`). Section, figure, equation and version numbers, citation keys and `p < .05` thresholds are skipped; mark a setting with `% lit-ok: reason`. Studies still on the old default pattern are upgraded automatically; a pattern you edited in `labcoat/config.json` is kept. N5 macros defined. N6 every number recomputed from its source cell. N8 blocklisted sources. (Outputs from uncommitted code are caught by R2.) |
 | **Citations (C)** | C1 key in the `.bib`. C2 entry verified against Crossref. C3 a briefer exists, matched by key, DOI or title. C4 the PDF is on disk and is the one briefed. C5 the briefer is not a stub. C6 a citation in Results or Discussion has a checked claim (quote, page, verdict). C7 the sentence changed after it was checked. |
+| **Quotes (Q)**, briefers and `claims.csv` | Q1 a quote is not in its PDF; the closest PDF text and the changed words are shown. Q2 the quote is on another page (printed journal page numbers are detected and allowed). Q3 not checkable: no PDF, no text layer, or no extractor (`pdftotext` from poppler, or PyMuPDF). Q4 text in double quotes with no page is not in the PDF: add the page, or drop the quotes if it is a label. Case, spacing, hyphenation, ligatures, accents, line numbers, running headers and captions are ignored; `<!-- quote-ok: reason -->` accepts a line. Gate 2 runs it, gate 6 at strict. |
 | **Model inputs (M)**, `prov.capture` | M1 prediction inputs outside the training range. M2 a single value (a fill) common at prediction but rare in training. M3 constant columns. M4 NaN at the model boundary. M5 columns missing or out of order. M6 large shifts. M7 a gap the model never saw in training. No declaration needed: it profiles the matrix the model actually gets. |
 | **Time series (T)** | T1 series that fit a straight line too well (a trend standing in for data). T2 mostly interpolated. T3 long flat runs (forward fill, stuck sensors). T4 series copied across units. T5 observed values changed by processing (checked against the raw series). T6 duplicate unit ids or timestamps, dates outside the study period. |
 | **Replication (R)** | R1 every result file came from a recorded `lc run`. R2 on committed code. R3 with an environment snapshot (pip, conda, R, Julia, OS, GPU). R4 with a seed. R6 inputs unchanged since. R7 no exploratory results in the paper. R8 raw inputs listed in `data/raw/MANIFEST.csv` and unchanged. |
@@ -56,6 +57,7 @@ lc search "missing observations crop classification transfer" --limit 25    # Op
 lc fetch 10.1016/j.rse.2024.114385 10.48550/arXiv.2211.02093 --why "prior art"
 lc fetch --scan                                                               # after you download the rest
 lc bib                                                                        # Crossref-verified .bib from briefers
+lc check quotes                                                               # every briefer quote is in its PDF
 ```
 
 `fetch` downloads every legal open-access copy it can find. It tries OpenAlex, Semantic Scholar, arXiv, and Unpaywall when `LABCOAT_MAILTO` is set. It rejects publisher landing pages that are not PDFs. Everything else goes to `labcoat/to_download.md`, with the DOI link and the exact file name to save the PDF under. No paper is summarized from an abstract or from memory.

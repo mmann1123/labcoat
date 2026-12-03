@@ -145,6 +145,35 @@ class TestModelInputs(Base):
         a = rng.normal(0, 1, (2000, 3))
         self.assertEqual(self.capture(a, rng.normal(0, 1, (500, 3)), ["a", "b", "c"]) - {"M6"}, set())
 
+    def shifted_and_acked(self):
+        """Real covariate shift in column a (M6), acknowledged in the experiment's contract by D-001."""
+        rng = np.random.default_rng(0)
+        codes = self.capture(rng.normal(0, 1, (2000, 1)), rng.normal(3, 1, (500, 1)), ["a"])
+        self.assertIn("M6", codes)
+        _put(self.st.p("decisions.md"), "w", "# Decisions\n\n## D-001 tiles differ\n- decision: real shift\n")
+        exp = os.path.join(self.tmp, "experiments", "e001")
+        os.makedirs(exp)
+        _jdump({"inputs": "m", "ack": {"M:m:a": "D-001"}}, os.path.join(exp, "contract.json"))
+        _put(self.st.p("experiments.md"), "w", "## E-001 x\n- status: done\n- contract: experiments/e001/contract.json\n")
+        return os.path.join(exp, "contract.json")
+
+    def test_contract_acks_hold_in_the_study_wide_inputs_check(self):
+        self.shifted_and_acked()
+        self.assertNotIn("M6", inputs.check(self.st, ack=state.contract_acks(self.st)).codes())
+        for n in (4, 6):  # gates 4 and 6 used to drop the contract's acks
+            self.assertNotIn("M6", state.gate_checks(self.st, n).codes(), f"gate {n}")
+
+    def test_all_findings_acked_is_not_no_captures(self):
+        from unittest import mock
+        from lc import data, util
+        path = self.shifted_and_acked()
+        empty = lambda *a, **k: util.Report()  # noqa: E731
+        with mock.patch.object(data, "check", empty), mock.patch.object(leakage, "check", empty), \
+                mock.patch.object(series, "check", empty):
+            self.assertNotIn("M0", state.audit_contract(self.st, path).codes())
+            _jdump({"inputs": "never_captured", "ack": {}}, path)
+            self.assertIn("M0", state.audit_contract(self.st, path).codes())
+
     def test_zero_fill_at_the_model_boundary(self):
         rng = np.random.default_rng(0)
         tr = rng.uniform(0.02, 0.5, (2000, 2))
@@ -201,6 +230,22 @@ class TestRuns(Base):
         self.assertNotIn("R1", runs.check(self.st).codes())
         ok, lines = runs.replicate(self.st, rec["id"])
         self.assertTrue(ok, lines)
+
+    def test_replicate_reaches_ignored_data_inside_tracked_folder(self):
+        # the scaffold tracks data/processed/.gitkeep and ignores the data itself
+        os.makedirs(os.path.join(self.tmp, "data", "processed"))
+        _put(os.path.join(self.tmp, "data", "processed", ".gitkeep"), "w", "")
+        _put(os.path.join(self.tmp, ".gitignore"), "w", "data/processed/*\n!data/processed/.gitkeep\n")
+        _put(os.path.join(self.tmp, "data", "processed", "fields.csv"), "w", "v\n3\n")
+        self.write_script("import os\nos.makedirs('results', exist_ok=True)\n"
+                          "v=open('data/processed/fields.csv').read().split()[1]\n"
+                          "open('results/r.csv','w').write(f'a\\n{int(v)*2}\\n')\n")
+        self.commit_all()
+        rec = runs.run(self.st, [sys.executable, "make.py"], cwd=self.tmp, outputs=["results"])
+        self.assertEqual(rec["exit"], 0)
+        ok, lines = runs.replicate(self.st, rec["id"])
+        self.assertTrue(ok, lines)
+        self.assertEqual(_get(os.path.join(self.tmp, "data", "processed", "fields.csv")), "v\n3\n")
 
     def test_unrecorded_source_and_dirty_run(self):
         os.makedirs(os.path.join(self.tmp, "results"))

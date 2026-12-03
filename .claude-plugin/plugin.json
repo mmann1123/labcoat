@@ -1,6 +1,6 @@
 {
   "name": "labcoat",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Research discipline for LLM-directed data-science studies: staged gates with adversarial review, leakage and missing-data audits, script-generated numbers, and citations traced to briefed PDFs.",
   "author": {
     "name": "Michael Mann",

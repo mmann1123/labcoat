@@ -18,10 +18,16 @@ def _entry(study, eid):
 
 
 def path_for(study, eid):
-    f = _entry(study, eid)["fields"].get("checklist")
-    if f:
-        return study.r(f)
-    return study.r(os.path.join("experiments", eid.lower().replace("-", ""), "checklist.csv"))
+    """The recorded checklist; else next to the experiment's spec or contract (experiments/E-001-slug/); else
+    <experiments_dir>/e001/ as in the template."""
+    f = _entry(study, eid)["fields"]
+    if f.get("checklist"):
+        return study.r(f["checklist"])
+    for k in ("spec", "contract"):
+        if f.get(k):
+            return os.path.join(os.path.dirname(study.r(f[k])), "checklist.csv")
+    return study.r(os.path.join(study.config.get("experiments_dir", "experiments"), eid.lower().replace("-", ""),
+                                "checklist.csv"))
 
 
 def read(path):
@@ -51,10 +57,15 @@ def _resolve(text, where):
 
 
 def _type_of(study, eid):
+    """The experiment's own - type:, else the study's **Study type:** (the template says to leave type out when
+    they agree)."""
     name = _entry(study, eid)["fields"].get("type")
-    if not name:
-        raise SystemExit(f"{eid} has no type; run lc checklist {eid} first")
-    return types.load(_resolve(name, f"{eid} - type: in labcoat/experiments.md"))
+    if name:
+        return types.load(_resolve(name, f"{eid} - type: in labcoat/experiments.md"))
+    raw = types.study_type_line(study)
+    if raw is None:
+        raise SystemExit(f"{eid} has no type: set **Study type:** in labcoat/question.md or - type: for {eid}")
+    return types.load(_resolve(raw, "**Study type:** in labcoat/question.md"))
 
 
 def create(study, eid, optional=(), type_name=None):
@@ -81,7 +92,7 @@ def create(study, eid, optional=(), type_name=None):
     rows = [_row(i, "1" if i.get("many") else "") for i in t["items"] if i["tier"] != "optional" or i["id"] in optional]
     write(path, rows)
     p = study.p("experiments.md")
-    set_field(p, eid, "type", t["name"])
+    set_field(p, eid, "type", t["name"])  # pins the menu these rows came from, should the study type change later
     set_field(p, eid, "checklist", study.rel(path))
     return path
 
