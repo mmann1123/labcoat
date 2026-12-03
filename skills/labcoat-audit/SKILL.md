@@ -22,7 +22,8 @@ description: >
    - K1 to K4: rebuild the split; K3 needs a buffer at least the spatial autocorrelation range.
    - M1/M2/M7 model inputs out of range, a fill spike, or a gap the model never saw in training: fix the fill, add a missing indicator, train with the gap.
    - T1 to T5 a series that is a trend line, interpolation, forward fill or copy, or whose observed values changed.
-7. Re-run until there are no errors. Warnings need a decision id in the contract's `ack`.
+7. For every hit that needs the user's choice, ask with AskUserQuestion after the report: one question (tab) per issue, up to 4 per call. Options are the candidate fixes (for example: refit on training only and rerun; state it as a limitation; drop the rows), each with its cost, and the best one marked "(Recommended)". Warnings get an option to accept with a recorded decision. Apply the chosen fixes, write each choice to `labcoat/decisions.md`, and put the D-id in the contract's `ack` for accepted warnings.
+8. Re-run until there are no errors. Warnings need a decision id in the contract's `ack`.
 
 ## Valid-input checklist (beyond the automatic rules)
 

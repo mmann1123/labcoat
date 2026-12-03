@@ -42,6 +42,7 @@ A result that reverses a ranking, shows a large transfer gap, beats the literatu
 ## Long studies
 
 - Before proposing a choice, grep `labcoat/decisions.md`. If it is decided, cite the D-id and move on. Reopen only when its `revisit-if` trigger has fired.
+- When the user has to choose (a fix, keep or drop, accept a warning), ask with AskUserQuestion, never as prose at the end of a report. Ask one question per open item and up to 4 per call, with more calls if there are more items. Make each option a concrete action with its cost in the description, and mark the best one "(Recommended)". Put enough in each question that it makes sense alone: what is wrong and where (file:line). Then act on the answers and record each one in `decisions.md`.
 - New facts go in files, not in chat: findings in `findings.md`, choices in `decisions.md`, tasks in `todo.md` as `- [x] YYYY-MM-DD what (paths)`.
 - Brief a subagent with `lc status --brief`; never hand it your conclusions when you want its judgement.
 - Use absolute dates. Never rely on a number you remember from earlier in the session; re-read the file.
