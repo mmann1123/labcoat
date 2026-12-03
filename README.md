@@ -38,7 +38,13 @@ You have been here:
 
 None of these come from bad science. They come from long projects, many files, and no one checking. Agents make it faster to produce all of them.
 
+Agents also make choices you never asked for. Fill the missing values with zero. Fit the scaler before the train/test split. Cite a paper from its abstract. Nudge a result until it matches the claim in the abstract. Each one is quiet, confident and plausible, and sits in a file you'll never open until a reviewer does. **labcoat catches the stupid bot choices before they ruin you.**
+
 labcoat turns each one into a rule with a code, and each rule has a test that plants the fault and watches it fire. It was built after one real study hit most of this list ([examples/dogfood-missingness.md](examples/dogfood-missingness.md)).
+
+<p align="center">
+  <img src="assets/trace.svg" alt="How labcoat traces the paper. Every number: locked data (N3), a script run with lc run from committed code (R2), prov.Numbers() writing numbers.json (N6, recomputed from source), and a \nBestF macro instead of a typed value (N4). Every citation: a PDF on disk (C4), a briefer with quotes and page numbers (C3, C5), a Crossref-verified .bib entry (C1, C2), and a claim check with quote, page and verdict (C6, C7). Both chains end in the paper, which is checked on every edit." width="100%">
+</p>
 
 ## What it looks like
 
@@ -56,10 +62,32 @@ The agent fixes what it can: it regenerates the number from the script, swaps th
 
 ## Quick start
 
+You need [Claude Code](https://docs.claude.com/en/docs/claude-code), in a terminal or in the VS Code extension. Install labcoat once and it works in every folder.
+
+**1. Open a terminal.** In VS Code: **Terminal > New Terminal** from the menu bar. The VS Code chat box can't install plugins, so this step happens in the terminal even if you'll use labcoat in VS Code.
+
+**2. Paste these lines, one at a time, pressing Enter after each:**
+
 ```
-/plugin marketplace add mmann1123/labcoat
-/plugin install labcoat@labcoat
+claude plugin marketplace add mmann1123/labcoat
+claude plugin install labcoat@labcoat --scope user
 ```
+
+`--scope user` installs labcoat for every folder. Without it you may get it in one folder only, and `/labcoat-start` then reports that no such command exists anywhere else.
+
+If you use Claude in a terminal, you can instead type `/plugin marketplace add mmann1123/labcoat` and `/plugin install labcoat@labcoat` in the chat, and choose "for you" when it asks where to install.
+
+**3. Restart Claude.** In a terminal, quit and run `claude` again. In VS Code, open the command palette (Ctrl+Shift+P, or Cmd+Shift+P on a Mac) and run **Developer: Reload Window**.
+
+**4. Check it worked.** Type `/labcoat` in the chat box. You should see `/labcoat-start`, `/labcoat-lit` and the other stages in the list.
+
+**Optional: see your stage at all times.** `labcoat-band` adds a line above the chat box with the study's stage, any open BLOCKs, and buttons that put the next command in the box for you. It appears only in a folder that has a labcoat study. Install it in the terminal, then restart:
+
+```
+claude plugin install labcoat-band@labcoat --scope user
+```
+
+**Updating.** In the terminal, run `claude plugin marketplace update labcoat`, then restart.
 
 **Starting a new paper?** Run `/labcoat-start` in an empty repo. You get a standard layout, a `question.md` with hypotheses that say what would prove them wrong, and the six stages below.
 
@@ -104,6 +132,10 @@ You do. `/labcoat-draft` can draft sections, but every number in them comes from
 - **Data contract:** a small file describing how one experiment's data was split and preprocessed, so leakage can be checked.
 
 ## Six stages, each closed by a gate
+
+<p align="center">
+  <img src="assets/stages.svg" alt="The six labcoat stages: 1 Question (/labcoat-start), 2 Literature (/labcoat-lit), 3 Plan (/labcoat-plan), 4 Run (/labcoat-run), 5 Scope (/labcoat-scope), 6 Write (/labcoat-draft), each listing what you decide, what labcoat does and what is checked automatically, and each closed by a gate: self-check, prior-art hunter, design review, blind read, desk-reject editor, Reviewer 2 at strict" width="100%">
+</p>
 
 | Stage | Command | Produces | Gate checks |
 |---|---|---|---|

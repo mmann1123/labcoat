@@ -12,6 +12,12 @@
       "description": "Six research stages with gates, an adversarial reviewer, leakage and missing-data checks, and provenance for every number and citation.",
       "source": "./",
       "category": "productivity"
+    },
+    {
+      "name": "labcoat-band",
+      "description": "Optional: a band above the chat box showing the study's stage, open BLOCKs and buttons for the next command.",
+      "source": "./plugins/labcoat-band",
+      "category": "productivity"
     }
   ]
 }

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 480" width="1240" height="480" role="img" aria-label="labcoat: six stages, each closed by a gate">
+<rect width="1240" height="480" fill="#fbfaf7"/>
+<line x1="20" y1="12" x2="1220" y2="12" stroke="#1f1b18" stroke-width="1.5"/>
+<text x="32" y="78" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="56" font-weight="800" fill="#1f8f8c">1</text>
+<text x="32" y="114" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#1f1b18">Question</text>
+<text x="32" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#6b6460">/labcoat-start</text>
+<rect x="32" y="159" width="3" height="40" fill="#1f8f8c"/>
+<text x="44" y="174" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">Pick layout,</text>
+<text x="44" y="194" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">question or area</text>
+<rect x="32" y="211" width="3" height="20" fill="#1f8f8c"/>
+<text x="44" y="226" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">Pick study type</text>
+<rect x="32" y="243" width="3" height="40" fill="#b9b2ab"/>
+<text x="44" y="258" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">Writes question.md</text>
+<text x="44" y="278" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">with “wrong if” lines</text>
+<rect x="32" y="330" width="172" height="62" rx="3" fill="#ffffff" stroke="#1f1b18" stroke-width="1.5"/>
+<text x="44" y="355" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f1b18">Gate 1</text>
+<text x="44" y="377" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6b6460">self-check</text>
+<line x1="220" y1="28" x2="220" y2="410" stroke="#ddd6cf" stroke-dasharray="3 4"/>
+<text x="232" y="78" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="56" font-weight="800" fill="#1f8f8c">2</text>
+<text x="232" y="114" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#1f1b18">Literature</text>
+<text x="232" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#6b6460">/labcoat-lit</text>
+<rect x="232" y="159" width="3" height="40" fill="#b9b2ab"/>
+<text x="244" y="174" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">Search, screen, fetch</text>
+<text x="244" y="194" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">open-access PDFs</text>
+<rect x="232" y="211" width="3" height="40" fill="#1f8f8c"/>
+<text x="244" y="226" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">Download the</text>
+<text x="244" y="246" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">paywalled rest</text>
+<rect x="232" y="263" width="3" height="40" fill="#b9b2ab"/>
+<text x="244" y="278" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">Briefers, verified</text>
+<text x="244" y="298" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">.bib, gaps.md</text>
+<rect x="232" y="330" width="172" height="62" rx="3" fill="#ffffff" stroke="#1f1b18" stroke-width="1.5"/>
+<text x="244" y="355" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f1b18">Gate 2</text>
+<text x="244" y="377" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6b6460">prior-art hunter</text>
+<line x1="420" y1="28" x2="420" y2="410" stroke="#ddd6cf" stroke-dasharray="3 4"/>
+<text x="432" y="78" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="56" font-weight="800" fill="#1f8f8c">3</text>
+<text x="432" y="114" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#1f1b18">Plan</text>
+<text x="432" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#6b6460">/labcoat-plan</text>
+<rect x="432" y="159" width="3" height="40" fill="#1f8f8c"/>
+<text x="444" y="174" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">Tick optional checks,</text>
+<text x="444" y="194" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">skip with a reason</text>
+<rect x="432" y="211" width="3" height="40" fill="#b9b2ab"/>
+<text x="444" y="226" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">Specs, contracts,</text>
+<text x="444" y="246" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">lc register</text>
+<rect x="432" y="263" width="3" height="20" fill="#1f8f8c"/>
+<text x="444" y="278" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">Approve the plan</text>
+<rect x="432" y="330" width="172" height="62" rx="3" fill="#ffffff" stroke="#1f1b18" stroke-width="1.5"/>
+<text x="444" y="355" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f1b18">Gate 3</text>
+<text x="444" y="377" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6b6460">design review</text>
+<line x1="620" y1="28" x2="620" y2="410" stroke="#ddd6cf" stroke-dasharray="3 4"/>
+<text x="632" y="78" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="56" font-weight="800" fill="#1f8f8c">4</text>
+<text x="632" y="114" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#1f1b18">Run</text>
+<text x="632" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#6b6460">/labcoat-run</text>
+<rect x="632" y="159" width="3" height="20" fill="#b9b2ab"/>
+<text x="644" y="174" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">lc run, lc replicate</text>
+<rect x="632" y="191" width="3" height="20" fill="#d23f67"/>
+<text x="644" y="206" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">Audit before scores</text>
+<rect x="632" y="223" width="3" height="20" fill="#1f8f8c"/>
+<text x="644" y="238" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">Accept follow-ups</text>
+<rect x="632" y="330" width="172" height="62" rx="3" fill="#ffffff" stroke="#1f1b18" stroke-width="1.5"/>
+<text x="644" y="355" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f1b18">Gate 4</text>
+<text x="644" y="377" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6b6460">blind read</text>
+<line x1="820" y1="28" x2="820" y2="410" stroke="#ddd6cf" stroke-dasharray="3 4"/>
+<text x="832" y="78" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="56" font-weight="800" fill="#1f8f8c">5</text>
+<text x="832" y="114" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#1f1b18">Scope</text>
+<text x="832" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#6b6460">/labcoat-scope</text>
+<rect x="832" y="159" width="3" height="40" fill="#b9b2ab"/>
+<text x="844" y="174" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">Re-search the</text>
+<text x="844" y="194" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">literature</text>
+<rect x="832" y="211" width="3" height="40" fill="#b9b2ab"/>
+<text x="844" y="226" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">scope.md sized to</text>
+<text x="844" y="246" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">confirmed findings</text>
+<rect x="832" y="330" width="172" height="62" rx="3" fill="#ffffff" stroke="#1f1b18" stroke-width="1.5"/>
+<text x="844" y="355" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f1b18">Gate 5</text>
+<text x="844" y="377" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6b6460">desk-reject editor</text>
+<line x1="1020" y1="28" x2="1020" y2="410" stroke="#ddd6cf" stroke-dasharray="3 4"/>
+<text x="1032" y="78" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="56" font-weight="800" fill="#1f8f8c">6</text>
+<text x="1032" y="114" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#1f1b18">Write</text>
+<text x="1032" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#6b6460">/labcoat-draft</text>
+<rect x="1032" y="159" width="3" height="40" fill="#d23f67"/>
+<text x="1044" y="174" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">Hooks check</text>
+<text x="1044" y="194" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">every edit</text>
+<rect x="1032" y="211" width="3" height="40" fill="#b9b2ab"/>
+<text x="1044" y="226" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">Claim checks,</text>
+<text x="1044" y="246" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">clean rebuild</text>
+<rect x="1032" y="263" width="3" height="20" fill="#b9b2ab"/>
+<text x="1044" y="278" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f1b18">REPLICATION.md</text>
+<rect x="1032" y="330" width="172" height="62" rx="3" fill="#ffffff" stroke="#1f1b18" stroke-width="1.5"/>
+<text x="1044" y="355" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1f1b18">Gate 6</text>
+<text x="1044" y="377" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6b6460">Reviewer 2, strict</text>
+<rect x="32" y="435" width="3" height="17" fill="#1f8f8c"/>
+<text x="42" y="448" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6b6460">you decide</text>
+<rect x="142" y="435" width="3" height="17" fill="#b9b2ab"/>
+<text x="152" y="448" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6b6460">labcoat does it</text>
+<rect x="292" y="435" width="3" height="17" fill="#d23f67"/>
+<text x="302" y="448" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6b6460">automatic check</text>
+<text x="700" y="448" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6b6460">Only “lc gate N” advances a stage, and it refuses while a BLOCK is unanswered.</text>
+</svg>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 400" width="1240" height="400" role="img" aria-label="How labcoat traces every number and every citation into the paper">
+<rect width="1240" height="400" fill="#fbfaf7"/>
+<line x1="20" y1="12" x2="1220" y2="12" stroke="#1f1b18" stroke-width="1.5"/>
+<text x="20" y="48" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#1f8f8c">Every number</text>
+<rect x="20" y="62" width="200" height="64" rx="3" fill="#ffffff" stroke="#1f1b18" stroke-width="1.5"/>
+<text x="32" y="89" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f1b18">Data</text>
+<text x="32" y="111" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6b6460">locked with lc lock</text>
+<rect x="20" y="136" width="3" height="18" fill="#d23f67"/>
+<text x="30" y="150" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#d23f67">N3</text>
+<text x="54" y="150" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#6b6460">lock matches the disk</text>
+<line x1="224" y1="94.0" x2="255" y2="94.0" stroke="#1f1b18" stroke-width="1.5"/><polygon points="262,94.0 253,89.0 253,99.0" fill="#1f1b18"/>
+<rect x="266" y="62" width="200" height="64" rx="3" fill="#ffffff" stroke="#1f1b18" stroke-width="1.5"/>
+<text x="278" y="89" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f1b18">Script</text>
+<text x="278" y="111" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6b6460">lc run: commit, seed, env</text>
+<rect x="266" y="136" width="3" height="18" fill="#d23f67"/>
+<text x="276" y="150" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#d23f67">R2</text>
+<text x="300" y="150" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#6b6460">made by committed code</text>
+<line x1="470" y1="94.0" x2="501" y2="94.0" stroke="#1f1b18" stroke-width="1.5"/><polygon points="508,94.0 499,89.0 499,99.0" fill="#1f1b18"/>
+<rect x="512" y="62" width="200" height="64" rx="3" fill="#ffffff" stroke="#1f1b18" stroke-width="1.5"/>
+<text x="524" y="89" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" fill="#1f1b18">prov.Numbers()</text>
+<text x="524" y="111" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6b6460">writes numbers.json</text>
+<rect x="512" y="136" width="3" height="18" fill="#d23f67"/>
+<text x="522" y="150" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#d23f67">N6</text>
+<text x="546" y="150" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#6b6460">recomputed from source</text>
+<line x1="716" y1="94.0" x2="747" y2="94.0" stroke="#1f1b18" stroke-width="1.5"/><polygon points="754,94.0 745,89.0 745,99.0" fill="#1f1b18"/>
+<rect x="758" y="62" width="200" height="64" rx="3" fill="#ffffff" stroke="#1f1b18" stroke-width="1.5"/>
+<text x="770" y="89" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" fill="#1f1b18">\nBestF</text>
+<text x="770" y="111" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6b6460">macro, not a typed 0.87</text>
+<rect x="758" y="136" width="3" height="18" fill="#d23f67"/>
+<text x="768" y="150" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#d23f67">N4</text>
+<text x="792" y="150" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#6b6460">no typed numbers in prose</text>
+<line x1="962" y1="94.0" x2="1021" y2="94.0" stroke="#1f1b18" stroke-width="1.5"/><polygon points="1028,94.0 1019,89.0 1019,99.0" fill="#1f1b18"/>
+<text x="20" y="208" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#1f8f8c">Every citation</text>
+<rect x="20" y="222" width="200" height="64" rx="3" fill="#ffffff" stroke="#1f1b18" stroke-width="1.5"/>
+<text x="32" y="249" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f1b18">PDF</text>
+<text x="32" y="271" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6b6460">on disk, actually read</text>
+<rect x="20" y="296" width="3" height="18" fill="#d23f67"/>
+<text x="30" y="310" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#d23f67">C4</text>
+<text x="54" y="310" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#6b6460">the PDF that was briefed</text>
+<line x1="224" y1="254.0" x2="255" y2="254.0" stroke="#1f1b18" stroke-width="1.5"/><polygon points="262,254.0 253,249.0 253,259.0" fill="#1f1b18"/>
+<rect x="266" y="222" width="200" height="64" rx="3" fill="#ffffff" stroke="#1f1b18" stroke-width="1.5"/>
+<text x="278" y="249" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f1b18">Briefer</text>
+<text x="278" y="271" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6b6460">quotes with page numbers</text>
+<rect x="266" y="296" width="3" height="18" fill="#d23f67"/>
+<text x="276" y="310" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#d23f67">C3 C5</text>
+<text x="324" y="310" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#6b6460">exists, not a stub</text>
+<line x1="470" y1="254.0" x2="501" y2="254.0" stroke="#1f1b18" stroke-width="1.5"/><polygon points="508,254.0 499,249.0 499,259.0" fill="#1f1b18"/>
+<rect x="512" y="222" width="200" height="64" rx="3" fill="#ffffff" stroke="#1f1b18" stroke-width="1.5"/>
+<text x="524" y="249" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" fill="#1f1b18">.bib entry</text>
+<text x="524" y="271" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6b6460">built by lc bib</text>
+<rect x="512" y="296" width="3" height="18" fill="#d23f67"/>
+<text x="522" y="310" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#d23f67">C1 C2</text>
+<text x="570" y="310" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#6b6460">verified against Crossref</text>
+<line x1="716" y1="254.0" x2="747" y2="254.0" stroke="#1f1b18" stroke-width="1.5"/><polygon points="754,254.0 745,249.0 745,259.0" fill="#1f1b18"/>
+<rect x="758" y="222" width="200" height="64" rx="3" fill="#ffffff" stroke="#1f1b18" stroke-width="1.5"/>
+<text x="770" y="249" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1f1b18">Claim check</text>
+<text x="770" y="271" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6b6460">quote, page, verdict</text>
+<rect x="758" y="296" width="3" height="18" fill="#d23f67"/>
+<text x="768" y="310" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#d23f67">C6 C7</text>
+<text x="816" y="310" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#6b6460">sentence unchanged since</text>
+<line x1="962" y1="254.0" x2="1021" y2="254.0" stroke="#1f1b18" stroke-width="1.5"/><polygon points="1028,254.0 1019,249.0 1019,259.0" fill="#1f1b18"/>
+<rect x="1032" y="62" width="188" height="224" rx="3" fill="#ffffff" stroke="#1f1b18" stroke-width="2.5"/>
+<text x="1046" y="96" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#1f1b18">The paper</text>
+<text x="1046" y="118" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" fill="#6b6460">article.tex</text>
+<text x="1046" y="166" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="400" fill="#1f1b18">F1 reached</text>
+<text x="1046" y="188" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#1f8f8c">\nBestF</text>
+<text x="1046" y="210" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="400" fill="#1f1b18">on the held-out</text>
+<text x="1046" y="232" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="400" fill="#1f1b18">set, as in</text>
+<text x="1046" y="254" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#1f8f8c">\cite{smith2021}.</text>
+<rect x="1032" y="296" width="3" height="18" fill="#d23f67"/>
+<text x="1042" y="310" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#6b6460">checked on every edit</text>
+<line x1="20" y1="344" x2="1220" y2="344" stroke="#ddd6cf" stroke-dasharray="3 4"/>
+<text x="20" y="374" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#1f1b18">If it can’t be traced, it doesn’t go in the paper.</text>
+<rect x="890" y="361" width="3" height="17" fill="#d23f67"/>
+<text x="900" y="374" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6b6460">rule code that fails when a link breaks</text>
+</svg>
