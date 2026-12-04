@@ -1,0 +1,23 @@
+{#- Standard Google tag written into the page, so Search Console can verify through Analytics.
+    Replaces Material's version, which injects the tag from JavaScript at runtime. -#}
+{% set property = config.extra.analytics.property | d("", true) %}
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ property }}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '{{ property }}');
+</script>
+<script id="__analytics">
+  {#- Called by Material's analytics.html. Tracks site search. Page changes from instant navigation are
+      counted by GA4's Enhanced measurement (browser history events, on by default), so none are sent here. -#}
+  function __md_analytics() {
+    document.addEventListener("DOMContentLoaded", function () {
+      if (document.forms.search) {
+        document.forms.search.query.addEventListener("blur", function () {
+          if (this.value) gtag("event", "search", { search_term: this.value });
+        });
+      }
+    });
+  }
+</script>
