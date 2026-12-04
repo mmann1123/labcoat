@@ -4,3 +4,7 @@ node_modules/
 .DS_Store
 .superpowers/
 *.mp4
+
+# docs site build output
+
+site/

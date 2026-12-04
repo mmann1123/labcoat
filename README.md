@@ -62,9 +62,13 @@ The agent fixes what it can: it regenerates the number from the script, swaps th
 
 ## Quick start
 
-You need [Claude Code](https://docs.claude.com/en/docs/claude-code), in a terminal or in the VS Code extension. Install labcoat once and it works in every folder.
+**New to VS Code or Claude Code?** The [step-by-step install tutorial](https://mmann1123.github.io/labcoat/install/) walks through everything, with screenshots. Full docs: **[mmann1123.github.io/labcoat](https://mmann1123.github.io/labcoat/)**.
 
-**1. Open a terminal.** In VS Code: **Terminal > New Terminal** from the menu bar. The VS Code chat box can't install plugins, so this step happens in the terminal even if you'll use labcoat in VS Code.
+You need [Claude Code](https://docs.claude.com/en/docs/claude-code), in a terminal or in the VS Code extension, plus Git, Python 3 and Node.js. Install labcoat once and it works in every folder.
+
+**In VS Code**, type `/plugins` in the Claude Code chat box, add the marketplace `mmann1123/labcoat` in the **Marketplaces** tab, then install **labcoat** from the **Plugins** tab with **Install for you**. Or use the terminal:
+
+**1. Open a terminal.** In VS Code: **Terminal > New Terminal** from the menu bar.
 
 **2. Paste these lines, one at a time, pressing Enter after each:**
 

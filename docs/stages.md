@@ -1,0 +1,196 @@
+---
+title: The six stages
+description: A stage-by-stage tutorial for labcoat. What you type, what labcoat asks, what it produces, and what each gate checks, from the research question to submission.
+---
+
+# The six stages
+
+Each stage has one command you type in the Claude Code chat box. Claude then asks you questions, does the routine work, and runs the checks. This page covers what to expect at each stage, what you decide, and what has to be true before the gate opens.
+
+![The six labcoat stages, each listing what you decide, what labcoat does and what is checked automatically, and each closed by a gate](assets/stages.svg)
+
+!!! tip "Where am I?"
+    Ask Claude *"where are we?"*, or run `/labcoat`. It reports the stage, open BLOCKs and what's next. The optional labcoat-band plugin shows this above the chat box all the time.
+
+---
+
+## Stage 1 · Question { #stage-1 }
+
+<div class="lc-stage" markdown>
+**Type:** `/labcoat-start`  
+**You decide:** the question, the study type, hypotheses that could fail  
+**Gate 1:** a self-check that the question is answerable with your data and design (a review is optional)
+</div>
+
+**What happens**
+
+1. **Set up the folder.** labcoat looks at the folder you have open and offers three choices:
+    - *New study, standard layout*: for an empty folder. It creates the folders below.
+    - *Existing project, map it*: your files stay where they are. labcoat proposes moves only where they remove a real risk (for example, superseded results sitting next to current ones), shows them as a table, and moves nothing without your approval.
+    - *Existing project, standard layout alongside*: adds the missing folders and moves nothing.
+2. **Your question.** Type it in plain words, or just the area and the data you have. Given an area, labcoat proposes three to five questions, each with the data, the design, the likely contribution and a feasibility note.
+3. **Study type.** Pick from buttons. The type decides which best-practice checklist the study is held to. See [Study types](study-types.md).
+4. **Hypotheses.** Each one gets a **wrong if:** line naming the result that would refute it. For example: *H1: models trained with simulated cloud gaps transfer better. Wrong if: macro-F1 on the held-out region is not at least 0.03 higher.*
+
+**What you get**
+
+```text
+my-study/
+├── labcoat/        question.md, decisions.md, the study's state
+├── data/raw/       your inputs, listed in MANIFEST.csv
+├── literature/     PDFs (not committed) and briefers
+├── experiments/    one folder per experiment
+├── paper/          the manuscript, with generated numbers, tables, figures
+└── src/, pipeline/, models/, notes/, reports/, archive/
+```
+
+---
+
+## Stage 2 · Literature and gaps { #stage-2 }
+
+<div class="lc-stage" markdown>
+**Type:** `/labcoat-lit`  
+**You decide:** what counts as relevant, and which papers to read  
+**Gate 2:** the **prior-art hunter** searches independently for the paper that already did your study
+</div>
+
+**What happens**
+
+```mermaid
+flowchart TB
+  subgraph r1 [" "]
+    direction LR
+    S["Search<br/>OpenAlex, logged"]
+    S --> SC["Screen<br/>include / exclude,<br/>with a reason"]
+    SC --> F["Fetch PDFs<br/>open access"]
+    F --> DL["You download<br/>the rest"]
+  end
+  subgraph r2 [" "]
+    direction LR
+    B["Brief each PDF<br/>quotes + pages"]
+    B --> BIB["Verified .bib<br/>via Crossref"]
+    BIB --> GAP["gaps.md"]
+  end
+  r1 --> r2
+  style r1 fill:none,stroke:none
+  style r2 fill:none,stroke:none
+```
+
+1. **Search.** Several searches, each logged: the field's ground truth, your question worded several ways, and *the paper that already did this*.
+2. **Screen.** Inclusion and exclusion criteria are written down *before* looking at the hits. Every hit gets a decision, and every exclusion names its criterion. This is a PRISMA-style trail you can report.
+3. **Fetch.** labcoat downloads every legal open-access PDF it can find. Everything else goes to `labcoat/to_download.md` with the link and the exact file name to save it under. Download those through your library, then tell Claude.
+4. **Brief.** One short note per paper, written from the PDF, with verbatim quotes and page numbers. Every quote is checked against the PDF text.
+5. **Gaps.** What the literature leaves open, each gap backed by briefers.
+
+!!! warning "What labcoat refuses"
+    Summarising a paper from its abstract or from memory, citing a paper with no briefer, and shadow-library downloads.
+
+---
+
+## Stage 3 · Experiment plan { #stage-3 }
+
+<div class="lc-stage" markdown>
+**Type:** `/labcoat-plan`  
+**You decide:** the experiments, the checks you'll add or skip (and why), what result would change your mind  
+**Gate 3:** a design review looking for leakage, confounds, missing baselines and tests that cannot fail
+</div>
+
+**What happens**
+
+For each experiment, Claude drafts a **spec**:
+
+- the hypothesis, and the **result that would refute it**, as a number range on a named metric;
+- the data and design: what is held out and why that tests the claim;
+- the metric and its uncertainty;
+- baselines, including a deliberately dumb one and the strongest published one;
+- what you'll do if the result is positive, negative or null.
+
+Then you build the experiment's **checklist** from your study type's menu, with buttons: core checks are always on, recommended ones are kept unless you give a reason, and optional ones you tick. Each check gets a written plan. See [Study types and checklists](study-types.md).
+
+Finally `lc register` **locks** the spec and checklist. Editing them after results exist is flagged, so nobody, including you, can quietly move the goalposts.
+
+---
+
+## Stage 4 · Run and confirm { #stage-4 }
+
+<div class="lc-stage" markdown>
+**Type:** `/labcoat-run`  
+**You decide:** which candidate findings to accept, and the follow-up experiments  
+**Gate 4:** a **blind read**: a reviewer who sees the results and code but not your findings says what they show and what else could explain them
+</div>
+
+**What happens**
+
+```mermaid
+flowchart TB
+  subgraph r1 [" "]
+    direction LR
+    C["Commit code"]
+    C --> R["lc run<br/>records commit, seed,<br/>environment"]
+    R --> AU["lc audit<br/>before looking<br/>at scores"]
+  end
+  subgraph r2 [" "]
+    direction LR
+    L["Lock result files"]
+    L --> REP["lc replicate<br/>clean re-run"]
+    REP --> F["Finding:<br/>candidate → confirmed"]
+  end
+  r1 --> r2
+  style r1 fill:none,stroke:none
+  style r2 fill:none,stroke:none
+```
+
+1. **Run.** Every script runs through `lc run`, which refuses uncommitted code and records the commit, seed, inputs, outputs and software environment. Python, R or anything else.
+2. **Audit before you look.** `lc audit` checks for leakage between training and test data, preprocessing fitted on the test set, impossible values, unit mismatches and fills the model never saw in training. Fix what it finds *before* looking at the scores.
+3. **Lock and replicate.** Result files are locked, so any later change is detected. `lc replicate` re-runs a recorded run in a clean copy at the same commit and compares outputs. A result that doesn't replicate isn't a finding.
+4. **Surprise check.** A result better than the literature, a reversed ranking or a suspiciously clean number triggers a deliberate hunt for a leak or confound.
+5. **Findings.** Each claim enters `findings.md` as a *candidate*, and becomes *confirmed* only when its audit passes. Refuted findings stay in the ledger with the reason.
+6. **Evidence.** Each checklist row gets its evidence: a run, a file, an audit, a registration.
+
+---
+
+## Stage 5 · Scope { #stage-5 }
+
+<div class="lc-stage" markdown>
+**Type:** `/labcoat-scope`  
+**You decide:** the venue, the contributions and how big a claim the evidence allows  
+**Gate 5:** a **desk-reject editor**, with the closest prior work in hand, asks why this isn't new
+</div>
+
+**What happens**
+
+1. The literature search runs again, since months have passed and new papers appear.
+2. `scope.md` gets written: the target venue and its limits; each contribution, tied to confirmed findings and gaps; what must **not** be claimed, and why; the planned figures and tables, each with its source and script; and the limitations, starting with every check you declined *as a limitation* in stage 3.
+
+The novelty sentence is sized to the closest prior work: "first X under condition Y", never "first to show Z" when a briefer shows Z.
+
+---
+
+## Stage 6 · Write { #stage-6 }
+
+<div class="lc-stage" markdown>
+**Type:** `/labcoat-draft`  
+**You decide:** the prose, and every claim in it  
+**Gate 6:** **Reviewer 2** reads the full paper with every check at strict
+</div>
+
+**What happens**
+
+1. **Generate, then write.** Scripts in `paper/scripts/` produce every number, table and figure from the locked results. The prose uses the generated names (`\nBestF`, `{{BestF}}`), never typed values. A typed number that looks like a result is flagged as you write.
+2. **Claim checks.** Every citation in Results and Discussion gets a quote, a page and a verdict. Sentences the cited paper doesn't support get rewritten or dropped.
+3. **Copyedit** without touching claims or numbers.
+4. **Clean rebuild.** Generated files are deleted and rebuilt from the locked sources, and nothing may change.
+5. **Replication package.** `lc package` writes `REPLICATION.md`: the environments, raw inputs and the ordered runs that produce every result.
+6. **Reviewer 2**, then `lc gate 6`, which records the submission commit.
+
+---
+
+## Commands that work at any stage
+
+| Command | Use it when |
+|---|---|
+| `/labcoat` | You want the status, or to switch level (`/labcoat strict`) |
+| `/labcoat-review` | You want an adversarial review of the current stage, now |
+| `/labcoat-audit` | You want the data and leakage checks on an experiment, or on an existing project |
+
+You can also just talk to Claude: *"what's blocking gate 3?"*, *"why did that check fail?"*, *"reopen stage 2, a reviewer sent a paper we missed"*.

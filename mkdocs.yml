@@ -1,0 +1,87 @@
+site_name: labcoat
+site_description: >-
+  labcoat is a research discipline plugin for Claude Code. It traces every number in a paper to a script
+  and a locked result, every citation to a PDF someone read, and ends each stage with an adversarial review.
+site_url: https://mmann1123.github.io/labcoat/
+site_author: Michael Mann
+repo_url: https://github.com/mmann1123/labcoat
+repo_name: mmann1123/labcoat
+edit_uri: edit/main/docs/
+copyright: MIT licensed
+
+docs_dir: docs
+site_dir: site
+exclude_docs: |
+  superpowers/
+  *.mp4
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Quick start: quick-start.md
+      - Install, step by step: install.md
+  - Guide:
+      - How labcoat works: how-it-works.md
+      - The six stages: stages.md
+      - Study types and checklists: study-types.md
+      - Words and questions: glossary.md
+  - Reference: reference.md
+
+theme:
+  name: material
+  logo: assets/labcoat.png
+  favicon: assets/labcoat.png
+  features:
+    - navigation.instant
+    - navigation.tabs
+    - navigation.sections
+    - navigation.footer
+    - navigation.top
+    - toc.follow
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - content.tabs.link
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: black
+      accent: deep orange
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: deep orange
+      toggle: {icon: material/weather-sunny, name: Light mode}
+
+extra:
+  # The pages workflow sets both from the repo variable GA_MEASUREMENT_ID; without it, no tracking code is added.
+  analytics:
+    provider: !ENV [GA_PROVIDER, ""]
+    property: !ENV [GA_MEASUREMENT_ID, ""]
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/mmann1123/labcoat
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.tabbed: {alternate_style: true}
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format

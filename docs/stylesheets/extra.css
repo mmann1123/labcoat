@@ -1,0 +1,58 @@
+/* labcoat docs: a few additions to Material */
+:root {
+  --lc-accent: #d97757;
+  --lc-accent-soft: rgba(217, 119, 87, 0.12);
+  --lc-shot-border: rgba(0, 0, 0, 0.12);
+}
+[data-md-color-scheme="slate"] {
+  --lc-accent-soft: rgba(217, 119, 87, 0.18);
+  --lc-shot-border: rgba(255, 255, 255, 0.14);
+}
+
+/* Home hero */
+.lc-hero { text-align: center; margin: 0.5rem 0 1.5rem; }
+.lc-hero img { width: 180px; max-width: 45%; }
+.lc-hero .lc-tagline { font-size: 1.35rem; font-weight: 600; margin: 0.6rem 0 0.2rem; }
+.lc-hero .lc-sub { opacity: 0.75; margin: 0 auto; max-width: 34rem; }
+.lc-hero .md-button { margin: 0.4rem 0.25rem; }
+
+/* Screenshots */
+.lc-shot img, img.lc-shot {
+  border: 1px solid var(--lc-shot-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+}
+figure.lc-shot { margin: 1rem 0 1.5rem; }
+figure.lc-shot figcaption { font-size: 0.75rem; opacity: 0.8; max-width: 100%; }
+
+/* Numbered tutorial steps */
+.lc-step {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.7em; height: 1.7em; border-radius: 50%;
+  background: #ffc400; color: #000; font-weight: 700; font-size: 0.85em;
+  margin-right: 0.35em;
+}
+
+/* Stage cards */
+.lc-stage {
+  border-left: 4px solid var(--lc-accent);
+  background: var(--lc-accent-soft);
+  border-radius: 0 6px 6px 0;
+  padding: 0.6rem 0.9rem;
+  margin: 0.8rem 0;
+}
+.lc-stage p { margin: 0.25rem 0; }
+
+/* Tier badges in the study-type menus */
+.lc-tier { display: inline-block; min-width: 1.5em; text-align: center; border-radius: 4px;
+  font-weight: 700; font-size: 0.75em; padding: 0 0.3em; margin-right: 0.3em; }
+.lc-tier.c { background: #1b5e20; color: #fff; }
+.lc-tier.r { background: #e65100; color: #fff; }
+.lc-tier.o { background: #546e7a; color: #fff; }
+
+.mermaid { text-align: center; }
+
+.lc-sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.md-typeset .md-button--primary { background-color: var(--lc-accent); border-color: var(--lc-accent); color: #fff; }
+.md-typeset .md-button:not(.md-button--primary) { color: var(--lc-accent); border-color: var(--lc-accent); }
+.md-typeset .md-button:hover { background-color: #c4623f; border-color: #c4623f; color: #fff; }
