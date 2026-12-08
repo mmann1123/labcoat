@@ -177,11 +177,12 @@ The novelty sentence is sized to the closest prior work: "first X under conditio
 **What happens**
 
 1. **Generate, then write.** Scripts in `paper/scripts/` produce every number, table and figure from the locked results. The prose uses the generated names (`\nBestF`, `{{BestF}}`), never typed values. A typed number that looks like a result is flagged as you write.
-2. **Claim checks.** Every citation in Results and Discussion gets a quote, a page and a verdict. Sentences the cited paper doesn't support get rewritten or dropped.
-3. **Copyedit** without touching claims or numbers.
-4. **Clean rebuild.** Generated files are deleted and rebuilt from the locked sources, and nothing may change.
-5. **Replication package.** `lc package` writes `REPLICATION.md`: the environments, raw inputs and the ordered runs that produce every result.
-6. **Reviewer 2**, then `lc gate 6`, which records the submission commit.
+2. **Claim checks.** Every citation, in every section, gets a quote from the PDF, a page and a verdict. Sentences the cited paper doesn't support get rewritten or dropped, and sentences that bundle three or more citations get split.
+3. **Blind second check.** A fresh checker, who never sees the first verdicts, checks each citation against the PDF again. Disagreements are settled by re-reading the page.
+4. **Copyedit** without touching claims or numbers.
+5. **Clean rebuild.** Generated files are deleted and rebuilt from the locked sources, and nothing may change.
+6. **Replication package.** `lc package` writes `REPLICATION.md`: the environments, raw inputs and the ordered runs that produce every result.
+7. **Reviewer 2**, then `lc gate 6`, which records the submission commit.
 
 ---
 

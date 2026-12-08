@@ -17,7 +17,7 @@ description: The labcoat glossary and FAQ. Gates, BLOCKs, briefers, findings, re
 :   A short note on one paper, written from its PDF, with verbatim quotes and page numbers. Every citation needs one.
 
 **Claim check**
-:   For a citation in Results or Discussion: the quote from the cited paper that supports your sentence, its page, and a verdict (supports, partial, contradicts, not found).
+:   For any citation: the quote from the cited PDF that supports your sentence, its page, and a verdict (supports, partial, contradicts, not found). Checked once against the PDF, then again by a blind second checker.
 
 **Finding**
 :   A result recorded in `findings.md`. It starts as a *candidate* and becomes *confirmed* only when its audit passes. Only confirmed findings go in the paper.

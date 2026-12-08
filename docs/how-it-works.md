@@ -78,7 +78,7 @@ This is the core of labcoat. A reviewer, a co-author or you in two years should 
 
 **Numbers.** No result is typed into the paper by hand. A script reads the locked result files and writes each number as a named value, such as `\nBestF` in LaTeX or `{{BestF}}` in Markdown or Quarto. If the paper and the result file disagree, labcoat says so at once, and recomputes the number from its source to prove it. Every script runs through `lc run`, which records the exact version of the code, the random seed and the software environment, so any result can be replayed later with `lc replicate`.
 
-**Citations.** Every cited paper needs a **briefer**: a short note written from the PDF itself, never from the abstract or from memory, with verbatim quotes and page numbers. labcoat checks that each quote is really in the PDF, on the page given. In Results and Discussion, every citation also needs a **claim check**: the quote that supports your sentence, its page, and a verdict (supports, partial, contradicts, not found).
+**Citations.** Every cited paper needs a **briefer**: a short note written from the PDF itself, never from the abstract or from memory, with verbatim quotes and page numbers. labcoat checks that each quote is really in the PDF, on the page given. Every citation also needs a **claim check**: a quote from the PDF that supports your sentence, its page, and a verdict (supports, partial, contradicts, not found). Before submission a second checker, who never sees the first verdict, checks each citation again, and any disagreement is settled by re-reading the page. A sentence that leans on three or more papers at once is flagged, so each claim gets its own citation.
 
 ## 4. Checks run all the time, not only at the end
 

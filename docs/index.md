@@ -101,4 +101,4 @@ The assistant fixes what it can. Anything it can't fix comes back to you, now ra
 
 ## Who writes the paper
 
-You do. labcoat can draft sections, but every number in them comes from a script and every citation in Results and Discussion from a quote you can check. You read the claims, you sign the paper, and you disclose AI use the way your venue asks. labcoat makes that statement easy to write: the replication package lists what ran and where each number came from.
+You do. labcoat can draft sections, but every number in them comes from a script and every citation from a quote you can check in its PDF, checked twice. You read the claims, you sign the paper, and you disclose AI use the way your venue asks. labcoat makes that statement easy to write: the replication package lists what ran and where each number came from.
