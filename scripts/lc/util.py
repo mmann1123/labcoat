@@ -45,8 +45,11 @@ DEFAULT_CONFIG = {
     "block": [],
     # cite keys that are not papers (datasets, software, standards) and so have no briefer: {"key": "reason"}
     "cite_exempt": {},
-    # citations in these sections need a checked claim row (quote, page, verdict) in labcoat/claims.csv
-    "claim_sections": ["Results", "Discussion"],
+    # citations need a claim row checked against the PDF (quote, page, verdict) in labcoat/claims.csv. Empty means
+    # every section; naming sections (e.g. ["Results", "Discussion"]) narrows it until stage 6. Gate 6 checks all.
+    "claim_sections": [],
+    # a sentence with more citation keys than this is flagged (C8): each clause should carry its own keys
+    "bundle_max": 2,
 }
 
 

@@ -315,7 +315,8 @@ class TestCites(Base):
         self.assertIn("C6", self.check("Trees transfer well \\citep{x2020paper}.\n", claims=True))
         cites.sync_claims(self.st)
         rows = read_csv(self.st.p("claims.csv"))
-        rows[0].update(verdict="supports", quote="q", page="3")
+        rows[0].update(verdict="supports", quote="trees transfer well across regions", page="3",
+                       checked_against="pdf")
         wcsv(self.st.p("claims.csv"), rows, cites.CLAIM_COLS)
         self.assertNotIn("C6", self.check("Trees transfer well \\citep{x2020paper}.\n", claims=True))
         self.assertIn("C7", self.check("Trees transfer very well \\citep{x2020paper}.\n", claims=True))
@@ -336,13 +337,97 @@ class TestCites(Base):
         self.st = Study(self.tmp)
         self.assertNotIn("C3", self.check("A \\cite{myzhou}. B \\cite{ke2017}. C \\cite{dataset1}.\n"))
 
+    def _set_cfg(self, **kw):
+        cfg = json.loads(_get(self.st.p("config.json")))
+        cfg.update(kw)
+        _jdump(cfg, self.st.p("config.json"))
+        self.st = Study(self.tmp)
+
+    def _claim(self, body, **row):
+        self.check(body, claims=True)
+        cites.sync_claims(self.st)
+        rows = read_csv(self.st.p("claims.csv"))
+        for r in rows:
+            r.update(row)
+        wcsv(self.st.p("claims.csv"), rows, cites.CLAIM_COLS)
+        return cites.check(self.st, claims=True)
+
+    def test_claims_in_every_section_by_default(self):
+        body = "\\section{Introduction}\nTrees transfer well \\citep{x2020paper}.\n"
+        self.assertIn("C6", self.check(body, claims=True))
+
     def test_claims_only_in_results_and_discussion(self):
+        self._set_cfg(claim_sections=["Results", "Discussion"])
         body = ("\\section{Introduction}\nTrees transfer well \\citep{x2020paper}.\n\n"
                 "\\section{Results}\n\\subsection{Accuracy}\nWe agree with \\citep{x2020paper}.\n")
         wtxt(self.tex, body)
         hits = [m for _, c, m in cites.check(self.st, claims=True).items if c == "C6"]
         self.assertEqual(len(hits), 1)
         self.assertIn(":6 ", hits[0])  # the Results line, not the Introduction one
+
+    def test_gate6_checks_every_section_whatever_the_config(self):
+        self._set_cfg(claim_sections=["Results"])
+        wtxt(self.tex, "\\section{Introduction}\nTrees transfer well \\citep{x2020paper}.\n")
+        self.assertNotIn("C6", self.codes(cites.check(self.st, claims=True)))
+        self.assertIn("C6", self.codes(cites.check(self.st, claims=True, all_sections=True)))
+        cites.sync_claims(self.st, all_sections=True)
+        self.assertEqual(len(read_csv(self.st.p("claims.csv"))), 1)
+
+    def test_verdict_needs_quote_and_page(self):
+        rep = self._claim("Trees transfer well \\citep{x2020paper}.\n", verdict="supports", quote="transfer",
+                          page="", checked_against="pdf")
+        self.assertTrue(any(c == "C6" and "verbatim quote" in m for _, c, m in rep.errors))
+
+    def test_briefer_only_check_does_not_count(self):
+        body = "Trees transfer well \\citep{x2020paper}.\n"
+        rep = self._claim(body, verdict="supports", quote="trees transfer well across regions", page="3",
+                          checked_against="briefer")
+        self.assertTrue(any(c == "C6" and "not the PDF" in m for _, c, m in rep.items))
+        self.assertTrue(any(c == "C6" for _, c, _ in cites.check(self.st, claims=True, level="strict").errors))
+        rep = self._claim(body, checked_against="pdf")
+        self.assertNotIn("C6", self.codes(rep))
+
+    def test_citation_bundle(self):
+        lit = os.path.join(self.tmp, "literature")
+        with open(os.path.join(lit, "references.bib"), "a") as f:
+            f.write("@article{y2021,\n title={Y}}\n@article{z2022,\n title={Z}}\n")
+        self.assertIn("C8", self.check("Many things hold \\citep{x2020paper,y2021,z2022}.\n", claims=True))
+        self.assertIn("C8", self.check("A holds \\citep{x2020paper}, B \\citep{y2021} and C \\citep{z2022}.\n",
+                                       claims=True))
+        self.assertNotIn("C8", self.check("A holds \\citep{x2020paper,y2021}.\n", claims=True))
+        self.assertNotIn("C8", self.check("Reviews exist \\citep{x2020paper,y2021,z2022}. % bundle-ok: list of reviews\n",
+                                          claims=True))
+        self.assertNotIn("C8", self.check("Many things hold \\citep{x2020paper,y2021,z2022}.\n", claims=False))
+
+    def test_blind_second_check(self):
+        body = "Trees transfer well \\citep{x2020paper}.\n"
+        self._claim(body, verdict="supports", quote="trees transfer well across regions", page="3",
+                    checked_against="pdf")
+        self.assertIn("C9", self.codes(cites.check(self.st, claims=True, blind=True)))
+        self.assertNotIn("C9", self.codes(cites.check(self.st, claims=True)))
+        self.assertEqual(cites.blind_sheet(self.st), 1)
+        sheet = read_csv(self.st.p("claims_blind.csv"))
+        self.assertEqual(list(sheet[0].keys()), cites.BLIND_COLS)  # no verdict, quote, page or briefer
+        self.assertTrue(sheet[0]["pdf"].endswith("paper.pdf"))
+        sheet[0].update(blind_verdict="partial", blind_quote="trees transfer well in some regions", blind_page="4")
+        wcsv(self.st.p("claims_blind.csv"), sheet, cites.BLIND_COLS)
+        merged, disagree = cites.merge_blind(self.st)
+        self.assertEqual((merged, len(disagree)), (1, 1))
+        rep = cites.check(self.st, claims=True, blind=True)
+        self.assertTrue(any(c == "C9" for _, c, _ in rep.errors))
+        rows = read_csv(self.st.p("claims.csv"))
+        rows[0].update(verdict="partial", adjudication="p. 4 limits it to two regions")
+        wcsv(self.st.p("claims.csv"), rows, cites.CLAIM_COLS)
+        self.assertNotIn("C9", self.codes(cites.check(self.st, claims=True, blind=True)))
+        self.assertEqual(cites.blind_sheet(self.st), 0)  # already checked rows are not sent again
+
+    def test_old_claims_csv_without_new_columns(self):
+        self.check("Trees transfer well \\citep{x2020paper}.\n", claims=True)
+        wcsv(self.st.p("claims.csv"), [{"file": "paper/article.tex", "line": "1", "key": "x2020paper",
+              "sentence_sha": "x", "sentence": "s", "briefer": "paper.md", "quote": "", "page": "",
+              "verdict": "todo"}], cites.CLAIM_COLS[:9])
+        cites.sync_claims(self.st)
+        self.assertEqual(list(read_csv(self.st.p("claims.csv"))[0].keys()), cites.CLAIM_COLS)
 
     def test_contradicted_claim_is_error(self):
         self.check("Trees transfer well \\citep{x2020paper}.\n", claims=True)

@@ -122,7 +122,7 @@ Each ticked check gets a plan before the experiment runs and evidence after: a r
 
 ## Who writes the paper
 
-You do. `/labcoat-draft` can draft sections, but every number in them comes from a script and every citation in Results and Discussion from a quote you can check. You read the claims, you sign the paper, and you disclose AI use the way your venue asks. labcoat makes that statement easy to write: the replication package lists what ran and where each number came from.
+You do. `/labcoat-draft` can draft sections, but every number in them comes from a script and every citation from a quote you can check in its PDF, checked twice. You read the claims, you sign the paper, and you disclose AI use the way your venue asks. labcoat makes that statement easy to write: the replication package lists what ran and where each number came from.
 
 ## Words you'll see
 
@@ -148,7 +148,7 @@ You do. `/labcoat-draft` can draft sections, but every number in them comes from
 | 3 Experiment plan | `/labcoat-plan` (plan mode) | registered specs, a checklist per experiment, data contracts | design review: the type's core checks, confounds, missing baselines, every skipped check's reason |
 | 4 Run and confirm | `/labcoat-run` | audits before results, checklist evidence, locked sources, findings ledger, follow-ups | **blind read**: the reviewer sees results, not our findings |
 | 5 Scope | `/labcoat-scope` | claims sized to confirmed findings and closest prior work | desk-reject editor |
-| 6 Write | `/labcoat-draft` | generated numbers, tables and figures; claim checks in Results and Discussion; copyedit; clean rebuild; `REPLICATION.md` | Reviewer 2, every check at strict |
+| 6 Write | `/labcoat-draft` | generated numbers, tables and figures; every citation checked against its PDF, then blind-checked; copyedit; clean rebuild; `REPLICATION.md` | Reviewer 2, every check at strict |
 
 `/labcoat-review` and `/labcoat-audit` work at any time, and `lc status` says where things stand. Only `lc gate N` advances a stage, and it refuses while a review has an unanswered BLOCK.
 

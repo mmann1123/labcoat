@@ -74,6 +74,8 @@ Write one briefer per PDF, at `<literature folder>/<pdf base name>.md`, from `la
 
 Run `lc bib` (Crossref, then arXiv). An entry passes only with a title overlap of 40% or more and a DOI that round-trips.
 
+If the project already has a hand-curated `.bib`, run `lc bib --append` instead: it keeps every entry as written (matching papers by DOI, then by key) and adds only the papers the file lacks. A plain `lc bib` refuses a `.bib` it did not write rather than replace it.
+
 Fix every `title-mismatch`, `fetch-failed` and `no-identifier` row. Find the right DOI in the PDF, or mark it unverified in the briefer. Never type a BibTeX entry from memory.
 
 ## 6. Synthesis

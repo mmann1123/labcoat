@@ -29,8 +29,11 @@
   lc search "query" [--limit 25] [--since YEAR]   OpenAlex search, logged in novelty.md
   lc fetch [DOI ...] [--why TEXT] [--scan] [--screened]
                                   get open-access PDFs; the rest go to labcoat/to_download.md
-  lc bib [--offline]              build the .bib from briefers (Crossref / arXiv)
-  lc claims                       add claim rows for new citations to labcoat/claims.csv
+  lc bib [--offline] [--append]   build the .bib from briefers (Crossref / arXiv); --append keeps every entry
+                                  already in the file and only adds new ones (for a hand-curated .bib)
+  lc claims [--blind-sheet | --merge-blind]
+                                  add claim rows for new citations to labcoat/claims.csv; --blind-sheet writes
+                                  labcoat/claims_blind.csv for a blind second check, --merge-blind reads it back
   lc gate N [--dry-run]           run gate N's checks and, if clean, advance the stage
   lc types [NAME] [--markdown] [--all]  list study types, or show one type's fields, menu and review briefs
   lc level lite|full|strict|off
@@ -132,7 +135,11 @@ def main(argv=None):
     p.add_argument("--decision", required=True)
     p = sub.add_parser("bib")
     p.add_argument("--offline", action="store_true")
-    sub.add_parser("claims")
+    p.add_argument("--append", action="store_true")
+    p = sub.add_parser("claims")
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--blind-sheet", action="store_true")
+    g.add_argument("--merge-blind", action="store_true")
     p = sub.add_parser("gate")
     p.add_argument("n", type=int)
     p.add_argument("--dry-run", action="store_true")
@@ -334,7 +341,7 @@ def main(argv=None):
         return 0
     if a.cmd == "bib":
         from lc import bib
-        log = bib.build(st, offline=a.offline)
+        log = bib.build(st, offline=a.offline, append=a.append)
         counts = {}
         for v in log.values():
             counts[v["status"]] = counts.get(v["status"], 0) + 1
@@ -344,8 +351,24 @@ def main(argv=None):
                 print(f"  {v['status']}: {n} {v.get('error', '')}")
         return 0
     if a.cmd == "claims":
+        if a.blind_sheet:
+            n = cites.blind_sheet(st)
+            print(f"labcoat/claims_blind.csv: {n} rows for a blind second check. Give it to a checker that has not "
+                  f"seen claims.csv; it fills blind_verdict ({', '.join(cites.VERDICTS)}), blind_quote and "
+                  f"blind_page from the PDF. Then run lc claims --merge-blind.")
+            return 0
+        if a.merge_blind:
+            merged, disagree = cites.merge_blind(st)
+            print(f"labcoat/claims.csv: {merged} blind checks merged, {len(disagree)} disagree with the first check")
+            for r in disagree:
+                print(f"  {r['file']}:{r['line']} {r['key']}: first {r['verdict']}, blind {r['blind_verdict']}")
+            if disagree:
+                print("Adjudicate each: re-read the PDF page, set the final verdict, and write why in adjudication.")
+            return 0
         added, total = cites.sync_claims(st)
-        print(f"labcoat/claims.csv: {total} citation occurrences, {added} new rows to check (verdict todo)")
+        print(f"labcoat/claims.csv: {total} citation occurrences, {added} new rows to check (verdict todo). "
+              f"For each, read the cited PDF page (not the briefer), copy a verbatim quote and its page, set verdict "
+              f"and set checked_against to pdf.")
         return 0
     if a.cmd == "gate":
         rep, ok = state.gate(st, a.n, dry=a.dry_run)

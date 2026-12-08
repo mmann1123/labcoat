@@ -83,9 +83,10 @@ def scaffold(root, package="study", dry=False, git_init=False):
         raise SystemExit(f"package name {package!r} must be a lowercase Python identifier")
     src = os.path.join(TEMPLATES, "scaffold")
     created, kept = [], []
-    for base, _dirs, files in os.walk(src):
+    for base, dirs, files in os.walk(src):
+        dirs[:] = [d for d in dirs if d not in ("__pycache__", ".pytest_cache")]  # left by test runners and IDEs
         for fn in sorted(files):
-            if fn == "gitignore.txt":
+            if fn == "gitignore.txt" or fn.endswith((".pyc", ".pyo")):
                 continue
             s = os.path.join(base, fn)
             rel = os.path.relpath(s, src).replace("PKG", package)
@@ -417,7 +418,7 @@ def gate_checks(study, n):
                           "anything new and close before scoping")
     elif n == 6:  # the paper: everything at strict
         rep.extend(numcheck.check(study, level="strict"))
-        rep.extend(cites.check(study, level="strict"))
+        rep.extend(cites.check(study, level="strict", all_sections=True, blind=True))
         rep.extend(quotes.check(study, level="strict"))
         for e in parse_entries(study.p("experiments.md")):
             c = e["fields"].get("contract")

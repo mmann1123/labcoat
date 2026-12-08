@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
-from lc import lit, state  # noqa: E402
+from lc import bib, lit, state  # noqa: E402
 from lc.util import Study  # noqa: E402
 
 def _put(path, mode, data):
@@ -74,3 +74,51 @@ class TestLit(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestBibAppend(unittest.TestCase):
+    """lc bib --append keeps a hand-curated .bib and adds only the papers it lacks (offline, from the cache)."""
+
+    def setUp(self):
+        import json as _json
+        self.tmp = tempfile.mkdtemp()
+        state.init(self.tmp)
+        self.st = Study(self.tmp)
+        lit = self.st.r(self.st.config["lit_dir"])
+        os.makedirs(lit, exist_ok=True)
+        for name, doi in (("a.md", "10.1/aaa"), ("b.md", "10.1/bbb")):
+            with open(os.path.join(lit, name), "w") as f:
+                f.write(f"# Paper {name[0].upper()} about trees\n**Citation:** X (2020). DOI: {doi}\n**Status:** complete\n")
+        cache = {n: {"bibtex": f"@article{{k{n[0]},\n title={{Paper {n[0].upper()} about trees}},\n author={{X, Y}},\n"
+                               f" year={{2020}},\n doi={{{d}}}\n}}", "source": "crossref"}
+                 for n, d in (("a.md", "10.1/aaa"), ("b.md", "10.1/bbb"))}
+        with open(self.st.p("bib.json"), "w") as f:
+            _json.dump(cache, f)
+        self.bib = self.st.r(self.st.config["bib"])
+        os.makedirs(os.path.dirname(self.bib), exist_ok=True)
+        self.hand = "@article{mine_a,\n  title = {My careful entry for A},\n  doi = {10.1/AAA}\n}\n"
+        with open(self.bib, "w") as f:
+            f.write(self.hand)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_plain_build_refuses_hand_curated_bib(self):
+        with self.assertRaises(SystemExit):
+            bib.build(self.st, offline=True, sleep=0)
+        with open(self.bib) as f:
+            self.assertEqual(f.read(), self.hand)
+
+    def test_append_keeps_entries_and_adds_missing(self):
+        log = bib.build(self.st, offline=True, sleep=0, append=True)
+        with open(self.bib) as f:
+            text = f.read()
+        self.assertTrue(text.startswith(self.hand))
+        self.assertEqual(text.count("10.1/aaa") + text.count("10.1/AAA"), 1)  # A not added twice
+        self.assertIn("10.1/bbb", text)
+        lit = self.st.r(self.st.config["lit_dir"])
+        self.assertEqual(bib.header(os.path.join(lit, "a.md"))["key"], "mine_a")
+        self.assertEqual(log["a.md"]["status"], "verified")
+        bib.build(self.st, offline=True, sleep=0, append=True)  # a second run adds nothing
+        with open(self.bib) as f:
+            self.assertEqual(f.read(), text)

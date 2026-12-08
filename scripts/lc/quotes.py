@@ -336,17 +336,21 @@ def check(study, level=None, files=None):
             rows = list(csv.DictReader(f))
         by_pdf = {}
         for i, r in enumerate(rows, 2):
-            q = (r.get("quote") or "").strip().strip("\"“”")
-            q = q.replace("; ", " ... ")  # a claim quote may join two passages with a semicolon
-            if len(_words(q)) < MIN_WORDS or not r.get("briefer") or r.get("verdict") == "todo":
+            if not r.get("briefer") or r.get("verdict") == "todo":
                 continue
-            pg = re.match(r"\D*(\d+)(?:\s*[-–]\s*(\d+))?", r.get("page") or "")
-            first = int(pg.group(1)) if pg else None
-            last = int(pg.group(2)) if pg and pg.group(2) else first
             bp = idx.get(os.path.basename(r["briefer"]))
             pdf = _pdf_of(lit, B.header(bp)) if bp else None
-            by_pdf.setdefault((pdf, r["briefer"]), []).append(
-                (f"labcoat/claims.csv:{i} ({r.get('key', '')})", q, first, last, False))
+            # the first check's quote, and the blind second check's when there is one
+            for qcol, pcol, tag in (("quote", "page", ""), ("blind_quote", "blind_page", " blind")):
+                q = (r.get(qcol) or "").strip().strip("\"“”")
+                q = q.replace("; ", " ... ")  # a claim quote may join two passages with a semicolon
+                if len(_words(q)) < MIN_WORDS:
+                    continue
+                pg = re.match(r"\D*(\d+)(?:\s*[-–]\s*(\d+))?", r.get(pcol) or "")
+                first = int(pg.group(1)) if pg else None
+                last = int(pg.group(2)) if pg and pg.group(2) else first
+                by_pdf.setdefault((pdf, r["briefer"]), []).append(
+                    (f"labcoat/claims.csv:{i} ({r.get('key', '')}{tag})", q, first, last, False))
         for (pdf, name), qs in by_pdf.items():
             n_quotes += _check_file(rep, study, cp, qs, pdf, f"labcoat/claims.csv ({name})")
     rep.info("Q0", f"{n_quotes} quote(s) checked against their PDFs"
