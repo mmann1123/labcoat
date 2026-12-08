@@ -52,7 +52,7 @@ lc fetch <doi> <doi> ... --why "<why>"    # papers found by citation chasing or 
 - A download counts only if it is a real PDF. Publisher landing pages are rejected.
 - Never fetch from shadow libraries.
 
-Anything it cannot get is listed in `labcoat/to_download.md`, with a DOI link and the exact file name to save it under. **Show the user that list** (title, DOI link, save-as name) and ask them to download those papers through their library into the literature folder. When they say they are done, run `lc fetch --scan` to pick the files up.
+Anything it cannot get is listed in `labcoat/to_download.md`, with a link and the exact file name to save it under. The link is an open-access copy a script could not fetch (it often opens in a browser), or else the `https://doi.org/` link. **Show the user that list** with each paper's title, its full link written out (not just the DOI) and its save-as name, and ask them to download those papers through their library into the literature folder. When they say they are done, run `lc fetch --scan` to pick the files up.
 
 A paper without a PDF stays on the reading list. Never summarize it from an abstract, a landing page, or memory. If the user cannot get a paper and it matters, say what claim is left unsupported.
 

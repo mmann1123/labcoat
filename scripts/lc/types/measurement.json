@@ -16,6 +16,12 @@
    "hint": "how reference units were selected"
   }
  ],
+ "briefer_methods": [
+  "Sampling design: how units or sites were selected, inclusion probabilities, and the population the sample represents",
+  "Reference data: source, how it was collected, and its own error or quality",
+  "Estimates and accuracy: metrics reported (overall, per class, user's and producer's), the area or prevalence estimator, and whether estimates are bias-adjusted",
+  "Uncertainty: how confidence intervals or standard errors were computed"
+ ],
  "items": [
   {
    "id": "independent_reference",

@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
 from lc import bib, lit, state  # noqa: E402
@@ -68,8 +69,22 @@ class TestLit(unittest.TestCase):
         st = {r["doi"]: r["status"] for r in lit.read_list(self.st)}
         self.assertEqual(st, {"10.1/a": "manual-done", "10.1/b": "needs-manual"})
         todo = _get(self.st.p("to_download.md"))
-        self.assertIn("10.1/b", todo)
-        self.assertNotIn("10.1/a)", todo)
+        self.assertIn("https://doi.org/10.1/b", todo)
+        self.assertNotIn("10.1/a ", todo)
+
+    def test_failed_open_access_copy_is_the_link(self):
+        lit.write_list(self.st, [{"doi": "10.1/c", "title": "Paper C", "year": "2024", "status": "todo"}])
+        bad = "https://example.org/c.pdf"
+        with mock.patch.object(lit, "_candidates", return_value=([("openalex", bad)], {})), \
+             mock.patch.object(lit, "_download", return_value=(False, "not a PDF")):
+            lit.fetch(self.st, sleep=0)
+        row = lit.read_list(self.st)[0]
+        self.assertEqual((row["status"], row["url"]), ("needs-manual", bad))
+        self.assertIn(bad, _get(self.st.p("to_download.md")))
+        with mock.patch.object(lit, "_candidates", return_value=([], {})):
+            lit.write_list(self.st, [{"doi": "10.1/d", "title": "D", "year": "2024", "status": "todo"}])
+            lit.fetch(self.st, sleep=0)
+        self.assertEqual(lit.read_list(self.st)[0]["url"], "https://doi.org/10.1/d")
 
 
 if __name__ == "__main__":

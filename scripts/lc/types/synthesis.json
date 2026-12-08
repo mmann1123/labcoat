@@ -12,6 +12,12 @@
    "hint": "where the search runs, and the date"
   }
  ],
+ "briefer_methods": [
+  "Search: databases, date range, search string, and whether grey literature was included",
+  "Inclusion and exclusion criteria, and screening (how many reviewers, how disagreements were resolved)",
+  "Risk-of-bias or quality tool, and how its ratings were used in the analysis",
+  "Pooling: effect measure, fixed or random effects, heterogeneity (I², tau²), and checks for publication bias"
+ ],
  "items": [
   {
    "id": "search",

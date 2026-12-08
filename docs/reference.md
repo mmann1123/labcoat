@@ -105,6 +105,12 @@ The menus below are generated from the type files (`lc types --markdown --all`).
 
 Fields: Estimand, Treatment, Outcome, Identification strategy
 
+Briefer methods prompts:
+- Estimand: ATE, ATT, LATE or other, and the population it applies to
+- Identification strategy and the assumptions it rests on (no unmeasured confounding, parallel trends, exclusion restriction, continuity at the cutoff)
+- How each assumption was tested (pre-trends, placebo outcomes, first-stage strength, covariate balance, density at the cutoff) and what the tests showed
+- Robustness: alternative specifications, controls and samples, and how standard errors were computed or clustered
+
 **Identification**
 - C Primary specification written in full (`spec`) [evidence: run]
 - C Each identifying assumption and its test (one row each) (`assumptions`) [evidence: run]
@@ -131,6 +137,12 @@ Fields: Estimand, Treatment, Outcome, Identification strategy
 ### Experiment
 
 Fields: Randomization unit, Arms, Primary outcome
+
+Briefer methods prompts:
+- Randomization: unit, method, stratification or blocking, and balance at baseline
+- Attrition and non-compliance: how much, whether it differs by arm, and how it is handled (intention to treat, per protocol, bounds)
+- Preregistration: registry and ID, and whether the reported primary outcome and analysis match it
+- Blinding, spillover between units, and correction for multiple outcomes or arms
 
 **Design**
 - C Randomization procedure (`randomization`) [evidence: decision | run]
@@ -159,6 +171,12 @@ Fields: Randomization unit, Arms, Primary outcome
 
 Fields: Quantity measured, Reference data, Sampling design
 
+Briefer methods prompts:
+- Sampling design: how units or sites were selected, inclusion probabilities, and the population the sample represents
+- Reference data: source, how it was collected, and its own error or quality
+- Estimates and accuracy: metrics reported (overall, per class, user's and producer's), the area or prevalence estimator, and whether estimates are bias-adjusted
+- Uncertainty: how confidence intervals or standard errors were computed
+
 **Reference data**
 - C Reference data independent of any training or production data (`independent_reference`) [evidence: audit:K | decision]
 - R Probability sampling design (`sampling_design`) [evidence: decision | file]
@@ -181,6 +199,11 @@ Fields: Quantity measured, Reference data, Sampling design
 ### Prediction
 
 Fields: Holdout type
+
+Briefer methods prompts:
+- Evaluation protocol: random, group, spatial, temporal or external, and exactly what was held out
+- Where preprocessing (imputation, scaling, feature selection, tuning) was fitted: training data only, all data, or unclear
+- Missing data: how gaps are handled at training and at prediction time
 
 **Validation**
 - C Holdout matched to the claim, with split file (`holdout`) [evidence: file | audit:K]
@@ -208,6 +231,12 @@ Fields: Holdout type
 ### Evidence synthesis
 
 Fields: Review question, Databases
+
+Briefer methods prompts:
+- Search: databases, date range, search string, and whether grey literature was included
+- Inclusion and exclusion criteria, and screening (how many reviewers, how disagreements were resolved)
+- Risk-of-bias or quality tool, and how its ratings were used in the analysis
+- Pooling: effect measure, fixed or random effects, heterogeneity (I², tau²), and checks for publication bias
 
 **Protocol**
 - C Reproducible search, logged (`search`) [evidence: rule:L | file]

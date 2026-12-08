@@ -20,6 +20,12 @@
    "hint": "why the comparison is causal"
   }
  ],
+ "briefer_methods": [
+  "Estimand: ATE, ATT, LATE or other, and the population it applies to",
+  "Identification strategy and the assumptions it rests on (no unmeasured confounding, parallel trends, exclusion restriction, continuity at the cutoff)",
+  "How each assumption was tested (pre-trends, placebo outcomes, first-stage strength, covariate balance, density at the cutoff) and what the tests showed",
+  "Robustness: alternative specifications, controls and samples, and how standard errors were computed or clustered"
+ ],
  "items": [
   {
    "id": "spec",

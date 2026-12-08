@@ -42,6 +42,7 @@ import argparse
 import json
 import os
 import sys
+import re
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lc import checklist, cites, data, inputs, leakage, numcheck, plancheck, quotes, runs, screen, series, state  # noqa: E402
@@ -192,7 +193,7 @@ def main(argv=None):
         if a.markdown:
             print(md)
         else:
-            print("\n".join(l for l in md.splitlines() if not l.startswith("Fields: ")))
+            print(re.sub(r"\n{3,}", "\n\n", "\n".join(l for l in md.splitlines() if not l.startswith("Fields: "))))
             print("Question fields:")
             for q in t["question_fields"]:
                 print(f"- {q['field']}: {q['hint']}")
@@ -299,8 +300,10 @@ def main(argv=None):
         rep = lit.fetch(st, dois, why=a.why or ("screened in" if a.screened else ""), scan=a.scan)
         for doi, status, src in rep:
             print(f"{status:<13} {doi}  {src[:90]}")
-        need = sum(1 for r in lit.read_list(st) if r.get("status") == "needs-manual")
-        print(f"reading list: labcoat/reading_list.csv; {need} PDF(s) to download by hand: labcoat/to_download.md")
+        need = [r for r in lit.read_list(st) if r.get("status") == "needs-manual"]
+        print(f"reading list: labcoat/reading_list.csv; {len(need)} PDF(s) to download by hand: labcoat/to_download.md")
+        for r in need:
+            print(f"  {lit.link(r)}  save as {r.get('pdf')}  ({r.get('title', '')})")
         return 0
     if a.cmd == "run":
         cmd = a.command[1:] if a.command[:1] == ["--"] else a.command

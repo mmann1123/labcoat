@@ -16,6 +16,12 @@
    "hint": "the one outcome the study is powered for"
   }
  ],
+ "briefer_methods": [
+  "Randomization: unit, method, stratification or blocking, and balance at baseline",
+  "Attrition and non-compliance: how much, whether it differs by arm, and how it is handled (intention to treat, per protocol, bounds)",
+  "Preregistration: registry and ID, and whether the reported primary outcome and analysis match it",
+  "Blinding, spillover between units, and correction for multiple outcomes or arms"
+ ],
  "items": [
   {
    "id": "randomization",

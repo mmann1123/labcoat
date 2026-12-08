@@ -48,6 +48,15 @@ class TestTypes(unittest.TestCase):
             self.assertTrue(t["question_fields"], n)
             self.assertEqual(set(t["review"]), {"3", "4"})
 
+    def test_each_type_has_briefer_methods(self):
+        for n in types.names():
+            prompts = types.load(n)["briefer_methods"]
+            self.assertGreaterEqual(len(prompts), 3, n)
+            self.assertTrue(all(isinstance(m, str) and m.strip() for m in prompts), n)
+            for m in prompts:
+                self.assertIn(f"- {m}", types.render_markdown(n))
+        self.assertIn("held out", " ".join(types.load("prediction")["briefer_methods"]))
+
     def test_groups_fit_one_question(self):
         for n in types.names():
             counts = {}

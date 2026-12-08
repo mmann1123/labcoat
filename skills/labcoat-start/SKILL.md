@@ -45,7 +45,7 @@ CLI: `lc` = `python "${CLAUDE_PLUGIN_ROOT}/scripts/labcoat_cli.py"`.
    - **Area only:** propose 3 to 5 candidate questions. For each give: the question, the data that would answer it (in hand or obtainable), how it would be tested (a holdout for a prediction, an identification strategy for a causal question, a reference sample for a measurement), the likely contribution, and a feasibility note (compute, labels, time). Let the user pick or merge. Say you have not yet checked the literature; stage 2 does that.
 3. **Study type.** Run `lc types` (name, label and examples). Ask with AskUserQuestion: "What kind of study is this?" Offer the four types likeliest for the question (the fifth is reachable through "Other"), mark the best fit "(Recommended)", and use each type's `examples` as the option description. For a mixed study, record the main type and note that experiments can set their own.
 4. Write `labcoat/question.md`: Q, area, unit of analysis, target, `**Study type:** <name>` followed by the type's question fields (from `lc types <name>`, each answered as `**<field>:** ...`; prediction's **Holdout type** is random, group, spatial, temporal or external: the one the claim needs, not the easy one), data, sub-questions SQ1.., hypotheses H1.. **each with a `wrong if:` line naming the observable result that would refute it**, and out of scope. Copy Q to `state.json` `question`.
-5. Write `labcoat/briefer_template.md` (template below). Its question-specific prompts are **neutral extraction questions** derived from the sub-questions ("How do the authors handle observations missing at prediction time? Quote."), never the hypotheses, so briefers do not read papers through our expected answer.
+5. Write `labcoat/briefer_template.md` (template below). Fill its `## Methods` section with one bullet per prompt in the study type's "Briefer methods prompts" (`lc types <name>`); for a mixed study, add the prompts of the other types its experiments will use. Its question-specific prompts are **neutral extraction questions** derived from the sub-questions ("How do the authors handle observations missing at prediction time? Quote."), never the hypotheses, so briefers do not read papers through our expected answer.
 6. Log choices (study type, the answers to its question fields, scope cuts) in `decisions.md` with `revisit-if` triggers.
 7. Run `/labcoat-review` for gate 1 (is the question answerable with this data; is it already answered; do the type's question fields test the claim, e.g. is a prediction's holdout the one the claim needs). Answer every BLOCK, then `lc gate 1`.
 
@@ -64,6 +64,7 @@ CLI: `lc` = `python "${CLAUDE_PLUGIN_ROOT}/scripts/labcoat_cli.py"`.
 ## Objectives
 ## Data
 ## Methods
+- {one bullet per "Briefer methods prompts" line of the study type, e.g. for prediction:}
 - Evaluation protocol: random | group | spatial | temporal | external; what exactly was held out
 - Where preprocessing was fitted (train only, all data, unclear)
 - Missing data: how gaps are handled at training and at prediction time

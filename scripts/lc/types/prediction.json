@@ -8,6 +8,11 @@
    "hint": "how the holdout is drawn and why it matches the claim"
   }
  ],
+ "briefer_methods": [
+  "Evaluation protocol: random, group, spatial, temporal or external, and exactly what was held out",
+  "Where preprocessing (imputation, scaling, feature selection, tuning) was fitted: training data only, all data, or unclear",
+  "Missing data: how gaps are handled at training and at prediction time"
+ ],
  "items": [
   {
    "id": "holdout",

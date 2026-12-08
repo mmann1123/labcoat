@@ -19,7 +19,7 @@ from .util import read_text, today, write_text
 
 MAILTO = os.environ.get("LABCOAT_MAILTO", "")
 UA = "labcoat-literature/0.1" + (f" (mailto:{MAILTO})" if MAILTO else "")
-RL_COLS = ["doi", "title", "year", "status", "pdf", "source", "why"]
+RL_COLS = ["doi", "title", "year", "status", "pdf", "source", "why", "url"]
 
 
 def _get(url, accept="application/json", timeout=30, raw=False):
@@ -192,6 +192,7 @@ def fetch(study, dois=(), why="", scan=False, sleep=1.0):
         r["year"] = r.get("year") or meta.get("year", "")
         target = r.get("pdf") or (_slug(r["title"], r["year"], r["doi"]) + ".pdf")
         last = "no open-access copy found"
+        tried = ""
         for lab, url in cands:
             try:
                 ok, msg = _download(url, os.path.join(lit, target))
@@ -201,8 +202,10 @@ def fetch(study, dois=(), why="", scan=False, sleep=1.0):
                 r.update(status="downloaded", pdf=target, source=url)
                 break
             last = f"{lab}: {msg}"
+            tried = tried or url
         else:
-            r.update(status="needs-manual", pdf=target, source=last)
+            # A copy a script could not fetch (bot check, cookie wall) often opens in a browser: offer it first.
+            r.update(status="needs-manual", pdf=target, source=last, url=tried or doi_url(r["doi"]))
         report.append((r["doi"], r["status"], r.get("source", "")))
         time.sleep(sleep)
     write_list(study, rows)
@@ -210,15 +213,25 @@ def fetch(study, dois=(), why="", scan=False, sleep=1.0):
     return report
 
 
+def doi_url(doi):
+    return f"https://doi.org/{doi}"
+
+
+def link(r):
+    """The URL to give the user for a paper they must download: a known open-access copy, else the DOI."""
+    return r.get("url") or doi_url(r["doi"])
+
+
 def _write_todo(study, rows, lit):
     need = [r for r in rows if r.get("status") == "needs-manual"]
     lines = ["# PDFs to download by hand", "",
              f"labcoat could not find a legal open-access copy of these. Download each through your library and save it "
-             f"in `{study.rel(lit)}/` under the file name shown, then run `lc fetch --scan`.", "",
-             "| # | paper | DOI | save as | why it is on the list |", "|---|---|---|---|---|"]
+             f"in `{study.rel(lit)}/` under the file name shown, then run `lc fetch --scan`. Where the link is not a doi.org "
+             f"link, it is an open-access copy that a script could not fetch; open it in a browser first.", "",
+             "| # | paper | link | DOI | save as | why it is on the list |", "|---|---|---|---|---|---|"]
     for i, r in enumerate(need, 1):
-        lines.append(f"| {i} | {r.get('title', '')} ({r.get('year', '')}) | [{r['doi']}](https://doi.org/{r['doi']}) | "
+        lines.append(f"| {i} | {r.get('title', '')} ({r.get('year', '')}) | {link(r)} | {r['doi']} | "
                      f"`{r.get('pdf')}` | {r.get('why', '')} |")
     if not need:
-        lines.append("| | nothing outstanding | | | |")
+        lines.append("| | nothing outstanding | | | | |")
     write_text(study.p("to_download.md"), "\n".join(lines) + "\n")

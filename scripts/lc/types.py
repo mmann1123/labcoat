@@ -47,7 +47,9 @@ def item(t, item_id):
 
 def render_markdown(name):
     t = load(name)
-    out = [f"### {t['label']}", "", "Fields: " + ", ".join(q["field"] for q in t["question_fields"]), ""]
+    out = [f"### {t['label']}", "", "Fields: " + ", ".join(q["field"] for q in t["question_fields"]), "",
+           "Briefer methods prompts:"]
+    out += [f"- {m}" for m in t["briefer_methods"]] + [""]
     groups = []
     for i in t["items"]:
         if i["group"] not in groups:
