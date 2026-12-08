@@ -57,6 +57,23 @@ class TestTypes(unittest.TestCase):
                 self.assertIn(f"- {m}", types.render_markdown(n))
         self.assertIn("held out", " ".join(types.load("prediction")["briefer_methods"]))
 
+    def test_each_type_has_plan_run_and_review_guidance(self):
+        for n in types.names():
+            t = types.load(n)
+            self.assertGreaterEqual(len(t["spec_fields"]), 3, n)
+            self.assertTrue(all(q["field"] and q["hint"] for q in t["spec_fields"]), n)
+            self.assertGreaterEqual(len(t["surprise_checks"]), 3, n)
+            self.assertGreaterEqual(len(t["reviewer_focus"]), 3, n)
+            self.assertTrue(t["follow_ups"].strip(), n)
+            md = types.render_markdown(n)
+            for q in t["spec_fields"]:
+                self.assertIn(f"- {q['field']}: ", md)
+            self.assertIn(f"Follow-ups: {t['follow_ups']}", md)
+            self.assertGreaterEqual(len(t["figures"]), 3, n)
+            g = t["reporting_guideline"]
+            self.assertTrue(g["name"] and g["url"].startswith("https://"), n)
+            self.assertIn(g["url"], md)
+
     def test_groups_fit_one_question(self):
         for n in types.names():
             counts = {}
@@ -916,6 +933,35 @@ FLOWS = {
                   {"search": "rule:L", "screening": "rule:L", "second_screener": "D-001",
                    "protocol": "https://osf.io/abc (registered 2024-06-01)"}),
 }
+
+
+class TestReporting(Base):
+    """Gate 6 needs labcoat/reporting.md: every item of the type's guideline reported (with where) or n/a with a reason."""
+
+    def g6(self):
+        return [m for _s, c, m in state.gate_checks(self.st, 6).items if c == "G6" and "reporting" in m]
+
+    def test_missing_file(self):
+        self.assertTrue(any("reporting.md missing" in m for m in self.g6()))
+
+    def test_rows(self):
+        wtxt(self.st.p("reporting.md"), "# Reporting checklist: PRISMA 2020\n\n| item | where | status |\n|---|---|---|\n"
+             "| 1 Title | Title | reported |\n| 5 Eligibility | | reported |\n| 16b Excluded | | n/a |\n"
+             "| 20 Synthesis | Sec. 3 | todo |\n| 21 Bias | | n/a: no studies pooled |\n")
+        msgs = self.g6()
+        self.assertEqual(len(msgs), 3, msgs)
+        self.assertTrue(any("5 Eligibility" in m for m in msgs))
+        self.assertTrue(any("16b Excluded" in m for m in msgs))
+        self.assertTrue(any("20 Synthesis" in m for m in msgs))
+
+    def test_complete(self):
+        wtxt(self.st.p("reporting.md"), "| item | where | status |\n|---|---|---|\n| 1 Title | Title | reported |\n"
+             "| 2 Abstract | | n/a: no abstract at this venue |\n")
+        self.assertEqual(self.g6(), [])
+
+    def test_empty_table(self):
+        wtxt(self.st.p("reporting.md"), "# Reporting checklist\n")
+        self.assertTrue(any("no checklist rows" in m for m in self.g6()))
 
 
 class TestFlows(unittest.TestCase):

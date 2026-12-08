@@ -111,6 +111,36 @@ Briefer methods prompts:
 - How each assumption was tested (pre-trends, placebo outcomes, first-stage strength, covariate balance, density at the cutoff) and what the tests showed
 - Robustness: alternative specifications, controls and samples, and how standard errors were computed or clustered
 
+Spec fields:
+- Estimand: ATE, ATT or LATE, for which population and period
+- Comparison: the treated and comparison units, how the comparison group is formed, and the identifying assumption that makes the comparison causal
+- Specification: outcome, treatment, controls (all measured before treatment), fixed effects and the estimator
+- Uncertainty: standard errors clustered at the level treatment is assigned, and the test
+- Threats and checks: the confounder most likely to bias the estimate, and the placebo, pre-trend or falsification test that would reveal it
+
+Surprise checks:
+- Check that no control is measured after treatment
+- Plot pre-treatment trends or an event study
+- Run a placebo on an outcome or period the treatment cannot affect
+- Check the treatment variable for coding or merge errors
+- Compare the estimate with the briefed literature
+
+Reviewer focus:
+- An identifying assumption stated but not tested, or tested in a way that cannot fail (a pre-trend test with no power)
+- Controls measured after treatment, selection into treatment, or a comparison group that differs in ways that also drive the outcome
+- Standard errors at the wrong level, many outcomes or specifications without correction, a result that holds in one specification only
+
+Follow-ups: a placebo test, an alternative estimator or comparison group, a sensitivity analysis for unobserved confounding
+
+Standard figures and tables:
+- Event-study or pre-trend plot
+- Balance of treated and comparison units
+- Main estimates table across specifications
+- Coefficient plot of robustness checks
+- Placebo and falsification results
+
+Reporting guideline: STROBE (observational studies), or the venue's own guideline (https://www.strobe-statement.org/)
+
 **Identification**
 - C Primary specification written in full (`spec`) [evidence: run]
 - C Each identifying assumption and its test (one row each) (`assumptions`) [evidence: run]
@@ -143,6 +173,36 @@ Briefer methods prompts:
 - Attrition and non-compliance: how much, whether it differs by arm, and how it is handled (intention to treat, per protocol, bounds)
 - Preregistration: registry and ID, and whether the reported primary outcome and analysis match it
 - Blinding, spillover between units, and correction for multiple outcomes or arms
+
+Spec fields:
+- Arms and randomization: the unit, the arms, the method, and any stratification or blocking
+- Primary outcome: one outcome, defined before data collection, and when it is measured
+- Power: the smallest effect worth detecting, the sample size, and the power that gives
+- Analysis: the intention-to-treat estimate, pre-specified covariates, and standard errors at the randomization unit
+- Threats: attrition, non-compliance and spillover between units: how each is measured and handled
+
+Surprise checks:
+- Check balance and attrition by arm
+- Check the assignment record against the randomization
+- Look for spillover or contamination between arms
+- Confirm the outcome analysed is the registered primary outcome
+- Compare the effect size with the briefed literature
+
+Reviewer focus:
+- Analysis not by original assignment, or attrition that differs between arms
+- An outcome, subgroup or covariate set chosen after seeing the data, or an unreported deviation from the registered plan
+- Too few units for the claimed effect, standard errors at the wrong unit, many outcomes without correction
+
+Follow-ups: a manipulation check, a replication in a new sample, a heterogeneity analysis named in advance
+
+Standard figures and tables:
+- CONSORT participant flow diagram
+- Baseline balance table by arm
+- Primary outcome by arm with intervals
+- Secondary outcomes with corrected p-values
+- Pre-specified heterogeneity plot
+
+Reporting guideline: CONSORT (https://www.consort-spirit.org/)
 
 **Design**
 - C Randomization procedure (`randomization`) [evidence: decision | run]
@@ -177,6 +237,36 @@ Briefer methods prompts:
 - Estimates and accuracy: metrics reported (overall, per class, user's and producer's), the area or prevalence estimator, and whether estimates are bias-adjusted
 - Uncertainty: how confidence intervals or standard errors were computed
 
+Spec fields:
+- Target quantity: what is estimated (area, prevalence, accuracy, trend), for which population and period
+- Sampling design: how sample units are selected, the strata, and the inclusion probabilities
+- Reference data: the source, its independence from any training or map data, and its own error
+- Estimator and uncertainty: the design-based (or model-based) estimator and how intervals are computed
+- Comparison: the independent product or earlier estimate it is checked against
+
+Surprise checks:
+- Check that sampling weights and strata are applied
+- Check that the reference data are independent of the map or model
+- Compare with an independent product or earlier estimate
+- Look for one class or stratum driving the result
+- Check units, projections and area definitions
+
+Reviewer focus:
+- Reference data that are not independent of the map or model (same imagery, same labels, same interpreter)
+- A non-probability sample treated as one, weights or strata ignored, pixel counts reported as area
+- Intervals that ignore the design, or accuracy reported overall when one class or stratum drives the claim
+
+Follow-ups: a second interpreter on a subsample, a comparison with an independent product, an estimate for another stratum or period
+
+Standard figures and tables:
+- Map of the estimate with its uncertainty
+- Error matrix in estimated area proportions
+- Area, prevalence or accuracy estimates with intervals by stratum
+- Trend plot with intervals
+- Comparison with an independent product
+
+Reporting guideline: Olofsson et al. (2014) good practices for estimating area and assessing accuracy (https://doi.org/10.1016/j.rse.2014.02.015)
+
 **Reference data**
 - C Reference data independent of any training or production data (`independent_reference`) [evidence: audit:K | decision]
 - R Probability sampling design (`sampling_design`) [evidence: decision | file]
@@ -204,6 +294,34 @@ Briefer methods prompts:
 - Evaluation protocol: random, group, spatial, temporal or external, and exactly what was held out
 - Where preprocessing (imputation, scaling, feature selection, tuning) was fitted: training data only, all data, or unclear
 - Missing data: how gaps are handled at training and at prediction time
+
+Spec fields:
+- Holdout: type (random, group, spatial, temporal, external), buffer or time cut, how groups are formed, and why it matches the claim
+- Metric and uncertainty: the score, bootstrap intervals over the independent unit, the number of seeds, and the comparison test
+- Baselines: the dumb one (majority class, linear model) and the strongest published one
+- Confounds: a missingness or distribution difference between training and holdout gets an observed vs missing subset score
+
+Surprise checks:
+- Diff the training and inference preprocessing line by line
+- Score observed vs missing (or in-range vs out-of-range) subsets
+- Look for a single feature or fill value that explains the result
+- Check the split for shared groups, places, times or duplicates
+
+Reviewer focus:
+- Data that differ between training and evaluation in a way the pipeline handles differently: missing values filled with a constant, a statistic fitted on the holdout, a step that exists only at prediction time, unit or scale changes, sentinel values treated as data
+- Leakage: shared groups, places or times across the split; duplicates; features derived from the target; model selection on the test set
+- A missing dumb baseline, uncertainty over the wrong unit (pixels instead of fields), many comparisons without correction
+
+Follow-ups: a control, an ablation, a second dataset or region
+
+Standard figures and tables:
+- Scores by model and holdout, with intervals over the independent unit
+- Performance by region or subgroup (a map for spatial holdouts)
+- Observed vs missing (or in-range vs out-of-range) subset scores
+- Calibration curve
+- Ablation table
+
+Reporting guideline: TRIPOD+AI (https://www.tripod-statement.org/)
 
 **Validation**
 - C Holdout matched to the claim, with split file (`holdout`) [evidence: file | audit:K]
@@ -237,6 +355,36 @@ Briefer methods prompts:
 - Inclusion and exclusion criteria, and screening (how many reviewers, how disagreements were resolved)
 - Risk-of-bias or quality tool, and how its ratings were used in the analysis
 - Pooling: effect measure, fixed or random effects, heterogeneity (I², tau²), and checks for publication bias
+
+Spec fields:
+- Question: population, intervention or exposure, comparison and outcome (PICO or similar)
+- Search: databases, search string, date range, and grey literature
+- Eligibility and screening: inclusion and exclusion criteria, the number of screeners, and how disagreements are resolved
+- Extraction and quality: the effect size extracted, and the risk-of-bias tool
+- Synthesis: the pooling model, heterogeneity measures, publication-bias checks, and subgroup or sensitivity analyses
+
+Surprise checks:
+- Look for duplicate studies or overlapping samples
+- Check every effect size's direction and scale
+- Re-run leaving out each study in turn
+- Check for small-study effects
+- Check the screening trail for a criterion applied inconsistently
+
+Reviewer focus:
+- A search that misses a database, a language or the grey literature where the field publishes
+- Inclusion criteria applied after seeing results or applied inconsistently; duplicate or overlapping samples counted twice
+- Pooling studies too different to combine, heterogeneity ignored, publication bias not checked
+
+Follow-ups: a leave-one-out analysis, a subgroup analysis or meta-regression named in advance, an updated search
+
+Standard figures and tables:
+- PRISMA flow diagram
+- Table of included studies
+- Forest plot
+- Risk-of-bias summary
+- Funnel plot
+
+Reporting guideline: PRISMA 2020 (https://www.prisma-statement.org/)
 
 **Protocol**
 - C Reproducible search, logged (`search`) [evidence: rule:L | file]

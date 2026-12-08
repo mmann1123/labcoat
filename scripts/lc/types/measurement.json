@@ -22,6 +22,52 @@
   "Estimates and accuracy: metrics reported (overall, per class, user's and producer's), the area or prevalence estimator, and whether estimates are bias-adjusted",
   "Uncertainty: how confidence intervals or standard errors were computed"
  ],
+ "spec_fields": [
+  {
+   "field": "Target quantity",
+   "hint": "what is estimated (area, prevalence, accuracy, trend), for which population and period"
+  },
+  {
+   "field": "Sampling design",
+   "hint": "how sample units are selected, the strata, and the inclusion probabilities"
+  },
+  {
+   "field": "Reference data",
+   "hint": "the source, its independence from any training or map data, and its own error"
+  },
+  {
+   "field": "Estimator and uncertainty",
+   "hint": "the design-based (or model-based) estimator and how intervals are computed"
+  },
+  {
+   "field": "Comparison",
+   "hint": "the independent product or earlier estimate it is checked against"
+  }
+ ],
+ "surprise_checks": [
+  "Check that sampling weights and strata are applied",
+  "Check that the reference data are independent of the map or model",
+  "Compare with an independent product or earlier estimate",
+  "Look for one class or stratum driving the result",
+  "Check units, projections and area definitions"
+ ],
+ "reviewer_focus": [
+  "Reference data that are not independent of the map or model (same imagery, same labels, same interpreter)",
+  "A non-probability sample treated as one, weights or strata ignored, pixel counts reported as area",
+  "Intervals that ignore the design, or accuracy reported overall when one class or stratum drives the claim"
+ ],
+ "follow_ups": "a second interpreter on a subsample, a comparison with an independent product, an estimate for another stratum or period",
+ "figures": [
+  "Map of the estimate with its uncertainty",
+  "Error matrix in estimated area proportions",
+  "Area, prevalence or accuracy estimates with intervals by stratum",
+  "Trend plot with intervals",
+  "Comparison with an independent product"
+ ],
+ "reporting_guideline": {
+  "name": "Olofsson et al. (2014) good practices for estimating area and assessing accuracy",
+  "url": "https://doi.org/10.1016/j.rse.2014.02.015"
+ },
  "items": [
   {
    "id": "independent_reference",

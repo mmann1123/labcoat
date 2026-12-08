@@ -24,7 +24,7 @@ State lives in `labcoat/` (see `labcoat/state.json`). The CLI is `python "${CLAU
 
 ## Never cut
 
-- Preprocessing (imputation, scaling, selection) is fitted on training data only.
+- When a model is trained: preprocessing (imputation, scaling, selection) is fitted on training data only.
 - Training and inference take the same path: same fill operator, same order, same statistic.
 - A fill value lies inside the training range of its column. Zero is not "missing".
 - Every holdout, in any study type that has one, gets a leakage check (`lc check leakage`) before its score is read.
@@ -37,7 +37,7 @@ State lives in `labcoat/` (see `labcoat/state.json`). The CLI is `python "${CLAU
 
 ## Surprise means audit
 
-A result that reverses a ranking, shows a large transfer gap, beats the literature, or looks too clean stays `candidate` in `labcoat/findings.md` until `/labcoat-audit` has run and you have diffed the training and inference preprocessing line by line. Missing data at prediction time, a fill that differs between pipelines, and a statistic fitted on the holdout are the first suspects.
+A result that reverses a ranking, shows a large gap or effect, beats the literature, or looks too clean stays `candidate` in `labcoat/findings.md` until its type's surprise checks (`lc types <type>`) have run, and for a study with a holdout, `/labcoat-audit` too. For prediction, missing data at prediction time, a fill that differs between pipelines, and a statistic fitted on the holdout are the first suspects; for causal, a post-treatment control or a pre-trend; for an experiment, differential attrition; for measurement, reference data that are not independent; for synthesis, a study counted twice.
 
 ## Long studies
 

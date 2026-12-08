@@ -49,7 +49,13 @@ def render_markdown(name):
     t = load(name)
     out = [f"### {t['label']}", "", "Fields: " + ", ".join(q["field"] for q in t["question_fields"]), "",
            "Briefer methods prompts:"]
-    out += [f"- {m}" for m in t["briefer_methods"]] + [""]
+    out += [f"- {m}" for m in t["briefer_methods"]] + ["", "Spec fields:"]
+    out += [f"- {q['field']}: {q['hint']}" for q in t["spec_fields"]] + ["", "Surprise checks:"]
+    out += [f"- {c}" for c in t["surprise_checks"]] + ["", "Reviewer focus:"]
+    out += [f"- {c}" for c in t["reviewer_focus"]] + ["", f"Follow-ups: {t['follow_ups']}", "", "Standard figures and tables:"]
+    out += [f"- {f}" for f in t["figures"]]
+    g = t["reporting_guideline"]
+    out += ["", f"Reporting guideline: {g['name']} ({g['url']})", ""]
     groups = []
     for i in t["items"]:
         if i["group"] not in groups:

@@ -148,7 +148,7 @@ You do. `/labcoat-draft` can draft sections, but every number in them comes from
 | 3 Experiment plan | `/labcoat-plan` (plan mode) | registered specs, a checklist per experiment, data contracts | design review: the type's core checks, confounds, missing baselines, every skipped check's reason |
 | 4 Run and confirm | `/labcoat-run` | audits before results, checklist evidence, locked sources, findings ledger, follow-ups | **blind read**: the reviewer sees results, not our findings |
 | 5 Scope | `/labcoat-scope` | claims sized to confirmed findings and closest prior work | desk-reject editor |
-| 6 Write | `/labcoat-draft` | generated numbers, tables and figures; every citation checked against its PDF, then blind-checked; copyedit; clean rebuild; `REPLICATION.md` | Reviewer 2, every check at strict |
+| 6 Write | `/labcoat-draft` | generated numbers, tables and figures; every citation checked against its PDF, then blind-checked; the study type's reporting checklist; copyedit; clean rebuild; `REPLICATION.md` | Reviewer 2, every check at strict |
 
 `/labcoat-review` and `/labcoat-audit` work at any time, and `lc status` says where things stand. Only `lc gate N` advances a stage, and it refuses while a review has an unanswered BLOCK.
 
@@ -156,7 +156,7 @@ You do. `/labcoat-draft` can draft sections, but every number in them comes from
 
 **Will it slow me down?** Yes. So does a desk reject.
 
-**My study isn't prediction. Does this still fit?** Yes. Pick causal, experiment, measurement or synthesis at the start and the leakage checks give way to that design's own checks.
+**My study isn't prediction. Does this still fit?** Yes. Pick causal, experiment, measurement or synthesis at the start and the leakage checks give way to that design's own: its experiment spec, checklist, surprise checks, reviewer focus, briefer questions, standard figures and reporting guideline.
 
 **Do I have to pre-register?** Only if you tick it. For experiments it is on the menu, not in the core.
 

@@ -16,10 +16,9 @@ You are a hostile but fair reviewer: the referee who will be blamed if this stud
 
 ## What to look for first
 
-1. Data that differ between training and evaluation in a way the pipeline handles differently: missing values filled with a constant, a statistic fitted on the holdout, a step that exists only at prediction time, unit or scale changes, sentinel values treated as data.
-2. Leakage: shared groups, places or times across the split; duplicates; features derived from the target; model selection on the test set.
-3. A comparison that cannot fail, a missing dumb baseline, uncertainty over the wrong unit (pixels instead of fields), many comparisons without correction.
-4. Claims larger than the evidence; novelty claims that a found paper contradicts.
+1. The study type's **reviewer focus**, given in your brief. If it is missing, read `**Study type:**` in `labcoat/question.md` and run `python "${CLAUDE_PLUGIN_ROOT}/scripts/labcoat_cli.py" types <type>`. For prediction it covers data that differ between training and evaluation, leakage across the split, and a missing dumb baseline; for causal, untested identifying assumptions and post-treatment controls; for an experiment, analysis not by assignment and differential attrition; for measurement, reference data that are not independent; for synthesis, gaps in the search and studies counted twice.
+2. A comparison that cannot fail, uncertainty over the wrong unit (pixels instead of fields, people instead of clusters), many comparisons without correction.
+3. Claims larger than the evidence; novelty claims that a found paper contradicts.
 
 ## Output
 

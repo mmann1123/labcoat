@@ -26,6 +26,52 @@
   "How each assumption was tested (pre-trends, placebo outcomes, first-stage strength, covariate balance, density at the cutoff) and what the tests showed",
   "Robustness: alternative specifications, controls and samples, and how standard errors were computed or clustered"
  ],
+ "spec_fields": [
+  {
+   "field": "Estimand",
+   "hint": "ATE, ATT or LATE, for which population and period"
+  },
+  {
+   "field": "Comparison",
+   "hint": "the treated and comparison units, how the comparison group is formed, and the identifying assumption that makes the comparison causal"
+  },
+  {
+   "field": "Specification",
+   "hint": "outcome, treatment, controls (all measured before treatment), fixed effects and the estimator"
+  },
+  {
+   "field": "Uncertainty",
+   "hint": "standard errors clustered at the level treatment is assigned, and the test"
+  },
+  {
+   "field": "Threats and checks",
+   "hint": "the confounder most likely to bias the estimate, and the placebo, pre-trend or falsification test that would reveal it"
+  }
+ ],
+ "surprise_checks": [
+  "Check that no control is measured after treatment",
+  "Plot pre-treatment trends or an event study",
+  "Run a placebo on an outcome or period the treatment cannot affect",
+  "Check the treatment variable for coding or merge errors",
+  "Compare the estimate with the briefed literature"
+ ],
+ "reviewer_focus": [
+  "An identifying assumption stated but not tested, or tested in a way that cannot fail (a pre-trend test with no power)",
+  "Controls measured after treatment, selection into treatment, or a comparison group that differs in ways that also drive the outcome",
+  "Standard errors at the wrong level, many outcomes or specifications without correction, a result that holds in one specification only"
+ ],
+ "follow_ups": "a placebo test, an alternative estimator or comparison group, a sensitivity analysis for unobserved confounding",
+ "figures": [
+  "Event-study or pre-trend plot",
+  "Balance of treated and comparison units",
+  "Main estimates table across specifications",
+  "Coefficient plot of robustness checks",
+  "Placebo and falsification results"
+ ],
+ "reporting_guideline": {
+  "name": "STROBE (observational studies), or the venue's own guideline",
+  "url": "https://www.strobe-statement.org/"
+ },
  "items": [
   {
    "id": "spec",

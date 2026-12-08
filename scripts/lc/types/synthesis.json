@@ -18,6 +18,52 @@
   "Risk-of-bias or quality tool, and how its ratings were used in the analysis",
   "Pooling: effect measure, fixed or random effects, heterogeneity (I², tau²), and checks for publication bias"
  ],
+ "spec_fields": [
+  {
+   "field": "Question",
+   "hint": "population, intervention or exposure, comparison and outcome (PICO or similar)"
+  },
+  {
+   "field": "Search",
+   "hint": "databases, search string, date range, and grey literature"
+  },
+  {
+   "field": "Eligibility and screening",
+   "hint": "inclusion and exclusion criteria, the number of screeners, and how disagreements are resolved"
+  },
+  {
+   "field": "Extraction and quality",
+   "hint": "the effect size extracted, and the risk-of-bias tool"
+  },
+  {
+   "field": "Synthesis",
+   "hint": "the pooling model, heterogeneity measures, publication-bias checks, and subgroup or sensitivity analyses"
+  }
+ ],
+ "surprise_checks": [
+  "Look for duplicate studies or overlapping samples",
+  "Check every effect size's direction and scale",
+  "Re-run leaving out each study in turn",
+  "Check for small-study effects",
+  "Check the screening trail for a criterion applied inconsistently"
+ ],
+ "reviewer_focus": [
+  "A search that misses a database, a language or the grey literature where the field publishes",
+  "Inclusion criteria applied after seeing results or applied inconsistently; duplicate or overlapping samples counted twice",
+  "Pooling studies too different to combine, heterogeneity ignored, publication bias not checked"
+ ],
+ "follow_ups": "a leave-one-out analysis, a subgroup analysis or meta-regression named in advance, an updated search",
+ "figures": [
+  "PRISMA flow diagram",
+  "Table of included studies",
+  "Forest plot",
+  "Risk-of-bias summary",
+  "Funnel plot"
+ ],
+ "reporting_guideline": {
+  "name": "PRISMA 2020",
+  "url": "https://www.prisma-statement.org/"
+ },
  "items": [
   {
    "id": "search",

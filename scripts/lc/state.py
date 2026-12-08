@@ -429,6 +429,7 @@ def gate_checks(study, n):
         rep.extend(plancheck.check(study, level="strict", code="G6"))
         if not os.path.exists(study.r("REPLICATION.md")):
             rep.err("G6", "REPLICATION.md missing; run lc package")
+        _reporting(study, rep)
     rep.items = list(dict.fromkeys(rep.items))  # check_state and the plan checks both report P5
     # review requirement (gate 1 is a self-check; a review there is optional but its BLOCKs still count)
     if n == 1:
@@ -443,6 +444,28 @@ def gate_checks(study, n):
             for o in unanswered_blocks(rv):
                 rep.err("REV", f"{os.path.basename(rv)} {o['id']} BLOCK unanswered: {o['title']}")
     return rep
+
+
+def _reporting(study, rep):
+    """labcoat/reporting.md: one table row per item of the type's reporting guideline, `reported` with where, or
+    `n/a: <reason>`."""
+    p = study.p("reporting.md")
+    if not os.path.exists(p):
+        rep.err("G6", "labcoat/reporting.md missing; fill the study type's reporting checklist (lc types <type>)")
+        return
+    rows = []
+    for line in read_text(p).splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.lstrip().startswith("|") else []
+        if len(cells) < 3 or cells[0].lower() == "item" or set("".join(cells)) <= set("-: "):
+            continue
+        rows.append(cells)
+    if not rows:
+        rep.err("G6", "labcoat/reporting.md has no checklist rows (| item | where | status |)")
+    for item, where, status in (r[:3] for r in rows):
+        ok = (status.lower() == "reported" and where) or re.fullmatch(r"n/a:\s*\S.*", status, re.I)
+        if not ok:
+            rep.err("G6", f"reporting.md item {item!r}: status {status or 'empty'!r}; needs 'reported' with where, "
+                          f"or 'n/a: <reason>'")
 
 
 def audit_contract(study, path, level=None):

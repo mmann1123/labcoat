@@ -22,6 +22,52 @@
   "Preregistration: registry and ID, and whether the reported primary outcome and analysis match it",
   "Blinding, spillover between units, and correction for multiple outcomes or arms"
  ],
+ "spec_fields": [
+  {
+   "field": "Arms and randomization",
+   "hint": "the unit, the arms, the method, and any stratification or blocking"
+  },
+  {
+   "field": "Primary outcome",
+   "hint": "one outcome, defined before data collection, and when it is measured"
+  },
+  {
+   "field": "Power",
+   "hint": "the smallest effect worth detecting, the sample size, and the power that gives"
+  },
+  {
+   "field": "Analysis",
+   "hint": "the intention-to-treat estimate, pre-specified covariates, and standard errors at the randomization unit"
+  },
+  {
+   "field": "Threats",
+   "hint": "attrition, non-compliance and spillover between units: how each is measured and handled"
+  }
+ ],
+ "surprise_checks": [
+  "Check balance and attrition by arm",
+  "Check the assignment record against the randomization",
+  "Look for spillover or contamination between arms",
+  "Confirm the outcome analysed is the registered primary outcome",
+  "Compare the effect size with the briefed literature"
+ ],
+ "reviewer_focus": [
+  "Analysis not by original assignment, or attrition that differs between arms",
+  "An outcome, subgroup or covariate set chosen after seeing the data, or an unreported deviation from the registered plan",
+  "Too few units for the claimed effect, standard errors at the wrong unit, many outcomes without correction"
+ ],
+ "follow_ups": "a manipulation check, a replication in a new sample, a heterogeneity analysis named in advance",
+ "figures": [
+  "CONSORT participant flow diagram",
+  "Baseline balance table by arm",
+  "Primary outcome by arm with intervals",
+  "Secondary outcomes with corrected p-values",
+  "Pre-specified heterogeneity plot"
+ ],
+ "reporting_guideline": {
+  "name": "CONSORT",
+  "url": "https://www.consort-spirit.org/"
+ },
  "items": [
   {
    "id": "randomization",

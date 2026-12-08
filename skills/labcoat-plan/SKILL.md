@@ -14,10 +14,8 @@ Stage 3: decide what would change our mind, before seeing any result.
 1. Enter plan mode (EnterPlanMode). Read `question.md`, `gaps.md`, `decisions.md`.
 2. For each experiment write `experiments/<e###>/spec.md` with:
    - hypothesis (H-id) and the **result that would refute it**, as a number range on a named metric
-   - data and design: unit, and how the comparison is made (for a holdout: type, buffer or time cut, how groups are formed); why this design tests the claim
-   - metric, uncertainty (bootstrap CIs over the unit that is independent, seeds), and the comparison test
-   - baselines, including the dumb one (majority class, linear model) and the strongest published one
-   - controls for the obvious confound (a missingness or distribution difference between train and holdout gets an observed vs missing subset score)
+   - the unit of analysis, and why this design tests the claim
+   - one section per **spec field** of the experiment's type (`lc types <type>`: the study type, or the experiment's own `- type:`), answered for this experiment. For prediction these are the holdout, metric and uncertainty, baselines, and confounds; for causal the estimand, comparison, specification, uncertainty, and threats and checks; and so on
    - compute estimate, and what we do next if the result is positive, negative, or null
 3. Add each to `labcoat/experiments.md` (`## E-### title`, status planned, spec, hypothesis; `- type:` only when it differs from the study type). Mark open-ended poking at the data `status: exploratory`: it needs no spec, no checklist and no registration, and it can never confirm a finding or feed the paper.
 4. **Checklist.** For each experiment, with `<type>` the study type in `question.md` (or the experiment's own `- type:`):
@@ -34,7 +32,7 @@ Stage 3: decide what would change our mind, before seeing any result.
    - If any planned row takes `audit:` evidence, write the data contract (below). A checklist that uses `audit:K` always needs `splits.csv` (`id, split, group[, x, y, t]`), whatever the holdout type.
    - Run `lc register E-###`. It records the spec sha and locks the checklist rows. A spec changed after results exist is flagged by `lc check state` (S6), a changed row by P5.
 5. Write the plan to the user as a ranked list: needed, strengthens, future work. Exit plan mode for approval.
-6. `/labcoat-review` for gate 3 (design review: leakage, confounds, missing baselines, a test that cannot fail). Then `lc gate 3`.
+6. `/labcoat-review` for gate 3 (design review: the type's reviewer focus, confounds, a test that cannot fail). Then `lc gate 3`.
 
 ## contract.json
 

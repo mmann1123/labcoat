@@ -92,7 +92,7 @@ flowchart TB
 <div class="lc-stage" markdown>
 **Type:** `/labcoat-plan`  
 **You decide:** the experiments, the checks you'll add or skip (and why), what result would change your mind  
-**Gate 3:** a design review looking for leakage, confounds, missing baselines and tests that cannot fail
+**Gate 3:** a design review aimed at your study type's weak points (leakage for prediction, untested assumptions for causal, attrition for experiments), confounds and tests that cannot fail
 </div>
 
 **What happens**
@@ -100,9 +100,8 @@ flowchart TB
 For each experiment, Claude drafts a **spec**:
 
 - the hypothesis, and the **result that would refute it**, as a number range on a named metric;
-- the data and design: what is held out and why that tests the claim;
-- the metric and its uncertainty;
-- baselines, including a deliberately dumb one and the strongest published one;
+- the unit of analysis, and why this design tests the claim;
+- the questions your study type asks of every spec. For prediction: the holdout, the metric and its uncertainty, baselines (a deliberately dumb one and the strongest published one) and confounds. For causal: the estimand, the comparison group, the specification, clustered standard errors, and the placebo or pre-trend test. Experiments, measurement and syntheses have their own (`lc types <type>` lists them);
 - what you'll do if the result is positive, negative or null.
 
 Then you build the experiment's **checklist** from your study type's menu, with buttons: core checks are always on, recommended ones are kept unless you give a reason, and optional ones you tick. Each check gets a written plan. See [Study types and checklists](study-types.md).
@@ -141,9 +140,9 @@ flowchart TB
 ```
 
 1. **Run.** Every script runs through `lc run`, which refuses uncommitted code and records the commit, seed, inputs, outputs and software environment. Python, R or anything else.
-2. **Audit before you look.** `lc audit` checks for leakage between training and test data, preprocessing fitted on the test set, impossible values, unit mismatches and fills the model never saw in training. Fix what it finds *before* looking at the scores.
+2. **Audit before you look.** For studies with a holdout, `lc audit` checks for leakage between training and test data, preprocessing fitted on the test set, impossible values, unit mismatches and fills the model never saw in training. Fix what it finds *before* looking at the scores.
 3. **Lock and replicate.** Result files are locked, so any later change is detected. `lc replicate` re-runs a recorded run in a clean copy at the same commit and compares outputs. A result that doesn't replicate isn't a finding.
-4. **Surprise check.** A result better than the literature, a reversed ranking or a suspiciously clean number triggers a deliberate hunt for a leak or confound.
+4. **Surprise check.** A result better than the literature, a reversed ranking or a suspiciously clean number triggers your study type's surprise checks: a hunt for a leak in prediction, for a post-treatment control or pre-trend in causal work, for differential attrition in an experiment.
 5. **Findings.** Each claim enters `findings.md` as a *candidate*, and becomes *confirmed* only when its audit passes. Refuted findings stay in the ledger with the reason.
 6. **Evidence.** Each checklist row gets its evidence: a run, a file, an audit, a registration.
 
@@ -160,7 +159,7 @@ flowchart TB
 **What happens**
 
 1. The literature search runs again, since months have passed and new papers appear.
-2. `scope.md` gets written: the target venue and its limits; each contribution, tied to confirmed findings and gaps; what must **not** be claimed, and why; the planned figures and tables, each with its source and script; and the limitations, starting with every check you declined *as a limitation* in stage 3.
+2. `scope.md` gets written: the target venue and its limits; each contribution, tied to confirmed findings and gaps; what must **not** be claimed, and why; the planned figures and tables, each with its source and script, starting from the standard ones for your study type (a forest plot for a synthesis, an event-study plot for causal work); and the limitations, starting with every check you declined *as a limitation* in stage 3.
 
 The novelty sentence is sized to the closest prior work: "first X under condition Y", never "first to show Z" when a briefer shows Z.
 
@@ -179,10 +178,11 @@ The novelty sentence is sized to the closest prior work: "first X under conditio
 1. **Generate, then write.** Scripts in `paper/scripts/` produce every number, table and figure from the locked results. The prose uses the generated names (`\nBestF`, `{{BestF}}`), never typed values. A typed number that looks like a result is flagged as you write.
 2. **Claim checks.** Every citation, in every section, gets a quote from the PDF, a page and a verdict. Sentences the cited paper doesn't support get rewritten or dropped, and sentences that bundle three or more citations get split.
 3. **Blind second check.** A fresh checker, who never sees the first verdicts, checks each citation against the PDF again. Disagreements are settled by re-reading the page.
-4. **Copyedit** without touching claims or numbers.
-5. **Clean rebuild.** Generated files are deleted and rebuilt from the locked sources, and nothing may change.
-6. **Replication package.** `lc package` writes `REPLICATION.md`: the environments, raw inputs and the ordered runs that produce every result.
-7. **Reviewer 2**, then `lc gate 6`, which records the submission commit.
+4. **Reporting checklist.** The paper is checked against the reporting guideline for your study type: TRIPOD+AI for prediction, STROBE for observational causal work, CONSORT for experiments, Olofsson et al. (2014) for area and accuracy estimates, PRISMA 2020 for syntheses. Each item is marked reported (with where) or not applicable (with a reason) in `labcoat/reporting.md`.
+5. **Copyedit** without touching claims or numbers.
+6. **Clean rebuild.** Generated files are deleted and rebuilt from the locked sources, and nothing may change.
+7. **Replication package.** `lc package` writes `REPLICATION.md`: the environments, raw inputs and the ordered runs that produce every result.
+8. **Reviewer 2**, then `lc gate 6`, which records the submission commit.
 
 ---
 
