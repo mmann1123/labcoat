@@ -3,6 +3,7 @@ export type Study = {
   level: string
   question: string
   openBlocks: string[]
+  todo: string[]
 }
 
 declare module 'claude-code' {

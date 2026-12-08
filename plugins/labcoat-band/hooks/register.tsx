@@ -18,6 +18,8 @@ const study = atom({ plugin: 'labcoat-band', key: 'study' } as const, null)
 
 const OBJ = /^###\s+(O-\d+)\s+\[(BLOCK|MAJOR|MINOR)\]\s*(.*)$/
 const ANSWER = /^\s*-\s+answer:\s*\S/
+// An open item in labcoat/todo.md; ticked ones are `- [x]`.
+const TODO = /^\s*[-*]\s+\[ \]\s+(.+)$/
 
 async function findRoot($: Engine, cwd: string): Promise<string | null> {
   let dir = cwd.replace(/\/+$/, '') || '/'
@@ -58,12 +60,21 @@ async function refresh($: Engine): Promise<void> {
           flush()
         }
       }
+      const todo: string[] = []
+      const todoPath = `${root}/labcoat/todo.md`
+      if (await $.fs.exists(todoPath)) {
+        for (const line of String(await $.fs.read(todoPath)).split('\n')) {
+          const m = line.match(TODO)
+          if (m && m[1]) todo.push(m[1].trim())
+        }
+      }
       if (st.level !== 'off') {
         next = {
           stage: Number(st.stage) || 1,
           level: String(st.level || 'full'),
           question: String(st.question || ''),
           openBlocks,
+          todo,
         }
       }
     }
@@ -116,6 +127,14 @@ export const register: Register = on => {
           )}
         </Box>
         <Box flexDirection="row" flexWrap="wrap" gap={1}>
+          {(s.todo ?? []).length > 0 ? (
+            <Button
+              key="todo"
+              label={`☐ To do (${(s.todo ?? []).length})`}
+              hotkey="t"
+              onPress={fill('List the open items in labcoat/todo.md, then ask me which one to work on. Do not start any until I pick.')}
+            />
+          ) : null}
           {cmd ? <Button key="next" label={`▶ ${cmd}`} hotkey="1" onPress={fill(cmd)} /> : null}
           {s.stage <= 6 ? (
             <Button key="review" label={`/labcoat-review ${s.stage}`} hotkey="2" onPress={fill(`/labcoat-review ${s.stage}`)} />
