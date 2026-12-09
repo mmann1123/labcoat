@@ -18,7 +18,7 @@ function run(hook, input, cwd) {
 
 function study() {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'lc-'));
-  execFileSync('python3', [CLI, 'init'], { cwd: d });
+  execFileSync('python3', [CLI, 'init', '--level', 'full'], { cwd: d });
   return d;
 }
 
