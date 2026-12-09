@@ -64,7 +64,7 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
         subprocess.run(["git", "init", "-q"], cwd=self.tmp)
-        state.init(self.tmp)
+        state.init(self.tmp, level="full")
         self.st = Study(self.tmp)
         self.exp = os.path.join(self.tmp, "experiments", "e001")
         os.makedirs(self.exp)
@@ -442,6 +442,15 @@ class TestCites(Base):
 class TestState(Base):
     def test_clean_init(self):
         self.assertEqual(self.codes(state.check_state(self.st)), set())
+
+    def test_default_level_is_lite(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            state.init(tmp)
+            with open(os.path.join(tmp, "labcoat", "state.json")) as f:
+                self.assertEqual(json.load(f)["level"], "lite")
+        finally:
+            shutil.rmtree(tmp)
 
     def test_stage_jump(self):
         s = self.st.state

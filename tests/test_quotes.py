@@ -25,7 +25,7 @@ class TestQuotes(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
         subprocess.run(["git", "init", "-q"], cwd=self.tmp)
-        state.init(self.tmp)
+        state.init(self.tmp, level="full")
         self.st = Study(self.tmp)
         self.lit = self.st.r(self.st.config["lit_dir"])
         os.makedirs(self.lit, exist_ok=True)

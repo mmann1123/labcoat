@@ -98,7 +98,7 @@ class TestTypes(unittest.TestCase):
         tmp = tempfile.mkdtemp()
         try:
             subprocess.run(["git", "init", "-q"], cwd=tmp)
-            state.init(tmp)
+            state.init(tmp, level="full")
             st = Study(tmp)
             wtxt(st.p("question.md"), "**Q:** x\n**Study type:** Causal inference\n")
             self.assertEqual(types.study_type(st), "causal")
@@ -986,7 +986,7 @@ class TestFlows(unittest.TestCase):
         _git(tmp, "init", "-q")
         _git(tmp, "config", "user.email", "t@example.com")
         _git(tmp, "config", "user.name", "t")
-        state.init(tmp)
+        state.init(tmp, level="full")
         st = Study(tmp)
         fields = "".join(f"**{q['field']}:** filled\n" for q in types.load(typ)["question_fields"])
         wtxt(st.p("question.md"), f"**Q:** does it work?\n\n**Study type:** {typ}\n{fields}\n"

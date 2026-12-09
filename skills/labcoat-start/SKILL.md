@@ -27,6 +27,12 @@ CLI: `lc` = `python "${CLAUDE_PLUGIN_ROOT}/scripts/labcoat_cli.py"`.
    - **Existing project, standard layout added alongside**: `lc init --scaffold` adds the missing folders without moving anything, and new work follows the standard layout from now on.
    Record the choice in `decisions.md`.
 
+   **Check level.** In the same AskUserQuestion call (a second question, header "Checks"), ask "How strict should labcoat be?":
+   - **Lite (Recommended)**: checks only warn and gates need no review. Good for trying labcoat or for a project already under way.
+   - **Full**: a check error stops a gate, and each gate from 2 on needs an adversarial review with every blocking objection answered.
+   - **Strict**: warnings count as errors too, and manuscript edits that break a number or citation check are blocked.
+   Pass the answer to `lc init --level <x>` (lite is the default). If `labcoat/state.json` already exists, skip this question. Say they can switch any time with `/labcoat full` (or `lite`, `strict`), and that gate 6 runs every check at strict whatever the level.
+
    Standard layout:
    - `labcoat/` (study state)
    - `data/raw` (inputs plus `MANIFEST.csv` with source and sha256), `data/interim`, `data/processed` (generated, git-ignored)

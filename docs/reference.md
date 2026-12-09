@@ -420,7 +420,7 @@ Reporting guideline: PRISMA 2020 (https://www.prisma-statement.org/)
 
 **Codes.** `lc ref F-007 G-01 H1` prints each code as a link to the line that defines it, with its title and status; `lc ref` alone lists every code in the study. What the letters mean: [Words and questions](glossary.md).
 
-Levels: `lite` (warnings only), `full` (the default; gates need reviews) and `strict` (warnings become errors). Switch with `/labcoat strict` or `lc level strict`.
+Levels: `lite` (the default; warnings only, no reviews needed), `full` (gates need reviews) and `strict` (warnings become errors). Switch with `/labcoat strict` or `lc level strict`.
 
 ## For contributors
 

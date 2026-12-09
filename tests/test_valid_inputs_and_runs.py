@@ -57,7 +57,7 @@ class Base(unittest.TestCase):
         git(self.tmp, "init", "-q")
         git(self.tmp, "config", "user.email", "t@example.org")
         git(self.tmp, "config", "user.name", "t")
-        state.init(self.tmp)
+        state.init(self.tmp, level="full")
         self.st = Study(self.tmp)
 
     def tearDown(self):

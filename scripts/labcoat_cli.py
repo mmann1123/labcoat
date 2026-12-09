@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """labcoat command line. Run from anywhere inside a study (a repo with labcoat/state.json).
 
-  lc init [--level full] [--scaffold --package NAME [--git] [--dry-run]]
+  lc init [--level lite|full|strict] [--scaffold --package NAME [--git] [--dry-run]]
                                   create labcoat/ here; --scaffold also adds the standard study layout
                                   (only missing folders and files; nothing is moved or overwritten)
   lc status [--brief|--hook|--subagent]
@@ -83,7 +83,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="lc", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("init")
-    p.add_argument("--level", default="full")
+    p.add_argument("--level", default="lite")
     p.add_argument("--scaffold", action="store_true")
     p.add_argument("--package", default="study")
     p.add_argument("--git", action="store_true")

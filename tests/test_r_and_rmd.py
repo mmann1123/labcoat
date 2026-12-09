@@ -26,7 +26,7 @@ class Study_(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
         subprocess.run(["git", "init", "-q"], cwd=self.tmp)
-        state.init(self.tmp)
+        state.init(self.tmp, level="full")
         self.st = Study(self.tmp)
         wcsv(os.path.join(self.tmp, "results", "t1.csv"), [{"model": "A", "f1": "0.6561"}, {"model": "B", "f1": "0.6042"}])
         write_json(self.st.p("sources.json"), {"t1": {"path": "results/t1.csv", "script": "x.R", "feeds": "Table 1"}})

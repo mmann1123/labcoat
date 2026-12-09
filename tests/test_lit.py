@@ -32,7 +32,7 @@ class TestLit(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
         subprocess.run(["git", "init", "-q"], cwd=self.tmp)
-        state.init(self.tmp)
+        state.init(self.tmp, level="full")
         self.st = Study(self.tmp)
 
     def tearDown(self):
@@ -97,7 +97,7 @@ class TestBibAppend(unittest.TestCase):
     def setUp(self):
         import json as _json
         self.tmp = tempfile.mkdtemp()
-        state.init(self.tmp)
+        state.init(self.tmp, level="full")
         self.st = Study(self.tmp)
         lit = self.st.r(self.st.config["lit_dir"])
         os.makedirs(lit, exist_ok=True)

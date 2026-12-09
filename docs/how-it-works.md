@@ -97,12 +97,12 @@ When a check fails, Claude sees the message too and usually fixes the problem it
 
 ### How strict
 
-labcoat has three levels. Switch with `/labcoat strict` (or `lite`, `full`).
+labcoat has three levels. `/labcoat-start` asks which one you want; lite is the default. Switch any time with `/labcoat full` (or `lite`, `strict`).
 
 | Level | What happens |
 |---|---|
-| `lite` | labcoat only warns. Good for trying it on an existing project. |
-| `full` (default) | Errors stop a gate, and each gate needs its review. |
+| `lite` (default) | labcoat only warns, and gates need no review. Good for trying it or for a project already under way. |
+| `full` | Errors stop a gate, and each gate needs its review. |
 | `strict` | Warnings count as errors too, and edits that break a check are blocked. Gate 6 always runs at strict. |
 
 ## What labcoat won't do

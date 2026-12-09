@@ -25,7 +25,7 @@ REQUIRED = ["state.json", "question.md", "decisions.md", "findings.md", "experim
             "gaps.md", "todo.md", "sources.json"]
 
 
-def init(root, level="full"):
+def init(root, level="lite"):
     d = os.path.join(root, "labcoat")
     os.makedirs(os.path.join(d, "reviews"), exist_ok=True)
     os.makedirs(os.path.join(d, "audits"), exist_ok=True)

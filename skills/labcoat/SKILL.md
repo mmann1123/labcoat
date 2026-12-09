@@ -5,7 +5,7 @@ description: >
   script, every citation to a briefed PDF, every holdout tested for leakage, every gate
   reviewed by an adversary. Use on any research task in a repo with a labcoat/ folder,
   and when the user says "labcoat", starts a study, asks for a literature review,
-  experiments, results, or a paper draft. Levels: lite, full (default), strict.
+  experiments, results, or a paper draft. Levels: lite (default), full, strict.
 argument-hint: "[lite|full|strict|off]"
 ---
 
@@ -69,8 +69,8 @@ Explore freely as `status: exploratory` experiments. They can suggest, never con
 
 | Level | Behavior |
 |---|---|
-| lite | Checkers warn; gates need no review. |
-| full | Default. Gates need a review with no unanswered BLOCK. |
+| lite | Default. Checkers warn; gates need no review. |
+| full | Gates need a review with no unanswered BLOCK. |
 | strict | Warnings are errors; edits to the manuscript that break a check are blocked. |
 
 Switch with `/labcoat lite|full|strict|off` (runs `lc level <x>`).
