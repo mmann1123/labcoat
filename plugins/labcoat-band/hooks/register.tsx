@@ -115,15 +115,17 @@ export const register: Register = on => {
     return (
       <Box flexDirection="column" gap={1}>
         <Box flexDirection="row" flexWrap="wrap" columnGap={1}>
-          <Text weight="bold">labcoat · stage {s.stage} of 6: {name}</Text>
-          <Text dimColor>· level {s.level}</Text>
+          <Text weight="bold">
+            labcoat · {s.stage <= 6 ? `${name} stage (${s.stage} of 6)` : name}
+          </Text>
+          <Text dimColor>· checks: {s.level}</Text>
           {blocks > 0 ? (
             <Text color="red">
-              · {blocks} open BLOCK{blocks > 1 ? 's' : ''}: {s.openBlocks.slice(0, 2).join(', ')}
+              · {blocks} blocking review objection{blocks > 1 ? 's' : ''}: {s.openBlocks.slice(0, 2).join(', ')}
               {blocks > 2 ? ' …' : ''}
             </Text>
           ) : (
-            <Text dimColor>· no open BLOCKs</Text>
+            <Text dimColor>· no blocking objections</Text>
           )}
         </Box>
         <Box flexDirection="row" flexWrap="wrap" gap={1}>
