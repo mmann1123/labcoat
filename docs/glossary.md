@@ -25,6 +25,21 @@ description: The labcoat glossary and FAQ. Gates, BLOCKs, briefers, findings, re
 **Registered spec**
 :   An experiment written down before it runs, including the result that would refute its hypothesis. Editing it afterwards is flagged.
 
+**Codes (F-007, G-01, …)**
+:   labcoat numbers what it records, so files can point at each other. The letter says where to look:
+
+    | Code | What it is | Where it lives |
+    |---|---|---|
+    | `H1`, `SQ2` | a hypothesis, a sub-question | `labcoat/question.md` |
+    | `G-01` | a gap in the literature | `labcoat/gaps.md` |
+    | `E-003` | an experiment | `labcoat/experiments.md` |
+    | `F-007` | a finding (candidate, confirmed, refuted) | `labcoat/findings.md` |
+    | `D-014` | a decision, with what would reopen it | `labcoat/decisions.md` |
+    | `R-004` | a review at a gate | `labcoat/reviews/R-004-G<n>.md` |
+    | `O-3` | an objection inside a review (BLOCK, MAJOR or MINOR) | the review file |
+
+    In chat, Claude writes each code as a link to the line that defines it, with a few words on what it is. To look one up yourself, run `lc ref F-007 G-01`, or `lc ref` alone for every code in the study.
+
 **Study type**
 :   What kind of study this is: prediction, causal inference, experiment, measurement or evidence synthesis. It decides which checks are on the menu. See [Study types](study-types.md).
 

@@ -37,6 +37,8 @@
   lc gate N [--dry-run]           run gate N's checks and, if clean, advance the stage
   lc types [NAME] [--markdown] [--all]  list study types, or show one type's fields, menu and review briefs
   lc level lite|full|strict|off
+  lc ref [ID ...]                 link each id (F-007, G-01, E-002, D-014, H1, SQ2, R-004, O-3) to the line that
+                                  defines it, with its title; no ids lists every id in the study
 """
 import argparse
 import json
@@ -144,6 +146,8 @@ def main(argv=None):
     p = sub.add_parser("gate")
     p.add_argument("n", type=int)
     p.add_argument("--dry-run", action="store_true")
+    p = sub.add_parser("ref")
+    p.add_argument("ids", nargs="*")
     p = sub.add_parser("types")
     p.add_argument("name", nargs="?")
     p.add_argument("--markdown", action="store_true")
@@ -201,6 +205,10 @@ def main(argv=None):
         return 0
 
     st = study_or_die()
+    if a.cmd == "ref":
+        from lc import ref
+        print("\n".join(ref.lookup(st, a.ids)) or "no ids defined yet")
+        return 0
     if a.cmd == "status":
         if st.level == "off" and (a.hook or a.subagent):
             return 0

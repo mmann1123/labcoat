@@ -64,7 +64,7 @@ labcoat asks how to set up the folder, what you want to study, and what kind of 
 
 ## Optional extras
 
-**See your stage at all times.** The `labcoat-band` plugin adds a line above the chat box with the study's stage, any open BLOCKs, and buttons that put the next command in the box for you. It appears only in a folder that has a labcoat study.
+**See your stage at all times.** The `labcoat-band` plugin adds a line above the chat box with the study's stage, any blocking review objections, and buttons that put the next command in the box for you. It appears only in a folder that has a labcoat study.
 
 ```bash
 claude plugin install labcoat-band@labcoat --scope user
@@ -74,10 +74,12 @@ claude plugin install labcoat-band@labcoat --scope user
 
 ## Updating
 
-In VS Code, type `/plugins`, open **Marketplaces** and click the refresh icon next to labcoat. In a terminal:
+In VS Code, type `/plugins`, open **Marketplaces** and click the refresh icon next to labcoat, then go back to **Plugins** and click the refresh icon next to labcoat (and labcoat-band, if you have it). In a terminal:
 
 ```bash
 claude plugin marketplace update labcoat
+claude plugin update labcoat@labcoat
+claude plugin update labcoat-band@labcoat   # only if you installed the band
 ```
 
 Then restart Claude Code.

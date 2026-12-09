@@ -159,7 +159,7 @@ flowchart TB
 **What happens**
 
 1. The literature search runs again, since months have passed and new papers appear.
-2. **A conversation about framing.** Claude offers two to four ways to frame the paper, each with the contribution in one sentence, the findings it rests on, how it differs from the closest prior work, the venue it suits and its main risk, and says which it would pick. You choose one, combine them, or propose your own, and talk it through until the claim fits the evidence.
+2. **A conversation about framing.** Claude lists the contributions the study can make (A, B, C…), each with the findings it rests on, how it differs from the closest prior work and its main risk, and says which depend on or conflict with each other. It proposes two or three papers combining them, each with a lead, supporting points, what is cut and a working title, and marks the one it recommends. Then two short questions, which you can click or answer in your own words: which contributions to include, and which should lead. From there you shape the title and abstract together until the claim fits the evidence.
 3. `scope.md` gets written: the target venue and its limits; each contribution, tied to confirmed findings and gaps; what must **not** be claimed, and why; the planned figures and tables, each with its source and script, starting from the standard ones for your study type (a forest plot for a synthesis, an event-study plot for causal work); and the limitations, starting with every check you declined *as a limitation* in stage 3.
 
 The novelty sentence is sized to the closest prior work: "first X under condition Y", never "first to show Z" when a briefer shows Z.

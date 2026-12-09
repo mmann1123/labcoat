@@ -541,3 +541,28 @@ class TestProvSelect(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRef(Base):
+    """lc ref links each study id to the line that defines it."""
+
+    def test_lookup(self):
+        from lc import ref
+        wtxt(self.st.p("findings.md"), "# Findings\n\n## F-001 first\n- status: candidate\n\n## F-007 spatial drop\n- status: confirmed\n")
+        wtxt(self.st.p("gaps.md"), "# Gaps\n<!--\n## G-99 example\n-->\n## G-01 no transfer test\n- gap: x\n")
+        wtxt(self.st.p("question.md"), "**Q:** q\n\n- SQ1: does it transfer?\n- H1: it drops\n  - wrong if: no drop\n")
+        os.makedirs(self.st.p("reviews"), exist_ok=True)
+        wtxt(self.st.p("reviews", "R-002-G5.md"), "verdict: REVISE\n\n### O-1 [BLOCK] overclaims\n- answer:\n")
+        out = ref.lookup(self.st, ["f-007", "G-01", "H1", "SQ1", "O-1", "R-002", "G-99"], base=self.st.root)
+        self.assertEqual(out[0], "[F-007](labcoat/findings.md#L6) spatial drop (confirmed)")
+        self.assertEqual(out[1], "[G-01](labcoat/gaps.md#L5) no transfer test")
+        self.assertEqual(out[2], "[H1](labcoat/question.md#L4) it drops")
+        self.assertEqual(out[3], "[SQ1](labcoat/question.md#L3) does it transfer?")
+        self.assertEqual(out[4], "[O-1](labcoat/reviews/R-002-G5.md#L3) overclaims (BLOCK)")
+        self.assertEqual(out[5], "[R-002](labcoat/reviews/R-002-G5.md#L1) R-002-G5 (REVISE)")
+        self.assertEqual(out[6], "G-99: not found in this study")
+        every = ref.lookup(self.st, base=self.st.root)
+        self.assertIn("[R-002/O-1](labcoat/reviews/R-002-G5.md#L3) overclaims (BLOCK)", every)
+        self.assertFalse([l for l in every if l.startswith("[O-")])
+        self.assertLess(every.index(next(l for l in every if l.startswith("[F-001]"))),
+                        every.index(next(l for l in every if l.startswith("[F-007]"))))

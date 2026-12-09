@@ -418,6 +418,8 @@ Reporting guideline: PRISMA 2020 (https://www.prisma-statement.org/)
 | SubagentStart | Gives subagents the rules and the question, but not findings or hypotheses. The reviewer and briefer agents get nothing, so their judgement stays blind. |
 | PostToolUse on manuscript edits | Runs the fast numbers and citation checks on the edited file. At level `strict` it blocks. |
 
+**Codes.** `lc ref F-007 G-01 H1` prints each code as a link to the line that defines it, with its title and status; `lc ref` alone lists every code in the study. What the letters mean: [Words and questions](glossary.md).
+
 Levels: `lite` (warnings only), `full` (the default; gates need reviews) and `strict` (warnings become errors). Switch with `/labcoat strict` or `lc level strict`.
 
 ## For contributors

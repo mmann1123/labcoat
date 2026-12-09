@@ -85,13 +85,21 @@ If you use Claude in a terminal, you can instead type `/plugin marketplace add m
 
 **4. Check it worked.** Type `/labcoat` in the chat box. You should see `/labcoat-start`, `/labcoat-lit` and the other stages in the list.
 
-**Optional: see your stage at all times.** `labcoat-band` adds a line above the chat box with the study's stage, any open BLOCKs, and buttons that put the next command in the box for you. It appears only in a folder that has a labcoat study. Install it in the terminal, then restart:
+**Optional: see your stage at all times.** `labcoat-band` adds a line above the chat box with the study's stage, any blocking review objections, and buttons that put the next command in the box for you. It appears only in a folder that has a labcoat study. Install it in the terminal, then restart:
 
 ```
 claude plugin install labcoat-band@labcoat --scope user
 ```
 
-**Updating.** In the terminal, run `claude plugin marketplace update labcoat`, then restart.
+**Updating.** In the terminal, run these, then restart:
+
+```
+claude plugin marketplace update labcoat
+claude plugin update labcoat@labcoat
+claude plugin update labcoat-band@labcoat   # only if you installed the band
+```
+
+The first fetches the new release list; the others install it. If the plugins screen lists labcoat twice, or the stage line disappears, see [If something goes wrong](https://mmann1123.github.io/labcoat/install/#if-something-goes-wrong).
 
 **Starting a new paper?** Run `/labcoat-start` in an empty repo. You get a standard layout, a `question.md` with hypotheses that say what would prove them wrong, and the six stages below.
 

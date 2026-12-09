@@ -201,6 +201,22 @@ From there, [The six stages](stages.md) explains what each stage asks of you.
 ??? failure "`/labcoat` shows nothing in the chat box"
     Reload the window (++ctrl+shift+p++ → **Reload Window**). If it's still missing, type `/plugins`, check that labcoat is listed under installed plugins and switched on, and that it says *user* (installed for you) rather than one folder.
 
+??? failure "labcoat is listed twice under installed plugins"
+    One copy says *Scope: user* (installed for you, in every folder) and the other *Scope: project* (installed for one folder only, usually from an earlier install). In that folder the project copy can be the one that runs, so it may be an older version. Remove it from a terminal opened in that folder:
+
+    ```bash
+    claude plugin uninstall labcoat@labcoat --scope project
+    ```
+
+    This removes the `labcoat@labcoat` line from that folder's `.claude/settings.json`; commit the change if the folder is a git repo. Then reload the window.
+
+??? failure "The stage line above the chat box is missing"
+    It appears only in a folder with a labcoat study (a `labcoat/` folder with `state.json`), and hides while Claude is asking you a question. If it is still missing, type `/plugins` and check that **labcoat-band** is listed and switched on. If it is not listed, install it again in a terminal and reload the window:
+
+    ```bash
+    claude plugin install labcoat-band@labcoat --scope user
+    ```
+
 ??? failure "An error mentions `node` or says a hook failed"
     Node.js is missing or VS Code started before you installed it. Install Node.js (step 3), then quit VS Code completely and open it again.
 
@@ -215,4 +231,12 @@ From there, [The six stages](stages.md) explains what each stage asks of you.
 
 ## Updating labcoat
 
-Every so often, type `/plugins` in the chat box, open the **Marketplaces** tab and click the refresh icon next to labcoat. Then reload the window.
+Every so often, type `/plugins` in the chat box, open the **Marketplaces** tab and click the refresh icon next to labcoat. Then open the **Plugins** tab and click the refresh icon next to labcoat, and next to labcoat-band if you installed it. Then reload the window.
+
+Or, in a terminal:
+
+```bash
+claude plugin marketplace update labcoat
+claude plugin update labcoat@labcoat
+claude plugin update labcoat-band@labcoat   # only if you installed the band
+```
