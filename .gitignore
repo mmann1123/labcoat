@@ -8,3 +8,4 @@ node_modules/
 # docs site build output
 
 site/
+!assets/labcoat-promo.mp4
