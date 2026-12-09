@@ -173,8 +173,10 @@ def fetch(study, dois=(), why="", scan=False, sleep=1.0):
             rows.append(by[d])
     report = []
     for r in rows:
+        if r.get("status") == "skip":
+            continue
         name = r.get("pdf") or ""
-        if r.get("status") in ("downloaded", "manual-done", "briefed", "skip") and name and os.path.exists(os.path.join(lit, name)):
+        if r.get("status") in ("downloaded", "manual-done", "briefed") and name and os.path.exists(os.path.join(lit, name)):
             continue
         if scan or r.get("status") == "needs-manual":
             target = r.get("pdf") or (_slug(r.get("title"), r.get("year"), r["doi"]) + ".pdf")

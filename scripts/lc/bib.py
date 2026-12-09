@@ -158,7 +158,9 @@ def set_key(path, key):
     if KEY_LINE.search(text):
         new = KEY_LINE.sub(lambda m: f"**Key:** `{key}`", text, count=1)
     else:
-        new = re.sub(r"^(\*\*Citation:\*\*.*)$", lambda m: m.group(1) + f"\n**Key:** `{key}`", text, count=1, flags=re.M)
+        # After the whole wrapped Citation paragraph (the same span header() reads), never inside it.
+        new = re.sub(r"^(\*\*Citation:\*\*.*(?:\n(?!\s*\n|\*\*|#).*)*)", lambda m: m.group(1) + f"\n**Key:** `{key}`",
+                     text, count=1, flags=re.M)
     if new != text:
         write_text(path, new)
 

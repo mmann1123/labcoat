@@ -48,6 +48,22 @@ class TestLit(unittest.TestCase):
         self.assertNotIn("filled", _get(p))
         self.assertEqual(bib.header(p)["key"], "smith2020t")
 
+    def test_set_key_goes_after_a_wrapped_citation(self):
+        from lc import bib
+        p = os.path.join(self.tmp, "w.md")
+        _put(p, "w", "# T\n**Citation:** A, B and C (2020). A long title that\nwraps here. J. Remote Sens.\n"
+                     "DOI: 10.1234/wrapped\n**Status:** complete\n")
+        self.assertEqual(bib.header(p)["doi"], "10.1234/wrapped")
+        bib.set_key(p, "a2020long")
+        self.assertIn("DOI: 10.1234/wrapped\n**Key:** `a2020long`\n", _get(p))
+        self.assertEqual((bib.header(p)["doi"], bib.header(p)["key"]), ("10.1234/wrapped", "a2020long"))
+
+    def test_fetch_never_retries_skip_rows(self):
+        lit.write_list(self.st, [{"doi": "10.1/s", "title": "S", "year": "2024", "status": "skip"}])
+        with mock.patch.object(lit, "_candidates", side_effect=AssertionError("fetched a skip row")):
+            lit.fetch(self.st, sleep=0)
+        self.assertEqual(lit.read_list(self.st)[0]["status"], "skip")
+
     def test_norm_doi(self):
         self.assertEqual(lit._norm_doi("https://doi.org/10.1016/J.RSE.2024.1"), "10.1016/j.rse.2024.1")
         self.assertEqual(lit._norm_doi("doi: 10.3390/rs15133414"), "10.3390/rs15133414")
