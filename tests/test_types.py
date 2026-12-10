@@ -519,6 +519,40 @@ class TestPlanCheck(Base):
         self.assertEqual(rep.errors, [], rep.render("p"))
         self.assertTrue(any("E-009" in m for _s, c, m in rep.warnings if c == "P4"))
 
+    def test_uses_runs_from_declared_at_registration(self):
+        with open(self.st.p("experiments.md"), "a", encoding="utf-8") as f:
+            f.write("\n## E-002 shared baselines\n- spec: experiments/e001/spec.md\n- status: done\n")
+        other = dict(self.run_rec, id="RUN-other", experiment="E-002")
+        with open(self.st.p("runs", "RUN-other.json"), "w", encoding="utf-8") as f:
+            json.dump(other, f)
+        self.edit("placebo", evidence="RUN-other")
+        warn = [m for _s, c, m in self.check().warnings if c == "P4"]
+        self.assertTrue(any("uses-runs-from: E-002" in m for m in warn), warn)
+        # declared after registration: P5, and the run is still not accepted
+        set_field(self.st.p("experiments.md"), "E-001", "uses-runs-from", "E-002")
+        rep = self.check()
+        self.assertTrue(any("uses-runs-from" in m for _s, c, m in rep.errors if c == "P5"), rep.render("p"))
+        self.assertIn("P4", [c for _s, c, _m in rep.warnings])
+        # locked at registration: accepted, clean even at strict
+        state.register(self.st, "E-001")
+        rep = self.check(level="strict")
+        self.assertEqual(rep.errors, [], rep.render("p"))
+        with open(os.path.join(os.path.dirname(self.path), "checklist.lock.json")) as fh:
+            lock = json.load(fh)
+        self.assertEqual(lock["uses_runs_from"], ["E-002"])
+        # a run of an experiment not declared still warns
+        third = dict(self.run_rec, id="RUN-third", experiment="E-009")
+        with open(self.st.p("runs", "RUN-third.json"), "w", encoding="utf-8") as f:
+            json.dump(third, f)
+        self.edit("placebo", evidence="RUN-third")
+        self.assertTrue(any("E-009" in m for _s, c, m in self.check().warnings if c == "P4"))
+
+    def test_register_refuses_bad_uses_runs_from(self):
+        for bad in ("E-404", "E-001"):
+            set_field(self.st.p("experiments.md"), "E-001", "uses-runs-from", bad)
+            with self.assertRaises(SystemExit):
+                state.register(self.st, "E-001")
+
     def test_audit_M_T_need_their_section(self):
         wtxt(os.path.join(self.exp, "contract.json"), json.dumps({"splits": "splits.csv"}))
         set_field(self.st.p("experiments.md"), "E-001", "contract", "experiments/e001/contract.json")
@@ -673,9 +707,9 @@ class TestPlanCheck(Base):
         self.assertIn("P5", [c for _s, c, _m in self.check().errors])
         self.add_decision("D-002", "E-001 declines placebo", "- checklist-decline: E-001/placebo\n")
         self.edit("placebo", plan="do placebo", status="declined", decision="D-002")
-        rep = self.check()
-        self.assertIn("P5", [c for _s, c, _m in rep.warnings])
-        self.assertNotIn("P5", [c for _s, c, _m in rep.errors])
+        rep = self.check(level="strict")  # a logged decline is disclosed, never blocks
+        self.assertIn("P5", [c for _s, c, _m in rep.disclosures])
+        self.assertNotIn("P5", rep.codes(), rep.render("p"))
         self.edit("placebo", status="planned", decision="")
         rows = checklist.read(self.path)
         rows.append({"item": "robustness", "instance": "drop 2020", "tier": "recommended", "status": "planned",
@@ -779,6 +813,26 @@ class TestGates(Base):
         txt = txt.replace("**Primary outcome:** filled", "**Primary outcome:** <outcome>")
         self.question("**Study type:** experiment\n" + txt)
         self.assertTrue(any("Primary outcome" in m for m in self.g1()), self.g1())
+
+    def test_gates_disclose_acks_and_replication_lists_them(self):
+        self.question("**Study type:** causal")
+        self.reg()
+        wtxt(self.st.p("decisions.md"), "# Decision log\n\n## D-031 B2 missing by design\n- decision: x\n")
+        with open(self.st.p("config.json")) as fh:
+            cfg = json.load(fh)
+        cfg["ack"] = {"D4:B2_09": "D-031", "D4:B3_01": "D-999"}
+        wtxt(self.st.p("config.json"), json.dumps(cfg))
+        self.st = Study(self.tmp)
+        for n in (4, 6):
+            rep = state.gate_checks(self.st, n)
+            acks = [m for s, c, m in rep.items if c == "ACK"]
+            self.assertEqual(acks, ["D4:B2_09 acknowledged by D-031"], rep.render("g"))  # D-999 does not exist
+            self.assertTrue(all(s == "DISCLOSED" for s, c, _m in rep.items if c == "ACK"))
+        self.assertFalse([i for i in state.gate_checks(self.st, 3).items if i[1] == "ACK"])
+        with open(runs.package(self.st)) as fh:
+            text = fh.read()
+        self.assertIn("## Documented deviations", text)
+        self.assertIn("- [ACK] D4:B2_09 acknowledged by D-031", text)
 
     def test_g1_unknown_type(self):
         self.question("**Study type:** vibes")

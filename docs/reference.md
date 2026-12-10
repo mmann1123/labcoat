@@ -56,12 +56,15 @@ ggsave("paper/figures/fig2.pdf"); prov_record_output("paper/figures/fig2.pdf", i
 lc search "missing observations crop classification transfer" --limit 25    # OpenAlex; logged in novelty.md
 lc fetch 10.1016/j.rse.2024.114385 10.48550/arXiv.2211.02093 --why "prior art"
 lc fetch --scan                                                               # after you download the rest
-lc bib [--append]                                                             # Crossref-verified .bib from briefers; --append keeps a hand-curated file
+lc bib [--append]                                                             # verified .bib from briefers (Crossref, arXiv, OpenAlex); --append keeps a hand-curated file
+lc bib --verify-pdf ke2017 --decision D-032                                   # a manual entry with no online record, checked against its PDF
 lc claims [--blind-sheet | --merge-blind]                                     # claim rows; blind second-check sheet and merge
 lc check quotes                                                               # every briefer quote is in its PDF
 ```
 
 `fetch` downloads every legal open-access copy it can find. It tries OpenAlex, Semantic Scholar, arXiv, and Unpaywall when `LABCOAT_MAILTO` is set. It rejects publisher landing pages that are not PDFs. Everything else goes to `labcoat/to_download.md`, with the DOI link and the exact file name to save the PDF under. No paper is summarized from an abstract or from memory.
+
+`lc bib` verifies each briefer's paper against Crossref (DOI), arXiv, or, for a paper with neither (a NeurIPS or ICML paper, say), OpenAlex: by the briefer's `**OpenAlex:** W…` id, or by a title search that must also match the citation's year and first author. A paper with no online record at all can still pass: add its entry under the MANUAL ENTRIES line and run `lc bib --verify-pdf <key> --decision D-###`. Its title, every author's surname and its year must be on the briefed PDF's first page. The entry is recorded as `pdf-verified` with the PDF's hash, kept until the PDF changes, and listed as disclosed at the gates.
 
 ## Every result is replayable
 
@@ -91,8 +94,8 @@ A declined row carries one reason: `irrelevant` (not relevant to this design), `
 | P1 | a core item is missing or declined; a recommended item has no row or decline; a planned row has an empty plan; a core "one row each" item is still only its placeholder row; the experiment's type differs from its checklist |
 | P2 | a row is declined without its own decline decision (`checklist-decline: E-###/item`) |
 | P3 | a done experiment has a planned row with no evidence, or a confirmatory experiment is not yet done (G4 and G6 at the gates) |
-| P4 | evidence does not resolve, or is the wrong kind for the item (a decline decision is never evidence; a decision dated after the first run warns) |
-| P5 | a locked row changed, was removed or was declined after registration, or the lock is missing |
+| P4 | evidence does not resolve, or is the wrong kind for the item (a decline decision is never evidence; a decision dated after the first run warns; a run tagged to another experiment warns unless that experiment is in this one's `uses-runs-from`, locked at registration) |
+| P5 | a locked row changed or was removed, `uses-runs-from` changed since registration, or the lock is missing; a row declined after registration by its own decline decision is disclosed |
 
 Evidence kinds: `run` (a RUN-id), `source` (a name in `sources.json`, locked), `file` (one tracked, unmodified file), `audit:<D|K|M|T>` (a passing audit family), `registration` (a URL with "(registered YYYY-MM-DD)", or a committed file whose last commit is dated before the first run; the synthesis protocol must also predate the first screening date), `decision` (a D-### that is not a checklist decline) and `rule:<L|R|C>` (a passing L, R or C rule family).
 
@@ -420,7 +423,7 @@ Reporting guideline: PRISMA 2020 (https://www.prisma-statement.org/)
 
 **Codes.** `lc ref F-007 G-01 H1` prints each code as a link to the line that defines it, with its title and status; `lc ref` alone lists every code in the study. What the letters mean: [Words and questions](glossary.md).
 
-Levels: `lite` (the default; warnings only, no reviews needed), `full` (gates need reviews) and `strict` (warnings become errors). Switch with `/labcoat strict` or `lc level strict`.
+Levels: `lite` (the default; warnings only, no reviews needed), `full` (gates need reviews) and `strict` (warnings become errors). A **disclosed** item never blocks at any level: it is a deviation a decision documents (an `ack` on file, a `pdf-verified` citation, a checklist decline logged after registration). Gates 4 and 6 print every one, and `lc package` lists them under "Documented deviations" in REPLICATION.md. Switch with `/labcoat strict` or `lc level strict`.
 
 ## For contributors
 

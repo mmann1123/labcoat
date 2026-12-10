@@ -178,7 +178,8 @@ def check(study, files=None, level=None, claims=True, fast=False, all_sections=F
     bkeys = _bib_entries(study.r(study.config["bib"]))
     btitles = _bib_titles(study.r(study.config["bib"]))
     exempt = study.config.get("cite_exempt", {})  # {key: reason}: datasets, software, standards; never papers
-    status = {v.get("key"): v.get("status") for v in (read_json(study.p("bib.json"), {}) or {}).values() if v.get("key")}
+    blog = {v.get("key"): v for v in (read_json(study.p("bib.json"), {}) or {}).values() if v.get("key")}
+    status = {k: v.get("status") for k, v in blog.items()}
     bidx = _briefer_index(study)
     rows = read_claims(study) if claims else []
     by_occ = {(r["file"], r["key"], r["sentence_sha"]): r for r in rows}
@@ -204,6 +205,9 @@ def check(study, files=None, level=None, claims=True, fast=False, all_sections=F
                 checked_keys.add(key)
                 if key not in bkeys:
                     rep.err("C1", f"{where} cite key {key} is not in {study.config['bib']}")
+                elif status.get(key) == "pdf-verified":
+                    rep.disclose("C2", f"{key}: no online record; verified against its PDF only "
+                                       f"({blog[key].get('checked')}, {blog[key].get('decision')})")
                 elif status.get(key) not in ("verified", None):
                     rep.err("C2", f"{where} {key}: bibliography entry is {status.get(key)}, not verified (see labcoat/bib.json)")
                 elif status.get(key) is None:

@@ -29,8 +29,10 @@
   lc search "query" [--limit 25] [--since YEAR]   OpenAlex search, logged in novelty.md
   lc fetch [DOI ...] [--why TEXT] [--scan] [--screened]
                                   get open-access PDFs; the rest go to labcoat/to_download.md
-  lc bib [--offline] [--append]   build the .bib from briefers (Crossref / arXiv); --append keeps every entry
-                                  already in the file and only adds new ones (for a hand-curated .bib)
+  lc bib [--offline] [--append]   build the .bib from briefers (Crossref / arXiv / OpenAlex); --append keeps every
+                                  entry already in the file and only adds new ones (for a hand-curated .bib)
+  lc bib --verify-pdf KEY --decision D-###
+                                  check a manual entry with no online record against its briefed PDF's first page
   lc claims [--blind-sheet | --merge-blind]
                                   add claim rows for new citations to labcoat/claims.csv; --blind-sheet writes
                                   labcoat/claims_blind.csv for a blind second check, --merge-blind reads it back
@@ -139,6 +141,8 @@ def main(argv=None):
     p = sub.add_parser("bib")
     p.add_argument("--offline", action="store_true")
     p.add_argument("--append", action="store_true")
+    p.add_argument("--verify-pdf", metavar="KEY")
+    p.add_argument("--decision")
     p = sub.add_parser("claims")
     g = p.add_mutually_exclusive_group()
     g.add_argument("--blind-sheet", action="store_true")
@@ -352,6 +356,15 @@ def main(argv=None):
         return 0
     if a.cmd == "bib":
         from lc import bib
+        if a.verify_pdf:
+            if not a.decision:
+                raise SystemExit("--verify-pdf needs --decision D-### (why this paper has no online record)")
+            problems = bib.verify_pdf(st, a.verify_pdf, a.decision)
+            for x in problems:
+                print(f"  {x}")
+            print(f"{a.verify_pdf}: " + ("not verified; fix the .bib entry (or the briefer's PDF)" if problems
+                                         else f"pdf-verified ({a.decision}); gates list it as disclosed"))
+            return 1 if problems else 0
         log = bib.build(st, offline=a.offline, append=a.append)
         counts = {}
         for v in log.values():
@@ -359,7 +372,8 @@ def main(argv=None):
         print("bib: " + ", ".join(f"{v} {k}" for k, v in sorted(counts.items())))
         for n, v in sorted(log.items()):
             if v["status"] != "verified":
-                print(f"  {v['status']}: {n} {v.get('error', '')}")
+                print(f"  {v['status']}: {n} " + (f"(against its PDF, {v.get('decision')})" if v["status"] == "pdf-verified"
+                                                   else v.get("error", "")))
         return 0
     if a.cmd == "claims":
         if a.blind_sheet:

@@ -267,12 +267,24 @@ def register(study, eid):
     if cl and not os.path.isfile(study.r(cl)):
         raise SystemExit(f"{eid}: checklist {cl} is missing; run lc checklist {eid} or fix - checklist: in "
                          "labcoat/experiments.md")
+    ups = uses_runs_from(ents[eid]["fields"])
+    for u in ups:
+        if u == eid or u not in ents:
+            raise SystemExit(f"{eid}: uses-runs-from names {u}, which is "
+                             f"{'this experiment' if u == eid else 'not in labcoat/experiments.md'}")
+        if ents[u]["fields"].get("status", "").lower().startswith("abandoned"):
+            raise SystemExit(f"{eid}: uses-runs-from names {u}, which is abandoned")
     h = sha256(study.r(spec))[:12]
     set_field(p, eid, "spec_sha", h)
     if cl:
         from . import checklist
-        checklist.lock(study, eid)
+        checklist.lock(study, eid, uses=ups)
     return h
+
+
+def uses_runs_from(fields):
+    """Experiments whose runs this one cites as its own evidence, from '- uses-runs-from: E-002, E-004'."""
+    return sorted({u.strip() for u in re.split(r"[,;\s]+", fields.get("uses-runs-from", "")) if u.strip()})
 
 
 def reopen(study, n, decision):
@@ -344,6 +356,16 @@ def contract_acks(study):
         if c and os.path.exists(study.r(c)):
             acks.update(data.load_contract(study, study.r(c)).get("ack", {}))
     return acks
+
+
+def acknowledgments(study):
+    """(code, message) for every ack on file whose decision exists: config.json's and each experiment's contract's."""
+    ids = {e["id"] for e in parse_entries(study.p("decisions.md"))}
+    out = []
+    for key, did in sorted(contract_acks(study).items()):
+        if did in ids:
+            out.append(("ACK", f"{key} acknowledged by {did}"))
+    return out
 
 
 def gate_checks(study, n):
@@ -430,6 +452,9 @@ def gate_checks(study, n):
         if not os.path.exists(study.r("REPLICATION.md")):
             rep.err("G6", "REPLICATION.md missing; run lc package")
         _reporting(study, rep)
+    if n in (4, 6):
+        for code, msg in acknowledgments(study):
+            rep.disclose(code, msg)
     rep.items = list(dict.fromkeys(rep.items))  # check_state and the plan checks both report P5
     # review requirement (gate 1 is a self-check; a review there is optional but its BLOCKs still count)
     if n == 1:

@@ -176,7 +176,9 @@ def parse_entries(path):
 
 
 class Report:
-    """Collects rule hits. Warnings become errors at level strict."""
+    """Collects rule hits. Warnings become errors at level strict. A disclosure is a documented deviation (an ack,
+    a citation verified against its PDF only, a checklist decline logged after registration): it never blocks, at any
+    level, and gates print it so the reviewer sees it."""
 
     def __init__(self, level="full"):
         self.level = level
@@ -187,6 +189,9 @@ class Report:
 
     def warn(self, code, msg):
         self.items.append(("ERROR" if self.level == "strict" else "WARNING", code, msg))
+
+    def disclose(self, code, msg):
+        self.items.append(("DISCLOSED", code, msg))
 
     def info(self, code, msg):
         self.items.append(("INFO", code, msg))
@@ -199,15 +204,20 @@ class Report:
     def warnings(self):
         return [i for i in self.items if i[0] == "WARNING"]
 
+    @property
+    def disclosures(self):
+        return [i for i in self.items if i[0] == "DISCLOSED"]
+
     def codes(self):
-        return sorted({code for sev, code, _msg in self.items if sev != "INFO"})
+        return sorted({code for sev, code, _msg in self.items if sev in ("ERROR", "WARNING")})
 
     def extend(self, other):
         self.items.extend(other.items)
 
     def render(self, title):
         lines = [f"{sev} [{code}] {msg}" for sev, code, msg in self.items]
-        lines.append(f"{title}: {len(self.errors)} error(s), {len(self.warnings)} warning(s)")
+        tail = f", {len(self.disclosures)} disclosed" if self.disclosures else ""
+        lines.append(f"{title}: {len(self.errors)} error(s), {len(self.warnings)} warning(s){tail}")
         return "\n".join(lines)
 
     def as_json(self):

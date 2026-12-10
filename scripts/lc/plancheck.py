@@ -54,6 +54,17 @@ class _Ctx:
                   if (r.get("experiment") == eid or r.get("id") in cited) and r.get("start")]
         return min(starts) if starts else None
 
+    def upstream(self, eid):
+        """Experiments whose runs eid may cite as its own: its uses-runs-from, as locked at registration."""
+        f = (self.exps.get(eid) or {"fields": {}})["fields"].get("checklist")
+        if not f:
+            return set()
+        try:
+            lock = read_json(os.path.join(os.path.dirname(self.study.r(f)), "checklist.lock.json"))
+        except (ValueError, OSError):
+            lock = None
+        return set((lock or {}).get("uses_runs_from") or []) if isinstance(lock, dict) else set()
+
     def first_screening(self):
         """Earliest screening date in labcoat/screening.csv, or None."""
         from . import screen
@@ -93,8 +104,10 @@ def _resolve(ctx, eid, token, item=None):
             return "run", f"{token} exited {r.get('exit')}", None
         if (r.get("git") or {}).get("dirty", True):
             return "run", f"{token} ran on uncommitted code", None
-        if r.get("experiment") != eid:
-            return "run", None, f"{token} is tagged to {r.get('experiment') or 'no experiment'}, not {eid}"
+        if r.get("experiment") != eid and r.get("experiment") not in ctx.upstream(eid):
+            hint = (f"; if {eid} was planned to reuse it, declare - uses-runs-from: {r['experiment']} before "
+                    f"lc register {eid}") if r.get("experiment") else ""
+            return "run", None, f"{token} is tagged to {r.get('experiment') or 'no experiment'}, not {eid}{hint}"
         return "run", None, None
     if re.fullmatch(r"D-\d+", token):
         d = ctx.decisions.get(token)
@@ -264,9 +277,16 @@ def _check_one(study, ctx, e, stage, rep, require_done, code):
                 flag("P5", f"{eid} {key}: locked row removed since registration ({lock.get('date')})")
             elif checklist.row_sha(r) != h:
                 if r["status"] == "declined" and ctx.declines(eid, r):
-                    rep.warn("P5", f"{tag(r)}: declined by {r['decision']} after registration ({lock.get('date')})")
+                    rep.disclose("P5", f"{tag(r)}: declined by {r['decision']} after registration ({lock.get('date')})")
                 else:
                     flag("P5", f"{tag(r)}: plan, status or decision changed since registration ({lock.get('date')})")
+    if lock and f.get("spec_sha"):
+        from .state import uses_runs_from
+        now, then = set(uses_runs_from(f)), set(lock.get("uses_runs_from") or [])
+        if now != then:
+            flag("P5", f"{eid} uses-runs-from is {', '.join(sorted(now)) or 'empty'} but was "
+                       f"{', '.join(sorted(then)) or 'empty'} at registration ({lock.get('date')}); runs are accepted "
+                       "only from the experiments locked then")
     if stage == 3:
         return
     if not done:

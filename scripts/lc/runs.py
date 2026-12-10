@@ -346,6 +346,23 @@ def package(study):
             L.append(f"| {name} | `{s['path']}` | {s.get('external') and 'external: ' + s['external'] or 'NO RUN RECORD'} "
                      "| | | | | |")
     L += ["", "To replay one run: `lc replicate <RUN-id>` (clean worktree at the recorded commit, outputs compared).", ""]
+    dev = disclosures(study)
+    if dev:
+        L += ["## Documented deviations", "", "Exceptions the checks allow because a decision documents them "
+              "(labcoat/decisions.md).", ""] + [f"- [{c}] {m}" for c, m in dev] + [""]
     out = study.r("REPLICATION.md")
     write_text(out, "\n".join(L))
+    return out
+
+
+def disclosures(study):
+    """(code, message) for every documented deviation: acks on file, citations verified against their PDF only, and
+    checklist declines logged after registration."""
+    from . import plancheck, state
+    out = state.acknowledgments(study)
+    for v in sorted((read_json(study.p("bib.json"), {}) or {}).values(), key=lambda v: v.get("key") or ""):
+        if v.get("status") == "pdf-verified":
+            out.append(("C2", f"{v.get('key')}: no online record; verified against its PDF only "
+                              f"({v.get('checked')}, {v.get('decision')})"))
+    out += [(c, m) for sev, c, m in plancheck.check(study, require_done=False).items if sev == "DISCLOSED"]
     return out

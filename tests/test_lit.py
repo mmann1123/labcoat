@@ -153,3 +153,91 @@ class TestBibAppend(unittest.TestCase):
         bib.build(self.st, offline=True, sleep=0, append=True)  # a second run adds nothing
         with open(self.bib) as f:
             self.assertEqual(f.read(), text)
+
+
+class TestBibNoIdentifier(unittest.TestCase):
+    """A paper with no DOI or arXiv id (a NeurIPS paper): matched on OpenAlex, or checked against its PDF."""
+
+    CIT = "Ke, G., Meng, Q., Finley, T. (2017). LightGBM: A highly efficient gradient boosting decision tree. NeurIPS 30."
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        state.init(self.tmp, level="full")
+        self.st = Study(self.tmp)
+        self.lit = self.st.r(self.st.config["lit_dir"])
+        os.makedirs(self.lit, exist_ok=True)
+        _put(os.path.join(self.lit, "2017_LightGBM.pdf"), "wb", b"%PDF-1.4 lightgbm")
+        self.brief = os.path.join(self.lit, "ke.md")
+        _put(self.brief, "w", "# LightGBM: A Highly Efficient Gradient Boosting Decision Tree\n"
+                              f"**Citation:** {self.CIT}\n**PDF:** `2017_LightGBM.pdf`\n**Status:** complete\n")
+        self.bibp = self.st.r(self.st.config["bib"])
+        os.makedirs(os.path.dirname(self.bibp), exist_ok=True)
+        _put(self.st.p("decisions.md"), "w", "# Decision log\n\n## D-032 ke2017 has no DOI\n- decision: verify by PDF\n")
+        self.page1 = ("LightGBM: A Highly Efficient Gradient Boosting Decision Tree\nGuolin Ke, Qi Meng, Thomas Finley\n"
+                      "31st Conference on Neural Information Processing Systems (NIPS 2017), Long Beach, CA, USA.")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def work(self, title="LightGBM: A Highly Efficient Gradient Boosting Decision Tree", year=2017, first="Guolin Ke"):
+        return {"id": "https://openalex.org/W2768348081", "title": title, "publication_year": year, "doi": None,
+                "type": "conference-paper", "authorships": [{"author": {"display_name": first}}],
+                "primary_location": {"source": {"display_name": "Neural Information Processing Systems"},
+                                     "landing_page_url": "https://proceedings.neurips.cc/x"}, "biblio": {"volume": "30"}}
+
+    def test_match_openalex_needs_title_year_and_first_author(self):
+        h = bib.header(self.brief)
+        self.assertIsNotNone(bib.match_openalex(h, [self.work()]))
+        longer = "A Novel Scheme for Mapping: LightGBM, a Highly Efficient Gradient Boosting Decision Tree Algorithm"
+        self.assertIsNone(bib.match_openalex(h, [self.work(title=longer)]))
+        self.assertIsNone(bib.match_openalex(h, [self.work(year=2023)]))
+        self.assertIsNone(bib.match_openalex(h, [self.work(first="Mahsa Hajihosseinlou")]))
+
+    def test_build_uses_openalex_for_papers_without_identifiers(self):
+        with mock.patch.object(bib, "_openalex", return_value={"results": [self.work()]}):
+            log = bib.build(self.st, sleep=0)
+        self.assertEqual((log["ke.md"]["status"], log["ke.md"]["source"]), ("verified", "openalex"))
+        text = _get(self.bibp)
+        self.assertIn("@inproceedings{ke2017lightgbm,", text)
+        self.assertIn("booktitle = {Neural Information Processing Systems}", text)
+        with mock.patch.object(bib, "_openalex", return_value={"results": [self.work(year=2023)]}):
+            log = bib.build(self.st, sleep=0)
+        self.assertEqual(log["ke.md"]["status"], "no-identifier")
+        self.assertIn("verify-pdf", log["ke.md"]["error"])
+
+    def add_manual(self, author="Ke, Guolin and Meng, Qi and Finley, Thomas"):
+        bib.build(self.st, offline=True, sleep=0)
+        with open(self.bibp, "a") as f:
+            f.write(f"@inproceedings{{ke2017,\n  title = {{LightGBM: A Highly Efficient Gradient Boosting Decision "
+                    f"Tree}},\n  author = {{{author}}},\n  year = {{2017}},\n  booktitle = {{NeurIPS}}\n}}\n")
+
+    def test_verify_pdf_records_and_survives_rebuilds(self):
+        from lc import cites, quotes
+        self.add_manual()
+        with mock.patch.object(quotes, "pdf_pages", return_value=[self.page1]):
+            self.assertEqual(bib.verify_pdf(self.st, "ke2017", "D-032"), [])
+        rec = json.loads(_get(self.st.p("bib.json")))["ke.md"]
+        self.assertEqual((rec["status"], rec["decision"]), ("pdf-verified", "D-032"))
+        self.assertEqual(bib.header(self.brief)["key"], "ke2017")
+        self.assertEqual(bib.build(self.st, sleep=0)["ke.md"]["status"], "pdf-verified")  # no network call made
+        self.assertIn("@inproceedings{ke2017,", _get(self.bibp))  # the manual entry is kept
+        tex = os.path.join(self.tmp, "paper.tex")
+        _put(tex, "w", "Boosting works \\citep{ke2017}.\n")
+        rep = cites.check(self.st, files=[tex], level="strict", claims=False)
+        self.assertNotIn("C2", rep.codes(), rep.render("c"))
+        self.assertTrue(any("ke2017" in m and "D-032" in m for _s, c, m in rep.disclosures if c == "C2"))
+        _put(os.path.join(self.lit, "2017_LightGBM.pdf"), "wb", b"%PDF-1.4 another file")
+        self.assertEqual(bib.build(self.st, offline=True, sleep=0)["ke.md"]["status"], "no-identifier")
+
+    def test_verify_pdf_refuses_mismatch_or_missing_decision(self):
+        from lc import quotes
+        self.add_manual(author="Ke, Guolin and Smith, Jane")
+        with mock.patch.object(quotes, "pdf_pages", return_value=[self.page1]):
+            problems = bib.verify_pdf(self.st, "ke2017", "D-032")
+            self.assertTrue(any("Smith" in p for p in problems), problems)
+            self.assertNotIn("pdf-verified", _get(self.st.p("bib.json")))
+            with self.assertRaises(SystemExit):
+                bib.verify_pdf(self.st, "ke2017", "D-999")
+        _put(self.brief, "a", "DOI: 10.1234/ke\n")
+        with self.assertRaises(SystemExit):
+            bib.verify_pdf(self.st, "ke2017", "D-032")

@@ -30,6 +30,7 @@ Stage 3: decide what would change our mind, before seeing any result.
    - Items marked "one row each" (identifying assumptions, robustness checks) start as one placeholder row, instance `1`. Run `lc checklist E-### --add <id> --instance <name>` for each assumption or check, then plan or replace the `1` row.
    - Fill `plan` for every planned row of the checklist CSV (the `- checklist:` path in `experiments.md`, `experiments/<e###>/checklist.csv`): how this experiment will do that check.
    - If any planned row takes `audit:` evidence, write the data contract (below). A checklist that uses `audit:K` always needs `splits.csv` (`id, split, group[, x, y, t]`), whatever the holdout type.
+   - If this experiment will cite runs another experiment makes (a shared baseline, seed spread, bootstrap or subset scores), add `- uses-runs-from: E-###` to its entry now. It is locked at registration; added later it is a P5, and those runs draw a P4 warning (an error at gate 6). Never re-run a script just to tag a copy to another experiment.
    - Run `lc register E-###`. It records the spec sha and locks the checklist rows. A spec changed after results exist is flagged by `lc check state` (S6), a changed row by P5.
 5. Write the plan to the user as a ranked list: needed, strengthens, future work. Exit plan mode for approval.
 6. `/labcoat-review` for gate 3 (design review: the type's reviewer focus, confounds, a test that cannot fail). Then `lc gate 3`.

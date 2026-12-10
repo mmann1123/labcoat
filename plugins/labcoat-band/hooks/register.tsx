@@ -111,6 +111,11 @@ export const register: Register = on => {
     const [name, cmd] = STAGES[s.stage] ?? ['?', null]
     const fill = (text: string) => () => $.prompt.fill({ text: `${text} `, mode: 'replace' })
     const blocks = s.openBlocks.length
+    // /btw answers beside the running session, without tools, so the items go in the question itself.
+    const todo = s.todo ?? []
+    const shown = todo.slice(0, 15).map((t, i) => `(${i + 1}) ${t}`).join('; ')
+    const more = todo.length > 15 ? `; and ${todo.length - 15} more` : ''
+    const askTodo = `/btw Open items in labcoat/todo.md: ${shown}${more}. Given where the study is, which should I do next, and why? Just answer; do not start any.`
 
     return (
       <Box flexDirection="column" gap={1}>
@@ -129,13 +134,8 @@ export const register: Register = on => {
           )}
         </Box>
         <Box flexDirection="row" flexWrap="wrap" gap={1}>
-          {(s.todo ?? []).length > 0 ? (
-            <Button
-              key="todo"
-              label={`☐ To do (${(s.todo ?? []).length})`}
-              hotkey="t"
-              onPress={fill('List the open items in labcoat/todo.md, then ask me which one to work on. Do not start any until I pick.')}
-            />
+          {todo.length > 0 ? (
+            <Button key="todo" label={`☐ To do (${todo.length})`} hotkey="t" onPress={fill(askTodo)} />
           ) : null}
           {cmd ? <Button key="next" label={`▶ ${cmd}`} hotkey="1" onPress={fill(cmd)} /> : null}
           {s.stage <= 6 ? (

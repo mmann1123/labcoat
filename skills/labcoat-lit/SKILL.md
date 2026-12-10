@@ -72,11 +72,11 @@ Write one briefer per PDF, at `<literature folder>/<pdf base name>.md`, from `la
 
 ## 5. Bibliography
 
-Run `lc bib` (Crossref, then arXiv). An entry passes only with a title overlap of 40% or more and a DOI that round-trips.
+Run `lc bib` (Crossref, then arXiv, then OpenAlex for papers with neither). An entry passes only with a title overlap of 40% or more and a DOI that round-trips. OpenAlex matches by title only when the citation's year and first author match too.
 
 If the project already has a hand-curated `.bib`, run `lc bib --append` instead: it keeps every entry as written (matching papers by DOI, then by key) and adds only the papers the file lacks. A plain `lc bib` refuses a `.bib` it did not write rather than replace it.
 
-Fix every `title-mismatch`, `fetch-failed` and `no-identifier` row. Find the right DOI in the PDF, or mark it unverified in the briefer. Never type a BibTeX entry from memory.
+Fix every `title-mismatch`, `fetch-failed` and `no-identifier` row. Find the right DOI or arXiv id in the PDF, or the paper's OpenAlex id (`**OpenAlex:** W…` in the briefer). Never type a BibTeX entry from memory. Only when the paper has no online record at all: copy its entry from the PDF's first page under the MANUAL ENTRIES line, log a decision saying why, and run `lc bib --verify-pdf <key> --decision D-###`.
 
 ## 6. Synthesis
 

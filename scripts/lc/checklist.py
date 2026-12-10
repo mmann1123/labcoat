@@ -152,11 +152,13 @@ def row_sha(r):
     return hashlib.sha256(s.encode("utf-8")).hexdigest()[:12]
 
 
-def lock(study, eid):
+def lock(study, eid, uses=()):
+    """Lock the rows, and the experiments whose runs this one may cite (uses-runs-from), at registration."""
     path = path_for(study, eid)
     rows = read(path)
     write_json(os.path.join(os.path.dirname(path), "checklist.lock.json"),
-               {"date": today(), "rows": {f"{r['item']}#{r['instance']}": row_sha(r) for r in rows}})
+               {"date": today(), "rows": {f"{r['item']}#{r['instance']}": row_sha(r) for r in rows},
+                "uses_runs_from": sorted(uses)})
 
 
 def limitations(study):
