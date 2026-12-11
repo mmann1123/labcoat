@@ -20,6 +20,49 @@ const OBJ = /^###\s+(O-\d+)\s+\[(BLOCK|MAJOR|MINOR)\]\s*(.*)$/
 const ANSWER = /^\s*-\s+answer:\s*\S/
 // An open item in labcoat/todo.md; ticked ones are `- [x]`.
 const TODO = /^\s*[-*]\s+\[ \]\s+(.+)$/
+// Mirror scripts/lc/venue.py: a section is unwritten while it holds \lcskel{...} or [...]{.lcskel}.
+const SKEL = /\\lcskel\b|\{\.lcskel\}/
+const TEX_SEC = /\\section\*?\{([^}]*)\}/
+const MD_HEAD = /^(#{1,6})\s+(.+?)\s*(?:\{[^}]*\})?\s*$/
+
+// Top-level sections of the manuscript files that still hold skeleton markers; null when no manuscript file exists.
+async function unwritten($: Engine, root: string): Promise<string[] | null> {
+  let files: string[] = ['paper/article.tex']
+  try {
+    const cfg = JSON.parse(await $.fs.read(`${root}/labcoat/config.json`))
+    if (Array.isArray(cfg.manuscript) && cfg.manuscript.length) files = cfg.manuscript.map(String)
+  } catch {
+    // no config.json: labcoat's default manuscript path
+  }
+  const out: string[] = []
+  let found = false
+  for (const f of files) {
+    const path = `${root}/${f}`
+    if (!(await $.fs.exists(path))) continue
+    found = true
+    const text = String(await $.fs.read(path))
+    if (f.endsWith('.tex')) {
+      const parts = text.split(new RegExp(TEX_SEC.source, 'g'))
+      for (let i = 1; i + 1 < parts.length; i += 2) {
+        if (SKEL.test(parts[i + 1] ?? '')) out.push((parts[i] ?? '').trim())
+      }
+    } else {
+      const lines = text.split('\n')
+      const heads: [number, number, string][] = []
+      lines.forEach((l, i) => {
+        const m = l.match(MD_HEAD)
+        if (m && m[1] && m[2]) heads.push([i, m[1].length, m[2].trim()])
+      })
+      const top = Math.min(...heads.map(h => h[1]))
+      const tops = heads.filter(h => h[1] === top)
+      tops.forEach(([i, , title], j) => {
+        const end = j + 1 < tops.length ? (tops[j + 1] as [number, number, string])[0] : lines.length
+        if (SKEL.test(lines.slice(i + 1, end).join('\n'))) out.push(title)
+      })
+    }
+  }
+  return found ? out : null
+}
 
 async function findRoot($: Engine, cwd: string): Promise<string | null> {
   let dir = cwd.replace(/\/+$/, '') || '/'
@@ -75,6 +118,7 @@ async function refresh($: Engine): Promise<void> {
           question: String(st.question || ''),
           openBlocks,
           todo,
+          unwritten: Number(st.stage) === 6 ? await unwritten($, root) : null,
         }
       }
     }
@@ -137,7 +181,22 @@ export const register: Register = on => {
           {todo.length > 0 ? (
             <Button key="todo" label={`☐ To do (${todo.length})`} hotkey="t" onPress={fill(askTodo)} />
           ) : null}
-          {cmd ? <Button key="next" label={`▶ ${cmd}`} hotkey="1" onPress={fill(cmd)} /> : null}
+          {cmd ? (
+            <Button
+              key="next"
+              label={s.stage === 6 && s.unwritten === null ? `▶ ${cmd}: plan the skeleton` : `▶ ${cmd}`}
+              hotkey="1"
+              onPress={fill(cmd)}
+            />
+          ) : null}
+          {s.stage === 6 && s.unwritten && s.unwritten.length > 0 ? (
+            <Button
+              key="draft"
+              label={`✎ Draft ${s.unwritten[0]} (${s.unwritten.length} left)`}
+              hotkey="d"
+              onPress={fill(`/labcoat-draft ${s.unwritten[0]}`)}
+            />
+          ) : null}
           {s.stage <= 6 ? (
             <Button key="review" label={`/labcoat-review ${s.stage}`} hotkey="2" onPress={fill(`/labcoat-review ${s.stage}`)} />
           ) : null}

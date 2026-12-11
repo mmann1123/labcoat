@@ -1,0 +1,5 @@
+% labcoat skeleton support. \input{lcskel} in the preamble (after \documentclass).
+% \lcskel{text still to write} prints a highlighted "To write" box, so the PDF shows what is unfinished.
+% Gate 6 fails while any \lcskel or "% lc:" guidance line is left (lc check venue, W1); "% lc:values" lines may stay.
+\usepackage{xcolor}
+\providecommand{\lcskel}[1]{\par\noindent\fcolorbox{orange}{yellow!15}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\textbf{To write:} #1}}\par}

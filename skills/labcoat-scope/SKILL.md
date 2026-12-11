@@ -17,7 +17,7 @@ description: >
      2. single-select "Which should lead?": one option per contribution plus "Co-lead, as in my recommended combination" when it has co-leads. Put the recommended lead first, marked "(Recommended)". At most 4 options: drop the least likely lead beyond that (the user can still type it). If the user picks a lead they did not include, include it.
    - **Keep talking.** Draft the title and an abstract outline for the chosen combination and adjust until the user is satisfied: resize a claim, promote or demote a contribution, or follow their own idea. Check every version against the confirmed findings and the prior work; never offer a paper the confirmed findings cannot carry. When the user settles, log the lead, the supporting contributions and the cuts in `decisions.md` with a `revisit-if`.
 3. Write `labcoat/scope.md` from the chosen framing:
-   - target venue and its limits (length, figures, supplement)
+   - target venue and its limits (length, figures, supplement): a candidate; `/labcoat-draft` confirms it and records the journal's rules in `labcoat/venue.json`
    - contributions, each pointing to confirmed F-ids and to G-ids, with the novelty sentence sized to the closest prior work ("first X under Y", never "first to show Z" when a briefer shows Z)
    - what must not be claimed, and why (from refuted findings, reviews, briefers)
    - figure and table list: id, message, source names, the script that will write it. Start from the type's **standard figures and tables** (`lc types <type>`): keep each one the claim needs, and for each one dropped write why in a line (readers and reviewers of this design expect them). Add any the contributions need.

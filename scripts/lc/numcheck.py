@@ -3,6 +3,7 @@ import os
 import re
 import sys
 
+from . import numbers
 from .util import (Report, read_json, sha256, today, write_json, read_text, read_lines, md_prose)
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vendor"))
@@ -58,6 +59,8 @@ def check(study, files=None, level=None, fast=False):
     figdir = study.r(cfg.get("figures_dir", "paper/figures"))
     by_base = {os.path.basename(k): k for k in man}
     defined = _defined_macros(study)
+    every = numbers.items(study)  # numbers.json, else the numbers file
+    by_val = numbers.by_value(every)
     pre = cfg.get("numbers_prefix", "n")
     lit = re.compile(cfg["literal_regex"])
     wl = [re.compile(w) for w in cfg.get("literal_whitelist", [])]
@@ -109,8 +112,8 @@ def check(study, files=None, level=None, fast=False):
                 if m.group(1) not in nums:
                     rep.err("N5", f"{name}:{i} placeholder {{{{{m.group(1)}}}}} not in labcoat/numbers.json")
             # N4 literals in prose (tables and lit-ok lines exempt)
-            if "lit-ok" in raw:
-                if not re.search(r"lit-ok:\s*\S", raw):
+            if "lit-ok" in orig:  # the marker is a comment, which md_prose blanks: read the original line
+                if not re.search(r"lit-ok:\s*\S", orig):
                     rep.warn("N4", f"{name}:{i} lit-ok needs a reason (% lit-ok: <why this number is not a result>)")
                 continue
             if re.search(r"\\begin\{(tabular|longtable|tabularx)\}", line):
@@ -136,7 +139,11 @@ def check(study, files=None, level=None, fast=False):
                 s = w.sub("", s)
             hits = [h for h in lit.findall(s) if h.strip()]
             if hits:
-                rep.warn("N4", f"{name}:{i} result-looking literal(s) {hits} in prose; use a macro, or % lit-ok: <reason>")
+                known = [f"{h.strip()} is {numbers.token(study, ks[0], md)}{numbers.gloss(every[ks[0]])}"
+                         for h in hits for ks in [numbers.matches(every, h, by_val)] if len(ks) == 1]
+                tip = f"; {'; '.join(known)}: lc numbers --replace puts it in" if known else ""
+                rep.warn("N4", f"{name}:{i} result-looking literal(s) {hits} in prose; use a macro, or % lit-ok: <reason>"
+                               f"{tip}")
 
     if fast:
         return rep

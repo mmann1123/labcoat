@@ -30,6 +30,7 @@ description: >
 Check these by hand when they apply. Write what you checked in the audit notes.
 - Joins change row counts as expected (`len` before and after; one-to-many joins duplicate rows).
 - Units are declared in `data_dictionary.csv`: reflectance 0 to 1 or 0 to 10000, temperatures in K or degrees C, areas in m2 or ha.
+- Fill the `role` column of `data_dictionary.csv` (patterns such as `B*_*` cover a family of columns; a row naming one column beats a pattern). Inputs: `feature`, `covariate`, `treatment`, `fixed_effect` (unit or stratum codes in a causal or experimental model), `trend` (a time index). Never inputs: `id`, `group` (CV folds, clusters), `target`/`outcome`, `label`, `weight`, `meta`, `geometry` (field area, perimeter; coordinates only if the holdout makes them a leak). Pass groups and weights to the fit (`groups=`, `sample_weight=`), not in X, and capture X right before `fit` so a column a later step drops is not counted (M8). Row identifiers among the inputs are M9: drop them, or declare a real one on its own row.
 - Dates parse in the intended order (day and month swaps are invisible when no day exceeds 12) and time zones are fixed.
 - Coordinates are in the declared CRS, with no lat/long swap (K9 checks against a bbox).
 - Sentinel and nodata codes (-9999, 0, 65535) are declared as `missing_codes`, not averaged.

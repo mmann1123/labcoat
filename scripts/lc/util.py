@@ -248,10 +248,10 @@ INCLUDE_GRAPHICS = re.compile(r"include_graphics\(\s*[\"']([^\"']+)[\"']")
 
 
 def md_prose(lines):
-    """Markdown, R Markdown and Quarto lines with code chunks and YAML front matter blanked out, so number and citation
-    checks see only prose. A knitr::include_graphics("x.png") call in a chunk becomes ![](x.png) so its figure is still
-    checked."""
-    out, fence, yaml = [], None, bool(lines) and lines[0].strip() == "---"
+    """Markdown, R Markdown and Quarto lines with code chunks, YAML front matter and HTML comments blanked out, so number
+    and citation checks see only prose. A knitr::include_graphics("x.png") call in a chunk becomes ![](x.png) so its
+    figure is still checked."""
+    out, fence, yaml, comment = [], None, bool(lines) and lines[0].strip() == "---", False
     for i, raw in enumerate(lines):
         if yaml:
             out.append("\n")
@@ -265,12 +265,32 @@ def md_prose(lines):
             figs = INCLUDE_GRAPHICS.findall(raw)
             out.append(" ".join(f"![]({f})" for f in figs) + "\n")
             continue
-        if m:
+        if m and not comment:
             fence = m.group(1)
             out.append("\n")
             continue
-        out.append(raw)
+        line, comment = _blank_html_comments(raw, comment)
+        out.append(line)
     return out
+
+
+def _blank_html_comments(line, inside):
+    """(line with <!-- ... --> spans removed, whether a comment is still open at its end)."""
+    out, i = [], 0
+    while i < len(line):
+        if inside:
+            j = line.find("-->", i)
+            if j < 0:
+                return "".join(out) + ("\n" if line.endswith("\n") else ""), True
+            i, inside = j + 3, False
+        else:
+            j = line.find("<!--", i)
+            if j < 0:
+                out.append(line[i:])
+                break
+            out.append(line[i:j])
+            i, inside = j + 4, True
+    return "".join(out), inside
 
 
 def write_text(path, text):

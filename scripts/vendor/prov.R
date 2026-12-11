@@ -87,10 +87,11 @@ prov_numbers <- function(script = NULL) {
   script <- .prov_script(script)
   items <- list()
   emit <- function(key, source = NULL, selector = NULL, fmt = "{:.3f}", scale = 1, value = NULL, sources = NULL,
-                   how = NULL) {
+                   how = NULL, label = NULL) {
     if (!grepl("^[A-Za-z]+$", key)) stop(sprintf("key %s must be letters only", key), call. = FALSE)
     if (key %in% vapply(items, `[[`, "", "key")) stop(sprintf("duplicate key %s", key), call. = FALSE)
     it <- list(key = key, fmt = fmt, scale = scale)
+    if (!is.null(label)) it$label <- label
     if (!is.null(source)) {
       it$source <- source
       it$selector <- selector

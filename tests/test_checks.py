@@ -209,7 +209,7 @@ class TestNumbers(Base):
             importlib.reload(prov)
             prov.ROOT = self.tmp
             n = prov.Numbers(script=os.path.join(self.tmp, "make_numbers.py"))
-            n.emit("BestF", source="t1", selector="col=f1; where model==A")
+            n.emit("BestF", source="t1", selector="col=f1; where model==A", label="F1 of model A")
             n.emit("GapF", value=0.6561 - 0.6042, sources=["t1"], how="A minus B")
             n.write()
             wtxt(os.path.join(self.tmp, "paper", "figures", "fig.pdf"), "pdf")
@@ -225,6 +225,15 @@ class TestNumbers(Base):
     def test_clean(self):
         c = self.check("Best is \\nBestF{} and the gap \\nGapF.\n\\includegraphics{figures/fig.pdf}\n")
         self.assertEqual(c, set(), c)
+
+    def test_label_and_n4_names_the_matching_number(self):
+        with open(self.st.p("numbers.json")) as f:
+            self.assertEqual(json.load(f)["BestF"]["label"], "F1 of model A")
+        rep = numcheck.check(self.st)
+        wtxt(self.tex, "Model A reaches 0.656 macro-F1.\n")
+        msgs = [m for _s, c, m in numcheck.check(self.st).items if c == "N4"]
+        self.assertTrue(any("\\nBestF (F1 of model A)" in m and "lc numbers --replace" in m for m in msgs), msgs)
+        del rep
 
     def test_untraced_literal(self):
         self.assertIn("N4", self.check("The model reaches 0.73 macro-F1.\n"))

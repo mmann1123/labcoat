@@ -5,8 +5,14 @@
                                   create labcoat/ here; --scaffold also adds the standard study layout
                                   (only missing folders and files; nothing is moved or overwritten)
   lc status [--brief|--hook|--subagent]
-  lc check state|numbers|cites|quotes|data|leakage|series|inputs|runs|raw|screening|plan|all
+  lc check state|numbers|cites|quotes|data|leakage|series|inputs|runs|raw|screening|plan|venue|all
            [--contract PATH] [--file F ...] [--experiment E-###] [--strict] [--fast] [--json]
+                                  venue: the paper against its journal's rules (labcoat/venue.json) and the
+                                  skeleton's leftovers; in "all" once venue.json exists or the study is at stage 6
+  lc numbers [--annotate] [--replace]
+                                  list every number as the writer types it, its value and what it is; --annotate
+                                  writes the lc:values comment above each paragraph that uses one; --replace puts
+                                  the macro in place of hand-typed values that match exactly one number
                                   quotes: every quoted passage in the briefers and claims.csv is in its PDF, on
                                   the page given (needs pdftotext from poppler, or PyMuPDF)
   lc audit E-###                  data, leakage, time series and model inputs for one experiment's contract;
@@ -49,7 +55,7 @@ import sys
 import re
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lc import checklist, cites, data, inputs, leakage, numcheck, plancheck, quotes, runs, screen, series, state  # noqa: E402
+from lc import checklist, cites, data, inputs, leakage, numcheck, numbers, plancheck, quotes, runs, screen, series, state, venue  # noqa: E402,E501
 from lc import types as study_types  # noqa: E402
 from lc.util import Report, Study, find_root, parse_entries, write_json  # noqa: E402
 
@@ -96,7 +102,7 @@ def main(argv=None):
     p.add_argument("--subagent", action="store_true")
     p = sub.add_parser("check")
     p.add_argument("what", choices=["state", "numbers", "cites", "quotes", "data", "leakage", "series", "inputs", "runs",
-                                    "raw", "screening", "plan", "all"])
+                                    "raw", "screening", "plan", "venue", "all"])
     p.add_argument("--contract")
     p.add_argument("--file", nargs="*")
     p.add_argument("--experiment")
@@ -138,6 +144,9 @@ def main(argv=None):
     p = sub.add_parser("reopen")
     p.add_argument("n", type=int)
     p.add_argument("--decision", required=True)
+    p = sub.add_parser("numbers")
+    p.add_argument("--annotate", action="store_true")
+    p.add_argument("--replace", action="store_true")
     p = sub.add_parser("bib")
     p.add_argument("--offline", action="store_true")
     p.add_argument("--append", action="store_true")
@@ -229,6 +238,8 @@ def main(argv=None):
         rep = Report(level or st.level)
         whats = (["state", "numbers", "cites", "quotes", "data", "inputs", "runs", "screening", "plan"] if a.what == "all"
                  else [a.what])
+        if a.what == "all" and (os.path.exists(st.p("venue.json")) or st.state.get("stage", 1) >= 6):
+            whats.append("venue")
         files = [os.path.abspath(f) for f in a.file] if a.file else None
         for w in whats:
             if w == "state":
@@ -249,6 +260,8 @@ def main(argv=None):
                 r = screen.check(st, level=level)
             elif w == "plan":
                 r = plancheck.check(st, eid=a.experiment, level=level)
+            elif w == "venue":
+                r = venue.check(st, level=level)
             else:
                 r = Report(level or st.level)
                 for c in contracts(st, a.contract):
@@ -353,6 +366,22 @@ def main(argv=None):
     if a.cmd == "reopen":
         state.reopen(st, a.n, a.decision)
         print(f"stage reopened to {a.n} ({a.decision}); later gates must be passed again")
+        return 0
+    if a.cmd == "numbers":
+        fs = [st.r(p) for p in st.config.get("manuscript", [])]
+        md = bool(fs) and all(numbers.is_md(f) for f in fs)
+        if a.replace:
+            done, amb = numbers.replace(st, fs)
+            for f, n, lit, key in done:
+                print(f"{st.rel(f)}:{n}  {lit} -> {numbers.token(st, key, numbers.is_md(f))}")
+            for f, n, lit, keys in amb:
+                print(f"{st.rel(f)}:{n}  {lit} matches {', '.join(keys)}: pick one by hand")
+            print(f"numbers: {len(done)} replaced, {len(amb)} ambiguous")
+        if a.annotate:
+            ch = numbers.annotate(st, fs)
+            print(f"numbers: values comments updated in {', '.join(st.rel(f) for f in ch) or 'no file (all current)'}")
+        if not (a.replace or a.annotate):
+            print("\n".join(numbers.listing(st, md=md)))
         return 0
     if a.cmd == "bib":
         from lc import bib

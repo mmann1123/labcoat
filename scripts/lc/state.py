@@ -370,7 +370,7 @@ def acknowledgments(study):
 
 def gate_checks(study, n):
     """Checks a gate runs. Imported lazily to keep the dependency graph flat."""
-    from . import cites, data, inputs, leakage, numcheck, plancheck, quotes, runs, screen, series, types
+    from . import cites, data, inputs, leakage, numcheck, plancheck, quotes, runs, screen, series, types, venue
     rep = check_state(study)
     lvl = study.level
     if n == 1:
@@ -452,6 +452,7 @@ def gate_checks(study, n):
         if not os.path.exists(study.r("REPLICATION.md")):
             rep.err("G6", "REPLICATION.md missing; run lc package")
         _reporting(study, rep)
+        rep.extend(venue.check(study, level="strict"))
     if n in (4, 6):
         for code, msg in acknowledgments(study):
             rep.disclose(code, msg)

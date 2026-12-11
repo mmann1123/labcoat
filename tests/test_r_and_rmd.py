@@ -54,7 +54,7 @@ class Study_(unittest.TestCase):
 R_OK = '''source("labcoat/prov.R")
 t1 <- prov_load("t1")
 n <- prov_numbers()
-n$emit("BestF", source = "t1", selector = "col=f1; where model==A")
+n$emit("BestF", source = "t1", selector = "col=f1; where model==A", label = "F1 of model A")
 n$emit("GapF", value = max(t1$f1) - min(t1$f1), sources = "t1", how = "A minus B")
 v <- n$write()
 dir.create("paper/figures", recursive = TRUE, showWarnings = FALSE)
@@ -73,6 +73,7 @@ class TestRProv(Study_):
         nums = self.numbers()
         self.assertEqual(nums["BestF"]["value"], "0.656")
         self.assertEqual(nums["BestF"]["script"], "make_numbers.R")
+        self.assertEqual(nums["BestF"]["label"], "F1 of model A")
         self.assertEqual(nums["GapF"]["kind"], "derived")
         with open(self.st.p("manifest.json")) as f:
             man = json.load(f)["outputs"]
@@ -149,6 +150,12 @@ class TestRmd(Study_):
         self.assertIn("N4", self.check(RMD + "\nAccuracy was `r round(acc, 2)`.\n"))
         self.assertIn("N4", self.check(RMD + "\nAccuracy was `{r} acc`.\n"))
         self.assertNotIn("N4", self.check(RMD + "\nThe column is `f1_0.73`.\n"))
+
+    def test_html_comments_are_not_prose_and_lit_ok_still_works(self):
+        self.assertNotIn("N4", self.check(RMD + "\n<!-- lc:frame the drop from 0.871 to 0.842 leads -->\n"))
+        self.assertNotIn("N4", self.check(RMD + "\n<!-- lc:outline\n  numbers 0.73 and 0.81\n-->\nText.\n"))
+        self.assertNotIn("N4", self.check(RMD + "\nWe used a rate of 0.01. <!-- lit-ok: learning rate -->\n"))
+        self.assertIn("N4", self.check(RMD + "\n<!-- note --> Accuracy was 0.73.\n"))
 
     def test_undefined_placeholder(self):
         self.assertIn("N5", self.check(RMD + "\n{{WorstF}}\n"))

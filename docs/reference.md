@@ -20,7 +20,7 @@ alias lc="python /path/to/labcoat/scripts/labcoat_cli.py"
 | **Numbers (N)**, the manuscript | N1 every figure and table is in the manifest with a matching hash. N2 outputs built from stale inputs. N3 the source lock matches the disk. N4 no typed result literals in prose: any decimal (including `-0.32` and `.81`), any percentage (`73%`, `73 percent`) and thousands-separated counts (`12,345`). Section, figure, equation and version numbers, citation keys and `p < .05` thresholds are skipped; mark a setting with `% lit-ok: reason`. Studies still on the old default pattern are upgraded automatically; a pattern you edited in `labcoat/config.json` is kept. N5 macros defined. N6 every number recomputed from its source cell. N8 blocklisted sources. (Outputs from uncommitted code are caught by R2.) |
 | **Citations (C)** | C1 key in the `.bib`. C2 entry verified against Crossref. C3 a briefer exists, matched by key, DOI or title. C4 the PDF is on disk and is the one briefed. C5 the briefer is not a stub. C6 a citation has a claim row: a verdict, a verbatim quote of 4+ words with its page, and `checked_against: pdf` (a briefer-only check does not count). Every section by default; `claim_sections` can narrow it until gate 6, which checks all. C7 the sentence changed after it was checked. C8 a sentence carries more than `bundle_max` (2) keys; split it per clause or mark `% bundle-ok: <reason>`. C9 (gate 6) a claim row has no blind second check, or the blind check disagrees and no `adjudication` is written. |
 | **Quotes (Q)**, briefers and `claims.csv` | Q1 a quote is not in its PDF; the closest PDF text and the changed words are shown. Q2 the quote is on another page (printed journal page numbers are detected and allowed). Q3 not checkable: no PDF, no text layer, or no extractor (`pdftotext` from poppler, or PyMuPDF). Q4 text in double quotes with no page is not in the PDF: add the page, or drop the quotes if it is a label. Case, spacing, hyphenation, ligatures, accents, line numbers, running headers and captions are ignored; `<!-- quote-ok: reason -->` accepts a line. Gate 2 runs it, gate 6 at strict. |
-| **Model inputs (M)**, `prov.capture` | M1 prediction inputs outside the training range. M2 a single value (a fill) common at prediction but rare in training. M3 constant columns. M4 NaN at the model boundary. M5 columns missing or out of order. M6 large shifts. M7 a gap the model never saw in training. No declaration needed: it profiles the matrix the model actually gets. |
+| **Model inputs (M)**, `prov.capture` | M1 prediction inputs outside the training range. M2 a single value (a fill) common at prediction but rare in training. M3 constant columns. M4 NaN at the model boundary. M5 columns missing or out of order. M6 large shifts. M7 a gap the model never saw in training. M8 compares the inputs with the `role` column of `labcoat/data_dictionary.csv` (columns may be patterns such as `B*_*`; a row naming one column beats a pattern). Roles `feature`, `covariate`, `treatment`, `fixed_effect` and `trend` may be inputs; `id`, `group`, `target`, `outcome`, `label`, `weight`, `meta` and `geometry` may not. Only the captured matrix is checked, so a group passed to `GroupKFold(groups=)` or a weight passed as `sample_weight=` is never an input. An error: a non-input role, or a contract's `target` or `id_col`, in the inputs (an `id_col` used for unit fixed effects is declared `fixed_effect`). A warning: an input the dictionary does not list, or a dictionary with no roles filled (read as units and ranges, not an input list). M9 a row identifier among the inputs: an integer stepping by one from row to row, or unique to every row and dense like a row number, is an error; a name such as `id`, `FID`, `plot_id`, `objectid` or `point` alone is a warning. Declaring the column on its own dictionary row (`trend` for a time index, `feature`, `fixed_effect`) settles both, or ack with `"M9:<tag>:<column>": "D-###"`. Warnings are information in causal, experiment and synthesis studies, whose design matrices hold unit and stratum codes on purpose; gate 6 runs at strict, where any warning left blocks. M1 to M7 need no declaration: they profile the matrix the model actually gets. |
 | **Time series (T)** | T1 series that fit a straight line too well (a trend standing in for data). T2 mostly interpolated. T3 long flat runs (forward fill, stuck sensors). T4 series copied across units. T5 observed values changed by processing (checked against the raw series). T6 duplicate unit ids or timestamps, dates outside the study period. |
 | **Replication (R)** | R1 every result file came from a recorded `lc run`. R2 on committed code. R3 with an environment snapshot (pip, conda, R, Julia, OS, GPU). R4 with a seed. R6 inputs unchanged since. R7 no exploratory results in the paper. R8 raw inputs listed in `data/raw/MANIFEST.csv` and unchanged. |
 | **Screening (L)** | L1 inclusion and exclusion criteria written. L2 every search hit decided. L3 every exclusion names a criterion. L4 included papers are on the reading list. |
@@ -31,7 +31,8 @@ alias lc="python /path/to/labcoat/scripts/labcoat_cli.py"
 ```python
 import sys; sys.path.insert(0, "labcoat"); import prov
 n = prov.Numbers()
-n.emit("BestF", source="table1", selector="col=f1; where model==CNN-BiLSTM && level==pixel", fmt="{:.3f}")
+n.emit("BestF", source="table1", selector="col=f1; where model==CNN-BiLSTM && level==pixel", fmt="{:.3f}",
+       label="F1 of the best model at pixel level")   # label: what the number is, shown to the writer
 n.write()                                   # \nBestF in numbers.tex, plus labcoat/numbers.json for recomputation
 prov.record_output("paper/figures/fig2.pdf", script=__file__, inputs=["table1"])
 ```
@@ -43,12 +44,37 @@ prov.record_output("paper/figures/fig2.pdf", script=__file__, inputs=["table1"])
 ```r
 source("labcoat/prov.R")
 n <- prov_numbers()
-n$emit("BestF", source = "table1", selector = "col=f1; where model==CNN-BiLSTM && level==pixel", fmt = "{:.3f}")
+n$emit("BestF", source = "table1", selector = "col=f1; where model==CNN-BiLSTM && level==pixel", fmt = "{:.3f}",
+       label = "F1 of the best model at pixel level")
 n$write()
 ggsave("paper/figures/fig2.pdf"); prov_record_output("paper/figures/fig2.pdf", inputs = "table1")
 ```
 
 **R Markdown and Quarto.** Write `{{BestF}}` in prose and fill it with `prov_render()` (or `python labcoat/prov.py render`) before knitting. The checks skip code chunks and YAML front matter, still check figures included with `knitr::include_graphics()`, and flag inline `` `r x` `` or `` `{r} x` `` results. Mark a number that is not a result with `<!-- lit-ok: reason -->`.
+
+**Writing with numbers.** `lc numbers` lists every number as you type it (`\nBestF` or `{{BestF}}`), its value and its label. `lc numbers --annotate` writes a comment above each paragraph that uses one, showing what will be printed (`% lc:values \nBestF = 0.842 (F1 of the best model at pixel level)`); it rewrites them when values change, and a stale one is W3. A hand-typed value that matches a number is named in its N4 warning, and `lc numbers --replace` puts the macro in its place (a value two numbers share is listed for you to pick).
+
+## The paper and its journal
+
+```
+lc check venue           # the paper against labcoat/venue.json, and the skeleton's leftovers
+lc numbers [--annotate] [--replace]
+```
+
+`/labcoat-draft` records the target journal's rules in `labcoat/venue.json`, each with a verbatim quote from its guide for authors (a rule the guide does not state is `null`). The skeleton it writes marks guidance as `% lc:…` comments (`<!-- lc:… -->` in Markdown) and unwritten text as `\lcskel{…}` (`[…]{.lcskel}`), rendered as a "To write" box by `paper/lcskel.tex`, or `lcskel.lua` and `lcskel.css`.
+
+| Rule | Fires when |
+|---|---|
+| V0 | `venue.json` is missing, or a rule has no quote |
+| V1 | main-text or abstract words, title length, figures + tables, references or keywords over the limit |
+| V2 | a required section is missing or out of order; a required statement is missing or still a "To write" box |
+| V3 | a supplement the journal does not allow or over its limit; a `\ref` or `@fig-…` to a label nothing defines |
+| V4 | a required extra (highlights, significance statement, graphical abstract…) is missing; the reference style differs |
+| W1 | guidance comments or "To write" boxes are left (`lc:values` comments may stay) |
+| W2 | a study id in the guidance without its meaning beside it ("F-003 (finding: …)") |
+| W3 | an `lc:values` comment is stale (`lc numbers --annotate` fixes it) |
+
+All are warnings while you draft and errors at gate 6. Main-text words leave out the abstract, the required statements, references, floats, math and comments.
 
 ## Literature: search, fetch, ask
 

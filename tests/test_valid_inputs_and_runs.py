@@ -140,10 +140,165 @@ class TestModelInputs(Base):
         prov.capture("m", "holdout", X_hold, columns=cols)
         return set(inputs.check(self.st).codes())
 
+    def dictionary(self, *rows):
+        """Write labcoat/data_dictionary.csv: rows of (column, role)."""
+        _put(self.st.p("data_dictionary.csv"), "w", "column,unit,min,max,missing_codes,description,role\n"
+             + "".join(f"{c},,,,,,{r}\n" for c, r in rows))
+
+    def error_codes(self, **kw):
+        return {c for s, c, _m in inputs.check(self.st, **kw).items if s == "ERROR"}
+
+    def msgs(self, code):
+        return [m for _s, c, m in inputs.check(self.st).items if c == code]
+
     def test_clean(self):
         rng = np.random.default_rng(0)
         a = rng.normal(0, 1, (2000, 3))
+        self.dictionary(("a", "feature"), ("b", "feature"), ("c", ""))
         self.assertEqual(self.capture(a, rng.normal(0, 1, (500, 3)), ["a", "b", "c"]) - {"M6"}, set())
+
+    def test_empty_dictionary_warns_M8(self):
+        rng = np.random.default_rng(0)
+        self.capture(rng.normal(0, 1, (200, 2)), rng.normal(0, 1, (100, 2)), ["a", "b"])
+        self.assertTrue(any("declares no columns" in m for m in self.msgs("M8")))
+        self.assertIn("M8", self.error_codes(level="strict"))
+
+    def warns(self, code, **kw):
+        return [m for s, c, m in inputs.check(self.st, **kw).items if c == code and s == "WARNING"]
+
+    def infos(self, code):
+        return [m for s, c, m in inputs.check(self.st).items if c == code and s == "INFO"]
+
+    def typed(self, name):
+        _put(self.st.p("question.md"), "w", f"# Question\n\n**Study type:** {name}\n")
+
+    def test_non_input_roles_block_undeclared_inputs_warn_M8(self):
+        rng = np.random.default_rng(0)
+        X = rng.uniform(0, 1, (300, 4))
+        self.dictionary(("B*_*", "feature"), ("SHAPE_*", "geometry"))
+        self.capture(X, X, ["B2_jan", "B2_feb", "SHAPE_AREA", "elev"])
+        got = " ".join(self.msgs("M8"))
+        self.assertIn("SHAPE_AREA: the data dictionary marks it geometry", got)
+        self.assertNotIn("B2_jan", got)  # matched by the pattern
+        self.assertIn("M8", self.error_codes())  # geometry in X blocks
+        self.assertTrue(any("not in the data dictionary: elev" in m for m in self.warns("M8")))  # undeclared warns
+
+    def test_split_and_weight_columns_outside_X_are_not_inputs(self):
+        rng = np.random.default_rng(0)
+        X = rng.uniform(0, 1, (300, 2))
+        self.dictionary(("tile", "group"), ("w", "weight"), ("a", "feature"), ("b", "feature"))
+        self.capture(X, X, ["a", "b"])  # tile goes to GroupKFold(groups=), w to sample_weight=
+        self.assertEqual(self.error_codes(level="strict"), set())
+
+    def test_dictionary_without_roles_is_not_an_input_list(self):
+        rng = np.random.default_rng(0)
+        X = rng.uniform(0, 1, (300, 2))
+        self.dictionary(("a", ""))  # a units-and-ranges dictionary from before the role column
+        self.capture(X, X, ["a", "b"])
+        got = self.msgs("M8")
+        self.assertFalse(any("not in the data dictionary" in m for m in got), got)
+        self.assertTrue(any("gives no column a role" in m for m in self.warns("M8")), got)
+        self.assertEqual(self.error_codes(), set())
+
+    def test_unknown_role_warns(self):
+        rng = np.random.default_rng(0)
+        X = rng.uniform(0, 1, (300, 1))
+        self.dictionary(("a", "feature"), ("w", "wieght"))
+        self.capture(X, X, ["a"])
+        self.assertTrue(any("does not know: wieght" in m for m in self.warns("M8")))
+
+    def test_missing_indicator_follows_its_column_and_unused_features_are_info(self):
+        rng = np.random.default_rng(0)
+        X = rng.uniform(0, 1, (300, 2))
+        self.dictionary(("sep", "feature"), ("slope", "feature"))
+        self.capture(X, X, ["sep", "sep__missing"])
+        self.assertEqual([m for m in self.msgs("M8") if "not in the data dictionary" in m], [])
+        self.assertTrue(any("slope" in m for m in self.infos("M8")))
+
+    def contract(self, body, typ=None):
+        exp = os.path.join(self.tmp, "experiments", "e001")
+        os.makedirs(exp, exist_ok=True)
+        _jdump(body, os.path.join(exp, "contract.json"))
+        t = f"- type: {typ}\n" if typ else ""
+        _put(self.st.p("experiments.md"), "w",
+             f"## E-001 x\n- status: done\n{t}- contract: experiments/e001/contract.json\n")
+
+    def test_contract_id_and_target_are_never_inputs_M8(self):
+        rng = np.random.default_rng(0)
+        X = rng.normal(0, 1, (300, 3))
+        self.contract({"id_col": "plot", "target": "yield", "ack": {}})
+        self.capture(X, X, ["plot", "yield", "rain"])  # no dictionary at all
+        got = " ".join(self.msgs("M8"))
+        self.assertIn("plot: an experiment's contract names it as the id column", got)
+        self.assertIn("yield: an experiment's contract names it as the target", got)
+        self.assertNotIn("rain:", got)
+
+    def test_unit_fixed_effects_in_a_causal_design(self):
+        rng = np.random.default_rng(0)
+        n = 400
+        X = np.column_stack([np.repeat(np.arange(40), 10), rng.integers(0, 2, n), rng.normal(0, 1, n)])
+        self.typed("Causal inference")
+        self.contract({"id_col": "county_id", "inputs": "m", "ack": {}})
+        self.dictionary(("treated", "treatment"), ("rain", "covariate"))
+        self.capture(X, X, ["county_id", "treated", "rain"])
+        self.assertIn("M8", self.error_codes())  # the contract's id in X still blocks until declared
+        self.dictionary(("county_id", "fixed_effect"), ("treated", "treatment"), ("rain", "covariate"))
+        self.assertEqual(self.error_codes(level="strict"), set())
+
+    def test_soft_evidence_is_information_outside_prediction(self):
+        rng = np.random.default_rng(0)
+        X = rng.normal(0, 1, (300, 2))
+        self.typed("Experiment")
+        self.dictionary(("y", "outcome"))
+        self.capture(X, X, ["block_id", "x"])  # an id-like name and an undeclared column
+        self.assertEqual(self.warns("M8") + self.warns("M9"), [])
+        self.assertTrue(self.infos("M9") and self.infos("M8"))
+        self.typed("Prediction")
+        self.assertTrue(self.warns("M9") and self.warns("M8"))
+
+    def test_identifier_values_M9(self):
+        rng = np.random.default_rng(0)
+        n = 2000
+        X = np.column_stack([rng.permutation(n) + 1000,            # shuffled row number: unique and dense
+                             np.tile(np.arange(100), n // 100),    # a counter stepping by one
+                             rng.choice(10**6, n, replace=False),  # unique but sparse: a count, an elevation
+                             rng.integers(1, 366, n),              # a real integer feature (day of year)
+                             rng.normal(0, 1, n)])
+        cols = ["x_unique", "x_counter", "x_sparse", "doy", "evi"]
+        self.dictionary(("x_*", "feature"), ("doy", "feature"), ("evi", "feature"))
+        self.capture(X, X, cols)
+        got = self.msgs("M9")
+        self.assertTrue(any("x_unique" in m and "unique to every row" in m for m in got), got)
+        self.assertTrue(any("x_counter" in m and "steps by one" in m for m in got), got)
+        self.assertFalse(any("x_sparse" in m or "doy" in m or "evi" in m for m in got), got)
+        self.assertIn("M9", self.error_codes())
+        # a time trend declared on its own row stays in, reported as information
+        self.dictionary(("x_*", "feature"), ("x_unique", "feature"), ("x_counter", "trend"), ("doy", "feature"),
+                        ("evi", "feature"))
+        self.assertNotIn("M9", self.error_codes())
+        self.assertEqual(len(self.infos("M9")), 2)
+
+    def test_identifier_needs_enough_rows(self):
+        X = np.arange(30).reshape(-1, 1).astype(float)
+        self.dictionary(("x", "feature"))
+        self.capture(X, X, ["x"])
+        self.assertEqual(self.msgs("M9"), [])
+
+    def test_identifier_names_warn_and_clear_M9(self):
+        rng = np.random.default_rng(0)
+        X = rng.normal(0, 1, (300, 5))
+        cols = ["FID", "plotId", "point", "dew_point", "ndvi_idx"]
+        self.dictionary(("*", "feature"))
+        self.capture(X, X, cols)
+        got = self.warns("M9")
+        self.assertEqual(sorted(m.split()[1].rstrip(":") for m in got), ["FID", "plotId", "point"], got)
+        self.assertNotIn("M9", self.error_codes())  # a name alone warns
+        self.assertIn("M9", self.error_codes(level="strict"))  # and must be resolved by gate 6
+        self.dictionary(("*", "feature"), ("point", "feature"))  # declaring a column on its own row clears it
+        _put(self.st.p("decisions.md"), "w", "# Decisions\n\n## D-001 plotId is a soil code\n- decision: keep\n")
+        left = self.warns("M9", ack={"M9:m:plotId": "D-001"})
+        self.assertEqual(len(left), 1, left)
+        self.assertIn("FID", left[0])
 
     def shifted_and_acked(self):
         """Real covariate shift in column a (M6), acknowledged in the experiment's contract by D-001."""

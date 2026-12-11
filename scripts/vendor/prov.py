@@ -188,7 +188,10 @@ class Numbers:
         self.script = _script_rel(script or (sys.argv[0] if sys.argv and sys.argv[0] else None))
         self.items = {}
 
-    def emit(self, key, source=None, selector=None, fmt="{:.3f}", scale=1, value=None, sources=None, how=None):
+    def emit(self, key, source=None, selector=None, fmt="{:.3f}", scale=1, value=None, sources=None, how=None,
+             label=None):
+        """label: what the number is, in plain words ("accuracy under the spatial holdout"). lc numbers lists it and
+        the manuscript's lc:values comments show it beside each macro."""
         if not re.fullmatch(r"[A-Za-z]+", key):
             raise ValueError(f"macro key {key!r} must be letters only (LaTeX macro names)")
         if key in self.items:
@@ -205,6 +208,8 @@ class Numbers:
         else:
             raise ValueError(f"{key}: give source+selector or value+sources+how")
         self.items[key]["script"] = self.script
+        if label:
+            self.items[key]["label"] = " ".join(str(label).split())
         return self.items[key]["value"]
 
     def write(self, out=None):
@@ -252,7 +257,10 @@ def record_output(out_path, script=None, inputs=()):
 def capture(tag, split, X, columns=None, sample=200_000, seed=0):
     """Profile the matrix the model actually receives (after all preprocessing) into labcoat/inputs/<tag>/<split>.json.
     Capture 'train' first; later splits record the share of their values outside the training range. Accepts a pandas
-    DataFrame, a 2-D numpy array (pass columns=) or a list of equal-length lists. Needs numpy."""
+    DataFrame, a 2-D numpy array (pass columns=) or a list of equal-length lists. Needs numpy. Integer columns also
+    record whether every row has its own value and how often consecutive rows step by one (identifier tests, M9).
+    Capture exactly what fit() gets, after any column selection: groups and weights passed as groups= or sample_weight=
+    stay out of X and are never counted as inputs (M8)."""
     import numpy as np
     if hasattr(X, "columns"):
         names = [str(c) for c in X.columns]
@@ -288,6 +296,11 @@ def capture(tag, split, X, columns=None, sample=200_000, seed=0):
                        n_unique_sample=int(vals.size), mode=float(vals[top[0]]),
                        mode_share=float(counts[top[0]] / s.size),
                        shares={repr(round(float(vals[i]), 9)): float(counts[i] / s.size) for i in top})
+            if np.all(ok == np.floor(ok)):  # integer-valued: record what an identifier would look like
+                rec.update(integer=True, unique_per_row=bool(np.unique(ok).size == ok.size))
+                d = np.diff(v)
+                d = d[~np.isnan(d)]
+                rec["row_step_one"] = float(np.mean(d == 1)) if d.size else 0.0
             if train and name in train["columns"] and train["columns"][name].get("min") is not None:
                 t = train["columns"][name]
                 rec["share_out_of_train_range"] = float(np.mean((ok < t["min"]) | (ok > t["max"])))
@@ -322,7 +335,8 @@ def _emit_spec(spec_path):
         n.script = None
     for it in spec.get("items", []):
         n.emit(it["key"], source=it.get("source"), selector=it.get("selector"), fmt=it.get("fmt") or "{:.3f}",
-               scale=it.get("scale", 1), value=it.get("value"), sources=it.get("sources"), how=it.get("how"))
+               scale=it.get("scale", 1), value=it.get("value"), sources=it.get("sources"), how=it.get("how"),
+               label=it.get("label"))
     n.write(spec.get("out"))
     return n.items
 

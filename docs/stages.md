@@ -170,20 +170,23 @@ The novelty sentence is sized to the closest prior work: "first X under conditio
 
 <div class="lc-stage" markdown>
 **Type:** `/labcoat-draft`  
-**You decide:** the prose, and every claim in it  
+**You decide:** the journal, the skeleton, the prose, and every claim in it  
 **Gate 6:** **Reviewer 2** reads the full paper with every check at strict
 </div>
 
 **What happens**
 
-1. **Generate, then write.** Scripts in `paper/scripts/` produce every number, table and figure from the locked results. The prose uses the generated names (`\nBestF`, `{{BestF}}`), never typed values. A typed number that looks like a result is flagged as you write.
-2. **Claim checks.** Every citation, in every section, gets a quote from the PDF, a page and a verdict. Sentences the cited paper doesn't support get rewritten or dropped, and sentences that bundle three or more citations get split.
-3. **Blind second check.** A fresh checker, who never sees the first verdicts, checks each citation against the PDF again. Disagreements are settled by re-reading the page.
-4. **Reporting checklist.** The paper is checked against the reporting guideline for your study type: TRIPOD+AI for prediction, STROBE for observational causal work, CONSORT for experiments, Olofsson et al. (2014) for area and accuracy estimates, PRISMA 2020 for syntheses. Each item is marked reported (with where) or not applicable (with a reason) in `labcoat/reporting.md`.
-5. **Copyedit** without touching claims or numbers.
-6. **Clean rebuild.** Generated files are deleted and rebuilt from the locked sources, and nothing may change.
-7. **Replication package.** `lc package` writes `REPLICATION.md`: the environments, raw inputs and the ordered runs that produce every result.
-8. **Reviewer 2**, then `lc gate 6`, which records the submission commit.
+1. **The journal and its rules.** labcoat asks which journal the paper is for, or proposes three that publish the closest prior work. It reads the journal's guide for authors and records each rule (word limits, sections, statements, supplement, reference style, extras) with a quote from the page in `labcoat/venue.json`. `lc check venue` then checks the paper against them.
+2. **A skeleton, planned first.** In plan mode, labcoat proposes titles, an abstract draft, a contribution ledger (where each contribution is introduced, shown, discussed and limited), and every section with its word budget, framing, paragraph outline, key-finding sentences, figures and tables. Nothing is written until you approve. The skeleton then goes into your manuscript (LaTeX, Quarto, R Markdown or Markdown) with guidance in comments, visible "To write" boxes, figures placed where they are discussed, and a comment above each paragraph showing the numbers it uses.
+3. **One section at a time.** `/labcoat-draft results` drafts only Results, from its outline, then runs the checks. Nothing is drafted unasked; the labcoat band offers the next unwritten section.
+4. **Generated numbers.** Scripts in `paper/scripts/` produce every number, table and figure from the locked results. The prose uses the generated names (`\nBestF`, `{{BestF}}`), never typed values. `lc numbers` lists them with what each one is; a typed number that looks like a result is flagged as you write, and `lc numbers --replace` swaps it for its name.
+5. **Claim checks.** Every citation, in every section, gets a quote from the PDF, a page and a verdict. Sentences the cited paper doesn't support get rewritten or dropped, and sentences that bundle three or more citations get split.
+6. **Blind second check.** A fresh checker, who never sees the first verdicts, checks each citation against the PDF again. Disagreements are settled by re-reading the page.
+7. **Reporting checklist.** The paper is checked against the reporting guideline for your study type: TRIPOD+AI for prediction, STROBE for observational causal work, CONSORT for experiments, Olofsson et al. (2014) for area and accuracy estimates, PRISMA 2020 for syntheses. Each item is marked reported (with where) or not applicable (with a reason) in `labcoat/reporting.md`.
+8. **Copyedit** without touching claims or numbers.
+9. **Clean rebuild.** Generated files are deleted and rebuilt from the locked sources, and nothing may change.
+10. **Replication package.** `lc package` writes `REPLICATION.md`: the environments, raw inputs and the ordered runs that produce every result.
+11. **Reviewer 2**, then `lc gate 6`, which records the submission commit.
 
 ---
 

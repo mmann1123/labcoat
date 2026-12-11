@@ -61,7 +61,7 @@ Explore freely as `status: exploratory` experiments. They can suggest, never con
 | 3 experiment plan | `/labcoat-plan` | registered specs, contracts and checklists; design review |
 | 4 run and confirm | `/labcoat-run` | audits, model inputs, recorded runs; blind-read review |
 | 5 scope | `/labcoat-scope` | claims sized to confirmed findings; desk-reject review |
-| 6 write | `/labcoat-draft` | everything at strict, REPLICATION.md; Reviewer 2 |
+| 6 write | `/labcoat-draft` (journal and its rules, skeleton in plan mode, then `/labcoat-draft <section>` one at a time) | everything at strict, the journal's rules (`lc check venue`), REPLICATION.md; Reviewer 2 |
 
 `/labcoat-review` and `/labcoat-audit` run at any time. Where things stand: `lc status`.
 

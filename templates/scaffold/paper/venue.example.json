@@ -1,0 +1,23 @@
+{
+  "journal": "Example Journal of Remote Sensing",
+  "article_type": "Research article",
+  "url": "https://example.org/author-guidelines",
+  "fetched": "2026-12-10",
+  "rules": {
+    "main_words": {"value": 8000, "quote": "Articles should not exceed 8,000 words, excluding references, tables and figure captions."},
+    "abstract_words": {"value": 250, "quote": "The abstract must not exceed 250 words."},
+    "title_chars": {"value": null, "quote": ""},
+    "title_words": {"value": null, "quote": ""},
+    "display_items": {"value": 10, "quote": "A maximum of 10 figures and tables combined."},
+    "references": {"value": null, "quote": ""},
+    "keywords": {"value": 6, "quote": "Provide 1 to 6 keywords."},
+    "sections": {"value": ["Introduction", "Methods", "Results", "Discussion", "Conclusions"], "quote": "Divide your article into clearly defined sections: Introduction, Methods, Results, Discussion, Conclusions."},
+    "statements": {"value": ["Data availability", "CRediT authorship contribution statement", "Declaration of competing interest"], "quote": "..."},
+    "supplement": {"value": true, "quote": "Supplementary material can support and enhance your research."},
+    "supplement_display_items": {"value": null, "quote": ""},
+    "reference_style": {"value": "elsarticle-harv", "quote": "..."},
+    "extras": {"value": ["Highlights"], "quote": "Highlights are mandatory: 3 to 5 bullet points of at most 85 characters each."}
+  },
+  "reporting_checklist": null,
+  "notes": "Every value is copied from the guidelines page with its quote. A rule the page does not state stays null."
+}
