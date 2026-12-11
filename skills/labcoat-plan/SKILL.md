@@ -1,7 +1,8 @@
 ---
 name: labcoat-plan
 description: >
-  Stage 3 of a labcoat study: design experiments in plan mode, each with a falsifiable prediction, the study type's
+  Stage 3 of a labcoat study: design experiments in plan mode as a plain-language design brief the user approves
+  and can comment on (questions, inputs, methods, hypotheses); each experiment gets a falsifiable prediction, the study type's
   checklist (a data contract where it has audit items), uncertainty, baselines and the next step for either
   outcome; register them before running.
   Use for "plan experiments", "design the study", "what should we run", /labcoat-plan.
@@ -11,14 +12,23 @@ Stage 3: decide what would change our mind, before seeing any result.
 
 ## Steps
 
-1. Enter plan mode (EnterPlanMode). Read `question.md`, `gaps.md`, `decisions.md`.
-2. For each experiment write `experiments/<e###>/spec.md` with:
+1. Enter plan mode (EnterPlanMode). Read `question.md`, `gaps.md`, `decisions.md` and the lit synthesis. Write nothing yet.
+2. **The design brief is the plan.** Write it in the sections listed in `labcoat/design.md` (`lc init` adds the
+   file to an older study): the problem, questions, inputs, methods, hypotheses, names (every label such as C1 with
+   its plain name), what the outcomes would mean, experiments, still open. Use plain language a co-author outside
+   the project could check. Each hypothesis carries what refutes it, as a number range on a named
+   metric, and where it is tested. List the experiments ranked: needed, strengthens, future work. Exit plan mode
+   for approval; revise and ask again until the user approves.
+3. Write the approved brief to `labcoat/design.md`. Tell the user they can edit it or leave `> comment:` lines at
+   any point before registration; answer each comment, fold the answer into the text, delete the comment, and carry
+   any change into the specs. The brief and the specs must agree.
+4. For each experiment write `experiments/<e###>/spec.md` with:
    - hypothesis (H-id) and the **result that would refute it**, as a number range on a named metric
    - the unit of analysis, and why this design tests the claim
    - one section per **spec field** of the experiment's type (`lc types <type>`: the study type, or the experiment's own `- type:`), answered for this experiment. For prediction these are the holdout, metric and uncertainty, baselines, and confounds; for causal the estimand, comparison, specification, uncertainty, and threats and checks; and so on
    - compute estimate, and what we do next if the result is positive, negative, or null
-3. Add each to `labcoat/experiments.md` (`## E-### title`, status planned, spec, hypothesis; `- type:` only when it differs from the study type). Mark open-ended poking at the data `status: exploratory`: it needs no spec, no checklist and no registration, and it can never confirm a finding or feed the paper.
-4. **Checklist.** For each experiment, with `<type>` the study type in `question.md` (or the experiment's own `- type:`):
+5. Add each to `labcoat/experiments.md` (`## E-### title`, status planned, spec, hypothesis; `- type:` only when it differs from the study type). Mark open-ended poking at the data `status: exploratory`: it needs no spec, no checklist and no registration, and it can never confirm a finding or feed the paper.
+6. **Checklist.** For each experiment, with `<type>` the study type in `question.md` (or the experiment's own `- type:`):
    - Read the menu with `lc types <type> --markdown`. Two passes with AskUserQuestion; core items are always on and are only named in the question text.
      1. **Add optional checks.** List every optional item, each description naming its group. Ask multiSelect: "Which optional checks will you add?"
      2. **Skip recommended checks.** List every recommended item. Ask multiSelect: "Recommended checks are kept. Which will you skip?"
@@ -31,9 +41,11 @@ Stage 3: decide what would change our mind, before seeing any result.
    - Fill `plan` for every planned row of the checklist CSV (the `- checklist:` path in `experiments.md`, `experiments/<e###>/checklist.csv`): how this experiment will do that check.
    - If any planned row takes `audit:` evidence, write the data contract (below). A checklist that uses `audit:K` always needs `splits.csv` (`id, split, group[, x, y, t]`), whatever the holdout type.
    - If this experiment will cite runs another experiment makes (a shared baseline, seed spread, bootstrap or subset scores), add `- uses-runs-from: E-###` to its entry now. It is locked at registration; added later it is a P5, and those runs draw a P4 warning (an error at gate 6). Never re-run a script just to tag a copy to another experiment.
-   - Run `lc register E-###`. It records the spec sha and locks the checklist rows. A spec changed after results exist is flagged by `lc check state` (S6), a changed row by P5.
-5. Write the plan to the user as a ranked list: needed, strengthens, future work. Exit plan mode for approval.
-6. `/labcoat-review` for gate 3 (design review: the type's reviewer focus, confounds, a test that cannot fail). Then `lc gate 3`.
+7. **Register.** If the checklist or the specs changed anything the brief says, update `design.md` and show the user the
+   change. Once they approve the brief as it stands, run `lc register E-###` for each experiment. It records the spec
+   sha and the design sha (`design.md`) and locks the checklist rows. A changed spec or brief is flagged by
+   `lc check state` (S6), a changed row by P5. Gate 3 refuses an empty `design.md`.
+8. `/labcoat-review` for gate 3 (design review: the type's reviewer focus, confounds, a test that cannot fail). Then `lc gate 3`.
 
 ## contract.json
 

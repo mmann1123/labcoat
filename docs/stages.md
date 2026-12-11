@@ -56,6 +56,10 @@ my-study/
 
 **What happens**
 
+Before anything runs, Claude shows you a short version of the registered design for the experiments it is about to
+run: the hypotheses and what would refute them, the inputs, the methods, the compute estimate, and anything changed
+since registration. You confirm the run or send it back to planning.
+
 ```mermaid
 flowchart TB
   subgraph r1 [" "]
@@ -91,13 +95,18 @@ flowchart TB
 
 <div class="lc-stage" markdown>
 **Type:** `/labcoat-plan`  
-**You decide:** the experiments, the checks you'll add or skip (and why), what result would change your mind  
+**You decide:** the design brief, the experiments, the checks you'll add or skip (and why), what result would change your mind  
 **Gate 3:** a design review aimed at your study type's weak points (leakage for prediction, untested assumptions for causal, attrition for experiments), confounds and tests that cannot fail
 </div>
 
 **What happens**
 
-For each experiment, Claude drafts a **spec**:
+First, in plan mode, Claude writes a **design brief** in plain language: the problem, the research questions, the
+inputs and holdout, the methods compared, each hypothesis with the result that would refute it, what each outcome
+would mean, and what is still open. You approve it, or ask for changes, before anything else is written. It is then
+saved as `labcoat/design.md`, where you can edit it directly or leave `> comment:` lines for Claude to answer.
+
+Then, for each experiment, Claude drafts a **spec**:
 
 - the hypothesis, and the **result that would refute it**, as a number range on a named metric;
 - the unit of analysis, and why this design tests the claim;
@@ -106,7 +115,7 @@ For each experiment, Claude drafts a **spec**:
 
 Then you build the experiment's **checklist** from your study type's menu, with buttons: core checks are always on, recommended ones are kept unless you give a reason, and optional ones you tick. Each check gets a written plan. See [Study types and checklists](study-types.md).
 
-Finally `lc register` **locks** the spec and checklist. Editing them after results exist is flagged, so nobody, including you, can quietly move the goalposts.
+Finally, once the brief and the specs agree and you have approved the brief, `lc register` **locks** the spec, the brief and the checklist. Editing them later is flagged, so nobody, including you, can quietly move the goalposts.
 
 ---
 

@@ -15,7 +15,7 @@ sys.path.insert(0, SCRIPTS)
 sys.path.insert(0, os.path.join(SCRIPTS, "vendor"))
 
 from lc import cites, data, leakage, numcheck, state  # noqa: E402
-from lc.util import Study, read_csv  # noqa: E402
+from lc.util import Study, read_csv, read_text  # noqa: E402
 
 def _put(path, mode, data):
     with open(path, mode) as f:
@@ -484,6 +484,35 @@ class TestState(Base):
         state.register(self.st, "E-001")
         wtxt(os.path.join(self.exp, "spec.md"), "v2, edited after the results")
         self.assertIn("S6", self.codes(state.check_state(self.st)))
+
+    def _registered_with_brief(self, status):
+        wtxt(os.path.join(self.exp, "spec.md"), "v1")
+        wtxt(self.st.p("design.md"), "# Design brief\n\n## Hypotheses\n- H1: x. Refuted if: F1 < 0.5\n")
+        with open(self.st.p("experiments.md"), "a") as f:
+            f.write(f"\n## E-001 test\n- status: {status}\n- spec: experiments/e001/spec.md\n")
+        state.register(self.st, "E-001")
+
+    def test_register_records_design_sha(self):
+        self._registered_with_brief("planned")
+        self.assertIn("- design_sha: ", read_text(self.st.p("experiments.md")))
+        self.assertNotIn("S6", self.codes(state.check_state(self.st)))
+
+    def test_design_changed_after_registration(self):
+        self._registered_with_brief("done")
+        wtxt(self.st.p("design.md"), "# Design brief\n\n## Hypotheses\n- H1: x. Refuted if: F1 < 0.4\n")
+        rep = state.check_state(self.st)
+        self.assertTrue(any(i[1] == "S6" and "design.md" in i[2] for i in rep.items))
+
+    def test_template_brief_is_not_written(self):
+        self.assertTrue(os.path.exists(self.st.p("design.md")))  # init copies the template
+        self.assertFalse(state.design_written(self.st))
+        wtxt(os.path.join(self.exp, "spec.md"), "v1")
+        with open(self.st.p("experiments.md"), "a") as f:
+            f.write("\n## E-001 test\n- status: planned\n- spec: experiments/e001/spec.md\n")
+        state.register(self.st, "E-001")
+        self.assertNotIn("- design_sha: ", read_text(self.st.p("experiments.md")))
+        rep = state.gate_checks(self.st, 3)
+        self.assertTrue(any(i[1] == "G3" and "design.md" in i[2] for i in rep.items))
 
     def test_gate_one_is_a_self_check(self):
         rep, ok = state.gate(self.st, 1)

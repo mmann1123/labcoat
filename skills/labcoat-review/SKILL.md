@@ -43,4 +43,11 @@ verdict: PASS | REVISE | BLOCK
 - answer:
 ```
 5. For G4, compare the reviewer's reading with `findings.md` yourself; each disagreement becomes an objection.
-6. Answer each objection in its `answer:` line: `fixed (<commit or file>)`, `refuted (<check and its output>)`, or `limitation (<where the paper says so>)`. A BLOCK without an answer stops `lc gate`.
+6. **Put the objections to the user.** The reviewer writes for experts and in the design's shorthand; translate.
+   Fix the ones with one obvious fix yourself and report them in a line each. For each one that needs the user's
+   choice, follow "Questions to the user are in plain words" in the labcoat skill: first a chat message with, per
+   objection, a two-line plain summary and links to the review entry (`lc ref O-#`), the spec and `design.md` lines
+   it touches; then one AskUserQuestion question per objection, with no codes in it, the reviewer's severity in the
+   header ("Blocks gate", "Should fix"), and options written as what changes, what it costs, and what the study
+   can then claim. If an objection uses a term the **Names** section of `design.md` lacks, add the term there first.
+7. Answer each objection in its `answer:` line: `fixed (<commit or file>)`, `refuted (<check and its output>)`, or `limitation (<where the paper says so>)`. A BLOCK without an answer stops `lc gate`.

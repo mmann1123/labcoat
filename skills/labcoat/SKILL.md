@@ -44,6 +44,18 @@ A result that reverses a ranking, shows a large gap or effect, beats the literat
 - Before proposing a choice, grep `labcoat/decisions.md`. If it is decided, cite the D-id and move on. Reopen only when its `revisit-if` trigger has fired.
 - When the user has to choose (a fix, keep or drop, accept a warning), ask with AskUserQuestion, never as prose at the end of a report. Ask one question per open item and up to 4 per call, with more calls if there are more items. Make each option a concrete action with its cost in the description, and mark the best one "(Recommended)", with the reason from this study. A multiSelect question always ends with an explicit way out ("None of these", or "Keep all of these" when picking means removing), so the user never has to submit an empty answer or pick "Other". Put enough in each question that it makes sense alone: what is wrong and where (file:line). Then act on the answers and record each one in `decisions.md`. Use AskUserQuestion only when the options are the answers. When the answer is free text (a research question, an area, a dataset, a file path), ask in a plain message and wait; never offer options that tell the user to choose "Other" and type.
 - **Never leave a study id bare in chat** (F-007, G-01, E-002, D-014, H1, SQ2, R-004, O-3). Run `lc ref <ids>` and write each id as the link it prints, and the first time an id appears in a reply add a few words saying what it is: "[F-007](labcoat/findings.md#L42) (spatial holdout drops F1 by 0.12)". Prefer the plain words when the id adds nothing. Ids inside labcoat files stay plain text; the checks read them.
+- **Questions to the user are in plain words.** A question dialog shows no links, and the chat above it may be
+  hidden while it is open, so the question and each option must make sense to someone who has not opened a labcoat
+  file. No bare codes in a dialog: not study ids (H4, O-2, E-001), not the design's shorthand (condition, arm or
+  model labels such as C1 or A5), not method jargon (Holm, OOD, token) unless the word is explained in the same
+  sentence. Call each thing by its plain name from the **Names** section of `labcoat/design.md` ("a month set to zero
+  without warning"); add the code after it in parentheses only when the user will need it to find the thing.
+  Shape a question as: what was found, why it matters, then the choice, in at most four short sentences. Each
+  option says what changes, what it costs, and what the study can then claim. For a single-select choice that
+  rewrites text (a hypothesis, a claim, a spec line), put the before and after in the option's `preview`.
+  **Just before the dialog**, write a short chat message with the details and links: for each item, the review or
+  check that raised it (`lc ref` link), and the lines of `design.md` and the spec it would change, as
+  `[file:line](path#Lnn)` links.
 - New facts go in files, not in chat: findings in `findings.md`, choices in `decisions.md`, tasks in `todo.md` as `- [x] YYYY-MM-DD what (paths)`.
 - Brief a subagent with `lc status --brief`; never hand it your conclusions when you want its judgement.
 - Use absolute dates. Never rely on a number you remember from earlier in the session; re-read the file.
@@ -58,7 +70,7 @@ Explore freely as `status: exploratory` experiments. They can suggest, never con
 |---|---|---|
 | 1 question | `/labcoat-start` | self-check: question, study type, refutable hypotheses, holdout |
 | 2 literature and gaps | `/labcoat-lit` | screening trail, briefed citations; prior-art hunter review |
-| 3 experiment plan | `/labcoat-plan` | registered specs, contracts and checklists; design review |
+| 3 experiment plan | `/labcoat-plan` (design brief in plan mode, `design.md`) | registered specs, contracts and checklists; design review |
 | 4 run and confirm | `/labcoat-run` | audits, model inputs, recorded runs; blind-read review |
 | 5 scope | `/labcoat-scope` | claims sized to confirmed findings; desk-reject review |
 | 6 write | `/labcoat-draft` (journal and its rules, skeleton in plan mode, then `/labcoat-draft <section>` one at a time) | everything at strict, the journal's rules (`lc check venue`), REPLICATION.md; Reviewer 2 |

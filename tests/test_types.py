@@ -799,6 +799,7 @@ class TestGates(Base):
 
     def reg(self, extra="", status="running"):
         wtxt(os.path.join(self.exp, "spec.md"), "spec\n")
+        wtxt(self.st.p("design.md"), "# Design brief\n\n## Hypotheses\n- H1: x\n")
         wtxt(self.st.p("experiments.md"),
              f"## E-001 first\n- spec: experiments/e001/spec.md\n- status: {status}\n{extra}")
 
@@ -1047,6 +1048,7 @@ class TestFlows(unittest.TestCase):
                                   "## Hypotheses\n\n- H1: yes\n  - wrong if: effect is zero\n")
         exp = os.path.join(tmp, "experiments", "e001")
         wtxt(os.path.join(exp, "spec.md"), "spec\n")
+        wtxt(st.p("design.md"), "# Design brief\n\n## Hypotheses\n- H1: x\n")
         wtxt(st.p("decisions.md"), "# Decision log\n\n## D-001 2000-01-01 design choice\n- decision: x\n"
                                    "- revisit-if: never\n")
         entry = "## E-001 first\n- spec: experiments/e001/spec.md\n- status: running\n"

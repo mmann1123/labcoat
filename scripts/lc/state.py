@@ -249,6 +249,17 @@ def check_state(study, rep=None):
                 rep.err("S6", msg + "; post-hoc change to a finished experiment: log a decision and re-register")
             else:
                 rep.warn("S6", msg + "; re-register with lc register " + e["id"])
+    # S6 design brief changed after registration
+    dpath = study.p("design.md")
+    dsha = sha256(dpath)[:12] if os.path.exists(dpath) else None
+    for e in exps.values():
+        want = e["fields"].get("design_sha")
+        if want and dsha != want[:12]:
+            msg = f"experiments.md:{e['line']} {e['id']} design.md changed since registration ({want[:12]})"
+            if e["fields"].get("status", "").startswith("done"):
+                rep.err("S6", msg + "; post-hoc change to a finished experiment: log a decision and re-register")
+            else:
+                rep.warn("S6", msg + "; show the user the change, then re-register with lc register " + e["id"])
     # S6 checklist rows changed after registration (plancheck's P5)
     from . import plancheck
     rep.items += [i for i in plancheck.check(study, stage=3, level=rep.level).items if i[1] == "P5"]
@@ -276,10 +287,21 @@ def register(study, eid):
             raise SystemExit(f"{eid}: uses-runs-from names {u}, which is abandoned")
     h = sha256(study.r(spec))[:12]
     set_field(p, eid, "spec_sha", h)
+    if design_written(study):
+        set_field(p, eid, "design_sha", sha256(study.p("design.md"))[:12])
     if cl:
         from . import checklist
         checklist.lock(study, eid, uses=ups)
     return h
+
+
+def design_written(study):
+    """True when labcoat/design.md holds more than its title and template comment."""
+    p = study.p("design.md")
+    if not os.path.exists(p):
+        return False
+    text = re.sub(r"<!--.*?-->", "", read_text(p), flags=re.S)
+    return any(ln.strip() and not ln.startswith("# ") for ln in text.splitlines())
 
 
 def uses_runs_from(fields):
@@ -400,12 +422,18 @@ def gate_checks(study, n):
         if not exps:
             rep.err("G3", "no experiments registered in experiments.md")
         typed = types.study_type(study) is not None
+        if exps and not design_written(study):
+            rep.err("G3", "labcoat/design.md is empty: write the design brief and have the user approve it "
+                          "(/labcoat-plan steps 2-3) before registering")
         for e in exps:
             f = e["fields"]
             if f.get("status", "").startswith(("abandoned", "exploratory")):
                 continue
             if not f.get("spec_sha"):
                 rep.err("G3", f"{e['id']} not registered (lc register {e['id']})")
+            elif design_written(study) and not f.get("design_sha"):
+                rep.err("G3", f"{e['id']} was registered before design.md was written; re-register with "
+                              f"lc register {e['id']} once the user approves the brief")
             if not typed:
                 if not f.get("checklist"):
                     rep.warn("G3", f"{e['id']} has no checklist; consider lc checklist {e['id']}")

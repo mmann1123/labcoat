@@ -153,7 +153,7 @@ You do. `/labcoat-draft` can draft sections, but every number in them comes from
 |---|---|---|---|
 | 1 Question | `/labcoat-start` | repository layout, `question.md` (hypotheses with "wrong if"), a question-specific briefer template | self-check: question, study type, refutable hypotheses (review optional) |
 | 2 Literature and gaps | `/labcoat-lit` | search log, screening trail, open-access PDFs fetched, a download list for the rest, briefers with quotes and pages, verified `.bib`, `gaps.md` | **prior-art hunter** searches independently for the paper that already did this |
-| 3 Experiment plan | `/labcoat-plan` (plan mode) | registered specs, a checklist per experiment, data contracts | design review: the type's core checks, confounds, missing baselines, every skipped check's reason |
+| 3 Experiment plan | `/labcoat-plan` (plan mode) | a design brief you approve, registered specs, a checklist per experiment, data contracts | design review: the type's core checks, confounds, missing baselines, every skipped check's reason |
 | 4 Run and confirm | `/labcoat-run` | audits before results, checklist evidence, locked sources, findings ledger, follow-ups | **blind read**: the reviewer sees results, not our findings |
 | 5 Scope | `/labcoat-scope` | claims sized to confirmed findings and closest prior work | desk-reject editor |
 | 6 Write | `/labcoat-draft` | generated numbers, tables and figures; every citation checked against its PDF, then blind-checked; the study type's reporting checklist; copyedit; clean rebuild; `REPLICATION.md` | Reviewer 2, every check at strict |

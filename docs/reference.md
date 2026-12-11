@@ -24,7 +24,7 @@ alias lc="python /path/to/labcoat/scripts/labcoat_cli.py"
 | **Time series (T)** | T1 series that fit a straight line too well (a trend standing in for data). T2 mostly interpolated. T3 long flat runs (forward fill, stuck sensors). T4 series copied across units. T5 observed values changed by processing (checked against the raw series). T6 duplicate unit ids or timestamps, dates outside the study period. |
 | **Replication (R)** | R1 every result file came from a recorded `lc run`. R2 on committed code. R3 with an environment snapshot (pip, conda, R, Julia, OS, GPU). R4 with a seed. R6 inputs unchanged since. R7 no exploratory results in the paper. R8 raw inputs listed in `data/raw/MANIFEST.csv` and unchanged. |
 | **Screening (L)** | L1 inclusion and exclusion criteria written. L2 every search hit decided. L3 every exclusion names a criterion. L4 included papers are on the reading list. |
-| **State (S)** | S1 required files. S2 unique ids and paths that exist. S3 decisions carry a revisit trigger. S4 confirmed findings have a passing audit. S5 stages advance only through gates. S6 a spec edited after registration. |
+| **State (S)** | S1 required files. S2 unique ids and paths that exist. S3 decisions carry a revisit trigger. S4 confirmed findings have a passing audit. S5 stages advance only through gates. S6 a spec or the design brief (`labcoat/design.md`, hashed as `design_sha` by `lc register`) edited after registration; a warning while the experiment is planned or running, an error once it is done. Gate 3 also refuses an empty design brief. |
 
 ## How a number gets into the paper
 
