@@ -1,7 +1,7 @@
 {
   "name": "labcoat-band",
-  "version": "0.2.0",
-  "description": "Shows the labcoat study stage, open BLOCKs and the next command in a band above the prompt",
+  "version": "0.3.0",
+  "description": "Shows the labcoat stage, the next step and the commands that fit it, each explained on hover",
   "license": "MIT",
   "types": "./types/index.d.ts"
 }

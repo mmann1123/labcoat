@@ -64,7 +64,7 @@ labcoat asks how to set up the folder, what you want to study, and what kind of 
 
 ## Optional extras
 
-**See your stage at all times.** The `labcoat-band` plugin adds a line above the chat box with the study's stage, any blocking review objections, and buttons that put the next command in the box for you. It appears only in a folder that has a labcoat study.
+**See your stage at all times.** The `labcoat-band` plugin adds a line above the chat box with the study's stage, any blocking review objections, and buttons that put the next step and the commands that fit the stage in the box for you. In the literature stage the next step follows your progress (screen, download, brief, find gaps). Hover over a button to see what it does. It appears only in a folder that has a labcoat study.
 
 ```bash
 claude plugin install labcoat-band@labcoat --scope user

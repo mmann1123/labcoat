@@ -85,7 +85,7 @@ If you use Claude in a terminal, you can instead type `/plugin marketplace add m
 
 **4. Check it worked.** Type `/labcoat` in the chat box. You should see `/labcoat-start`, `/labcoat-lit` and the other stages in the list.
 
-**Optional: see your stage at all times.** `labcoat-band` adds a line above the chat box with the study's stage, any blocking review objections, and buttons that put the next command in the box for you. It appears only in a folder that has a labcoat study. Install it in the terminal, then restart:
+**Optional: see your stage at all times.** `labcoat-band` adds a line above the chat box with the study's stage, any blocking review objections, and buttons that put the next step and the commands that fit the stage in the box for you. In the literature stage the next step follows your progress (screen, download, brief, find gaps). Hover over a button to see what it does. It appears only in a folder that has a labcoat study. Install it in the terminal, then restart:
 
 ```
 claude plugin install labcoat-band@labcoat --scope user
